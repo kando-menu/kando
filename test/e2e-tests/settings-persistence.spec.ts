@@ -10,6 +10,28 @@ import { simpleSeed } from './simple-menus';
 
 test.use({ seed: simpleSeed });
 
+test.describe('current menu selection', () => {
+  test.use({
+    seed: {
+      ...simpleSeed,
+      menus: [
+        { ...simpleSeed.menus[0], shortcut: 'F6' },
+        { ...simpleSeed.menus[0], shortcut: 'F7' },
+      ],
+    },
+  });
+
+  test('returns the last opened menu index when names match', async ({ kando }) => {
+    const settings = kando.settingsWindow;
+    const getCurrentMenu = () =>
+      settings.evaluate(() => window.settingsAPI.getCurrentMenu());
+
+    expect(await getCurrentMenu()).toBe(0);
+    await settings.evaluate(() => window.settingsAPI.openMenu(1));
+    await expect.poll(getCurrentMenu).toBe(1);
+  });
+});
+
 test('config and menus survive an app restart', async ({ kando }) => {
   await kando.openMenu('E2E Menu');
   await kando.menuWindow.keyboard.press('Escape');

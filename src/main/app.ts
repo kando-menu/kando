@@ -597,18 +597,13 @@ export class KandoApp {
       }
     );
 
-    // This should return the index of the currently selected menu. For now, we just
-    // return the index of a menu with the same name as the last menu. If the user uses
-    // the same name for multiple menus, this will not work as expected.
+    // Use the last opened menu's reference because menu names can be shared.
     ipcMain.handle('settings-window.get-current-menu', () => {
       if (!this.menuWindow?.lastMenu) {
         return 0;
       }
 
-      const index = this.menuSettings
-        .get('menus')
-        .findIndex((m) => m.root.name === this.menuWindow.lastMenu.root.name);
-
+      const index = this.menuSettings.get('menus').indexOf(this.menuWindow.lastMenu);
       return Math.max(index, 0);
     });
 
