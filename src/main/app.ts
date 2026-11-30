@@ -46,6 +46,7 @@ import {
   getConfigDirectory,
   tryLoadGeneralSettingsFile,
   tryLoadMenuSettingsFile,
+  getCurrentMenuIndex,
   loadExportedMenu,
 } from './settings';
 import { IPCServer, IPCCallback } from '../common/ipc';
@@ -597,15 +598,9 @@ export class KandoApp {
       }
     );
 
-    // Use the last opened menu's reference because menu names can be shared.
-    ipcMain.handle('settings-window.get-current-menu', () => {
-      if (!this.menuWindow?.lastMenu) {
-        return 0;
-      }
-
-      const index = this.menuSettings.get('menus').indexOf(this.menuWindow.lastMenu);
-      return Math.max(index, 0);
-    });
+    ipcMain.handle('settings-window.get-current-menu', () =>
+      getCurrentMenuIndex(this.menuSettings.get('menus'), this.menuWindow?.lastMenu)
+    );
 
     // Allow the renderer to retrieve the path to the config directory.
     ipcMain.handle('settings-window.get-config-directory', () => {
