@@ -37,6 +37,8 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 
 ### :bug: Fixed
 
+- The Flatpak file picker now saves the original path for Open File actions when the document portal can resolve the selected file or folder.
+  Thanks to [@Shadow-of-eagle](https://github.com/Shadow-of-eagle) for reporting this issue!
 - Fixed an issue which caused the link to the config-file directory in the Backup & Restore page of the General-Settings Dialog to not work.
 - Corrupted settings files with invalid JSON are now backed up before Kando restores and uses default settings.
 - Fixed an issue on Windows where app and window conditions never matched for applications whose main window has an owner window (e.g. older Delphi VCL applications). The window picker in the menu settings also stayed empty for these applications. Thanks to [@sap1110](https://github.com/sap1110) for the fix!

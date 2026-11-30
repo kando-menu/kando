@@ -49,6 +49,7 @@ import {
   loadExportedMenu,
 } from './settings';
 import { IPCServer, IPCCallback } from '../common/ipc';
+import { resolveDocumentPortalPath } from './utils/document-portal-path';
 import { Notification } from './utils/notification';
 import {
   parseMenuThemeFile,
@@ -848,14 +849,14 @@ export class KandoApp {
     // Allow showing open-file dialogs.
     ipcMain.handle('settings-window.open-file-picker', async (event, config) => {
       const result = await dialog.showOpenDialog(this.settingsWindow, config);
-
-      if (result.canceled) {
+      const [filePath] = result.filePaths;
+      if (result.canceled || !filePath) {
         return '';
       }
 
-      // We only want to return the first file. This is because the user can only select
-      // one file at a time.
-      return result.filePaths[0];
+      return process.platform === 'linux'
+        ? resolveDocumentPortalPath(filePath)
+        : filePath;
     });
 
     // Allow creating backups of the general settings.
