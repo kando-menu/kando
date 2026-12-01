@@ -316,7 +316,7 @@ export function migrateToMenuItemV2(oldItem: MenuItemV1): ChildMenuItemV2 {
         },
         {
           type: 'simulate-hotkey',
-          hotkey: 'ControlLeft+KeyV',
+          hotkey: process.platform === 'darwin' ? 'MetaLeft+KeyV' : 'ControlLeft+KeyV',
         },
       ],
     };
