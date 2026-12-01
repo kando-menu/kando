@@ -518,7 +518,7 @@ export abstract class LinuxBackend extends Backend {
     // First look for icons in the special directories. These are usually used for
     // application-specific icons. Iterate backwards to ensure that icons from the first
     // directory overwrite icons from later directories.
-    for (const dir of this.specialIconDirectories.reverse()) {
+    for (const dir of [...this.specialIconDirectories].reverse()) {
       if (!fs.existsSync(dir)) {
         continue; // Skip if the directory does not exist.
       }
@@ -535,8 +535,9 @@ export abstract class LinuxBackend extends Backend {
 
     // Iterate over all base paths backwards to ensure that icons from the first path
     // overwrite icons from later paths.
-    for (const basePath of basePaths.reverse()) {
-      for (const size of sizes.reverse()) {
+    const sizesInReversePriority = [...sizes].reverse();
+    for (const basePath of [...basePaths].reverse()) {
+      for (const size of sizesInReversePriority) {
         for (const context of contexts) {
           // Some themes sort first by size, some by context.
           const directories = [
