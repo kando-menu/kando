@@ -38,6 +38,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 
 ### :bug: Fixed
 
+- The Flatpak file picker now saves the original path for Open File actions when the document portal can resolve the selected file or folder. Thanks to [@zhhngln](https://github.com/zhhngln) for the fix!
 - Fixed migrated Paste Text items using Ctrl+V instead of Cmd+V on macOS. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for this fix!
 - Fixed an issue which caused the link to the config-file directory in the Backup & Restore page of the General-Settings Dialog to not work.
 - Corrupted settings files with invalid JSON are now backed up before Kando restores and uses default settings.
