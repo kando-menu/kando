@@ -166,7 +166,9 @@
             "right-mouse-button-behavior-info": "當選單顯示時，按下滑鼠右鍵的行為。",
             "middle-mouse-button-behavior-info": "當選單顯示時，按下滑鼠中鍵的行為。",
             "select-item": "選取項目",
-            "select-parent": "返回上一層"
+            "select-parent": "返回上一層",
+            "toggle-shortcuts-shortcut": "切換所有快捷鍵的快捷鍵",
+            "toggle-shortcuts-shortcut-info": "此快捷鍵會暫時停用或重新啟用 Kando 的所有其他快捷鍵，功能與系統匣選單中的相同。若某個選單使用了相同的快捷鍵，將優先觸發此快捷鍵。"
         },
         "introduction-dialog": {
             "slide1-title": "Kando 為您提供了一種獨特且高效的方式與電腦互動。",
