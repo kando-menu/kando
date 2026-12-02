@@ -30,40 +30,8 @@ import {
 
 import { MenuSettings } from '../../common/settings-schemata';
 import { getConfigDirectory, Settings } from '.';
-import type { DeepReadonly } from './settings';
 
 import { version } from './../../../package.json';
-
-/** Returns the menu to select when opening Settings. */
-export function getCurrentMenuIndex(
-  menus: readonly DeepReadonly<MenuV2>[],
-  lastMenu?: DeepReadonly<MenuV2>
-): number {
-  if (!lastMenu) {
-    return 0;
-  }
-
-  const referenceIndex = menus.indexOf(lastMenu);
-  if (referenceIndex >= 0) {
-    return referenceIndex;
-  }
-
-  // Saving or reloading settings can replace the original menu object.
-  const bindingIndex = menus.findIndex(
-    (menu) =>
-      menu.root.name === lastMenu.root.name &&
-      menu.shortcut === lastMenu.shortcut &&
-      menu.shortcutID === lastMenu.shortcutID
-  );
-  if (bindingIndex >= 0) {
-    return bindingIndex;
-  }
-
-  return Math.max(
-    menus.findIndex((menu) => menu.root.name === lastMenu.root.name),
-    0
-  );
-}
 
 /**
  * Returns a Settings instance for the menu settings. This instance can be used to access

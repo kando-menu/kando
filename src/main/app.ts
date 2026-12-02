@@ -46,10 +46,10 @@ import {
   getConfigDirectory,
   tryLoadGeneralSettingsFile,
   tryLoadMenuSettingsFile,
-  getCurrentMenuIndex,
   loadExportedMenu,
 } from './settings';
 import { IPCServer, IPCCallback } from '../common/ipc';
+import { getCurrentMenuIndex } from './utils/current-menu-index';
 import { resolveDocumentPortalPath } from './utils/document-portal-path';
 import { Notification } from './utils/notification';
 import {

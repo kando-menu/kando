@@ -7,7 +7,8 @@ import path from 'node:path';
 import { expect } from 'chai';
 
 import { MENU_SETTINGS_SCHEMA, MenuSettings } from '../../src/common/settings-schemata';
-import { Settings, getCurrentMenuIndex } from '../../src/main/settings';
+import { Settings } from '../../src/main/settings';
+import { getCurrentMenuIndex } from '../../src/main/utils/current-menu-index';
 
 describe('current menu selection', () => {
   let directory: string;
