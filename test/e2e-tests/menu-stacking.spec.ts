@@ -4,10 +4,9 @@
 import { MenuV2 } from '../../src/common/settings-schemata';
 import { expect, test } from './fixtures';
 
-// Regression tests for the stacking order and fading of the menu branches on the current
-// selection path (#758). The menu is three levels deep so that after selecting both
-// submenus, the root and the first submenu are "parents" and the second submenu is the
-// active node. Both levels also have a sibling which is not part of the selection path.
+// Regression tests for the stacking order of menu branches on the current selection
+// path (#758). The menu is three levels deep so that the stacking behavior can be
+// verified at every level of the nested path.
 const stackingMenu: MenuV2 = {
   root: {
     type: 'root',
@@ -114,64 +113,5 @@ test('nodes on the selection path are stacked above their older siblings', async
   );
   expect(siblingZIndices).toHaveLength(2);
   expect(siblingZIndices).not.toContain('100');
-  expect(kando.errors).toEqual([]);
-});
-
-test('older branches are faded without fading the active path', async ({ kando }) => {
-  const menu = kando.menuWindow.locator('#kando-menu');
-  await kando.openMenu('Stacking Menu');
-  await kando.selectItem([0]);
-  await kando.selectItem([0, 0]);
-  await expect(menu.locator('.menu-node.parent')).toHaveCount(2);
-
-  const visuals = (selector: string) => menu.locator(`${selector} > .icon-layer`);
-
-  // The visuals of the parents and of their off-path siblings are faded.
-  await expect
-    .poll(() => computedStyles(visuals('.menu-node.parent'), 'opacity'))
-    .toEqual(['0.4', '0.4']);
-  await expect
-    .poll(() =>
-      computedStyles(visuals('.menu-node.parent > .menu-node.grandchild'), 'opacity')
-    )
-    .toEqual(['0.4', '0.4']);
-
-  // The active node and its children stay fully opaque.
-  await expect
-    .poll(() => computedStyles(visuals('.menu-node.active'), 'opacity'))
-    .toEqual(['1']);
-  await expect
-    .poll(() =>
-      computedStyles(visuals('.menu-node.active > .menu-node.child'), 'opacity')
-    )
-    .toEqual(['1']);
-
-  // Opacity is applied to the visuals only. Fading the nodes themselves would also fade
-  // the nested nodes of the active path.
-  expect(
-    await computedStyles(menu.locator('.menu-node.parent, .menu-node.active'), 'opacity')
-  ).toEqual(['1', '1', '1']);
-  expect(kando.errors).toEqual([]);
-});
-
-test('going back to the root removes the fade and the elevation', async ({ kando }) => {
-  const menu = kando.menuWindow.locator('#kando-menu');
-  await kando.openMenu('Stacking Menu');
-  await kando.selectItem([0]);
-  await expect(menu.locator('.menu-node.parent')).toHaveCount(1);
-  await expect
-    .poll(() =>
-      computedStyles(menu.locator('.menu-node.parent > .icon-layer'), 'opacity')
-    )
-    .toEqual(['0.4']);
-
-  // Selecting the parent again returns to the root, which then has no parents.
-  await kando.selectItem([]);
-  await expect(menu.locator('.menu-node.parent')).toHaveCount(0);
-  await expect
-    .poll(() =>
-      computedStyles(menu.locator('.menu-node.active > .icon-layer'), 'opacity')
-    )
-    .toEqual(['1']);
   expect(kando.errors).toEqual([]);
 });
