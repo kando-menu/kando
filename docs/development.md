@@ -36,6 +36,12 @@ npm start
 `npm install` installs the dependencies and runs the native-module build (`cmake-js compile`).
 `npm start` starts the app through Electron Forge.
 
+## Extending the CLI
+
+`kando --list-menus` prints a JSON array of saved menus in configuration order. Each entry has a `name`, `shortcut`, and `shortcutID`. An unassigned shortcut is an empty string. Use `--config-dir <directory>` to read a specific configuration. A missing menu file produces `[]`, and a read or parse error produces a diagnostic on stderr and a nonzero exit status.
+
+Add a read-only command to `cliQueries` in [cli-queries.ts](../src/main/cli-queries.ts) with its Commander option and a handler that returns the data to serialize. The invoking process writes the JSON and exits, including when Kando is already running. For commands that act on the desktop app, register the option in [index.ts](../src/main/index.ts) and handle it in `KandoApp.handleCommandLine()`.
+
 ## Validate changes
 
 Run the checks that apply to the files you changed:

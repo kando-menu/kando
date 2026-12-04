@@ -64,6 +64,11 @@ export function getMenuSettings(
   }
 }
 
+/** Reads and migrates a menu settings file in memory, without changing it on disk. */
+export function readMenuSettingsFile(path: string): MenuSettings {
+  return loadMenuSettings(fs.readJSONSync(path, 'utf-8')).settings;
+}
+
 /**
  * Checks whether the given path points to a valid menu settings file. If not, an
  * exception is thrown. Returns the parsed (and possibly migrated) settings so that the
@@ -73,21 +78,15 @@ export function getMenuSettings(
  * @returns The parsed and migrated menu settings.
  */
 export function tryLoadMenuSettingsFile(path: string): MenuSettings {
-  // First we try to read the file content. This will throw an exception if the file
-  // cannot be read.
-  const content = fs.readJSONSync(path, 'utf-8');
-
-  // Now we try to parse the content according to the latest schema. This will throw an
-  // exception if the content does not conform to the schema.
-  const result = loadMenuSettings(content);
+  const settings = readMenuSettingsFile(path);
 
   // The schema is not very strict as most properties are optional. As a sanity check, we
   // check whether at least one menu is present.
-  if (result.settings.menus.length === 0) {
+  if (settings.menus.length === 0) {
     throw new Error('The provided file does not seem to contain any menus.');
   }
 
-  return result.settings;
+  return settings;
 }
 
 /**
@@ -393,7 +392,7 @@ export function migrateMenuRootV1ToV2(oldRoot: MenuItemV1): RootMenuItemV2 {
 
 /** Migrates pre-3.0 menu settings to the workflow-based v2 format. */
 function migrateToMenuSettingsV2(oldSettings: MenuSettingsV1): MenuSettingsV2 {
-  console.log('Migrating potentially old settings to MenuSettingsV2 format...');
+  console.error('Migrating potentially old settings to MenuSettingsV2 format...');
 
   // The collection schema has not changed, so we can directly use the old collections.
   const newSettings: MenuSettingsV2 = {
@@ -441,7 +440,7 @@ function migrateToMenuSettingsV2(oldSettings: MenuSettingsV1): MenuSettingsV2 {
  * @returns The migrated settings object in the MenuSettingsV1 format.
  */
 function migrateToMenuSettingsV1(oldSettings: object): MenuSettingsV1 {
-  console.log('Migrating potentially old settings to MenuSettingsV1 format...');
+  console.error('Migrating potentially old settings to MenuSettingsV1 format...');
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const raw = oldSettings as any;
