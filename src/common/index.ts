@@ -21,6 +21,9 @@ export type CommandlineOptions = {
   // menu with the given name when the app or a second instance of the app is started.
   readonly menu?: string;
 
+  /** Print the saved menu names and shortcuts as JSON. */
+  readonly listMenus?: boolean;
+
   // This optional parameter is specified using the --trigger option. It is used to show
   // the menu with the given shortcut or shortcut ID when the app or a second instance of
   // the app is started.

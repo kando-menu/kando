@@ -13,9 +13,11 @@ import path from 'node:path';
 import { expect } from 'chai';
 import {
   assignCustomConfigDirectory,
+  getConfigDirectory,
+  portableJsonFileName,
+  resolveConfigDirectory,
   resetConfigDirectoryForTesting,
 } from '../../src/main/settings';
-import { getConfigDirectory } from '../../src/main/settings';
 import fs from 'node:fs';
 import { after, beforeEach } from 'mocha';
 
@@ -38,6 +40,20 @@ describe('config directory creation', () => {
 
   after(() => {
     mock.restore();
+  });
+
+  it('resolves portable and override paths without creating either directory', () => {
+    const execDir = path.dirname(process.execPath);
+    const portableFile = path.join(execDir, portableJsonFileName);
+    fs.writeFileSync(portableFile, JSON.stringify({ configDirectory: 'portable' }));
+    try {
+      expect(resolveConfigDirectory()).to.equal(path.join(execDir, 'portable'));
+      expect(resolveConfigDirectory('custom')).to.equal(path.join(execDir, 'custom'));
+      expect(fs.existsSync(path.join(execDir, 'portable'))).to.equal(false);
+      expect(fs.existsSync(path.join(execDir, 'custom'))).to.equal(false);
+    } finally {
+      fs.unlinkSync(portableFile);
+    }
   });
 
   // This tests relative paths starting from executable directory.

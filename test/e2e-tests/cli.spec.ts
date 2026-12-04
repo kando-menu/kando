@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: Simon Schneegans <code@simonschneegans.de>
 // SPDX-License-Identifier: MIT
 
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { promisify } from 'node:util';
 import { version } from '../../package.json';
-import { expect, test } from './fixtures';
+import { expect, getExecutablePath, test } from './fixtures';
 import { simpleSeed } from './simple-menus';
 
 test.use({ seed: simpleSeed });
@@ -29,9 +33,73 @@ test('CLI version and help flags print their output', async ({ kando }) => {
   const helpResult = await kando.runCommandOutput('--help');
   expect(helpResult.stdout).toContain('Usage: kando');
   expect(helpResult.stdout).toContain('--menu <menu name>');
+  expect(helpResult.stdout).toContain('--list-menus');
   expect(helpResult.stdout).toContain('--reload-menu-theme');
   expect(helpResult.stdout).toContain('--reload-sound-theme');
   expect(kando.errors).toEqual([]);
+});
+
+test('list-menus returns saved menus to the caller while Kando is running', async ({
+  kando,
+}) => {
+  await kando.settingsWindow.close();
+  const { stdout, stderr } = await kando.runCommandOutput('--list-menus');
+  expect(stderr).not.toContain('MachPortRendezvousServer');
+  expect(JSON.parse(stdout)).toEqual([
+    { name: 'E2E Menu', shortcut: '', shortcutID: '' },
+  ]);
+  expect(kando.windowCount).toBe(1);
+});
+
+test('list-menus works without starting Kando or rewriting saved menus', async () => {
+  const directory = test.info().outputPath('config');
+  const file = path.join(directory, 'menus.json');
+  const list = (...args: string[]) =>
+    promisify(execFile)(
+      getExecutablePath(),
+      ['--no-sandbox', '--config-dir', directory, '--list-menus', ...args],
+      { timeout: 10000 }
+    );
+
+  expect(JSON.parse((await list()).stdout)).toEqual([]);
+  expect(fs.existsSync(directory)).toBe(false);
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ version, menus: [] }));
+  expect(JSON.parse((await list()).stdout)).toEqual([]);
+
+  const name = 'Tools "工具"';
+  const nodes = {
+    type: 'submenu',
+    name,
+    icon: 'home',
+    iconTheme: 'material-symbols-rounded',
+  };
+  const legacy = JSON.stringify({
+    menus: [
+      { nodes, shortcut: 'Control+Space' },
+      { nodes, shortcutID: 'tools' },
+    ],
+  });
+  fs.writeFileSync(file, legacy);
+  expect(JSON.parse((await list()).stdout)).toEqual([
+    { name, shortcut: 'Control+Space', shortcutID: '' },
+    { name, shortcut: '', shortcutID: 'tools' },
+  ]);
+  expect(fs.readFileSync(file, 'utf8')).toBe(legacy);
+  expect(fs.readdirSync(directory)).toEqual(['menus.json']);
+
+  fs.writeFileSync(file, 'invalid JSON');
+  await expect(list()).rejects.toMatchObject({
+    code: 1,
+    stdout: '',
+    stderr: expect.stringContaining('--list-menus'),
+  });
+  expect(fs.readFileSync(file, 'utf8')).toBe('invalid JSON');
+  await expect(list('--settings')).rejects.toMatchObject({
+    code: 1,
+    stdout: '',
+    stderr: expect.stringContaining('--settings'),
+  });
 });
 
 test('reload theme CLI flags reach the menu renderer', async ({ kando }) => {

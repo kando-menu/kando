@@ -15,7 +15,7 @@ import type { GeneralSettings, MenuV2 } from '../../src/common/settings-schemata
 import { version } from '../../package.json';
 
 /** Returns the path to the packaged Kando executable for the current platform. */
-function getExecutablePath(): string {
+export function getExecutablePath(): string {
   if (process.env.KANDO_EXECUTABLE) {
     return process.env.KANDO_EXECUTABLE;
   }

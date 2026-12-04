@@ -27,69 +27,51 @@ let configDirectory: string | null = null;
 /** Name of the json file that enables portable mode. */
 export const portableJsonFileName: string = 'portableMode.json';
 
-/**
- * Gets the directory where the settings files are stored. Usually, this is electron's
- * app.getPath('userData') directory. However, Kando allows for a portable mode where this
- * directory can be set by the user by placing a 'portableMode.json' file next to the
- * executable.
- *
- * @returns The directory where the settings files and all other config files are stored.
- */
-export function getConfigDirectory(): string {
-  if (configDirectory === null) {
-    const execDir = path.dirname(process.execPath);
-    console.log('Looking for', portableJsonFileName, 'in', execDir);
-
-    const portableConfigPath = path.join(execDir, portableJsonFileName);
-
-    if (fs.existsSync(portableConfigPath)) {
-      try {
-        const portableMode = fs.readJSONSync(portableConfigPath);
-        if (portableMode.configDirectory) {
-          configDirectory = portableMode.configDirectory;
-
-          // Make sure the directory exists and that it is an absolute path.
-          configDirectory = path.resolve(execDir, configDirectory);
-          fs.mkdirSync(configDirectory, { recursive: true });
-          console.log(`Using portable mode. Settings directory: ${configDirectory}`);
-        } else {
-          throw new Error('"configDirectory" field is missing or empty');
-        }
-      } catch (error) {
-        console.error(
-          'Error reading portableMode.json:',
-          error instanceof Error ? error.message : error
-        );
-      }
-    }
-
-    if (configDirectory === null) {
-      configDirectory = app.getPath('userData');
-      console.log(`Not using portable mode. Settings directory: ${configDirectory}`);
-    }
+/** Resolves the config location without creating it or changing the app's settings. */
+export function resolveConfigDirectory(customDirectory?: string): string {
+  const execDir = path.dirname(process.execPath);
+  if (customDirectory) {
+    return path.resolve(execDir, customDirectory);
   }
 
+  const portableConfigPath = path.join(execDir, portableJsonFileName);
+  let portableMode;
+  try {
+    portableMode = fs.readJSONSync(portableConfigPath);
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return app.getPath('userData');
+    }
+    throw error;
+  }
+
+  if (!portableMode?.configDirectory) {
+    throw new Error('"configDirectory" field is missing or empty');
+  }
+  return path.resolve(execDir, portableMode.configDirectory);
+}
+
+/** Returns the app's settings directory, creating it on first use. */
+export function getConfigDirectory(): string {
+  if (configDirectory === null) {
+    try {
+      configDirectory = resolveConfigDirectory();
+      fs.mkdirSync(configDirectory, { recursive: true });
+    } catch (error) {
+      console.error('Error resolving config directory:', error);
+      configDirectory = app.getPath('userData');
+    }
+    console.log(`Settings directory: ${configDirectory}`);
+  }
   return configDirectory;
 }
 
-/**
- * Creates the custom config directory, if needed. Then assigns the given config directory
- * to the configDirectory variable.
- */
-export function assignCustomConfigDirectory(portableConfigFolder: string) {
-  console.log('Enabling custom config directory');
-
+/** Creates the custom config directory, if needed, and uses it for subsequent reads. */
+export function assignCustomConfigDirectory(customDirectory: string) {
   try {
-    portableConfigFolder = path.resolve(
-      path.dirname(process.execPath),
-      portableConfigFolder
-    );
-
-    if (!fs.existsSync(portableConfigFolder)) {
-      fs.mkdirSync(portableConfigFolder, { recursive: true });
-    }
-
-    configDirectory = portableConfigFolder;
+    const directory = resolveConfigDirectory(customDirectory);
+    fs.mkdirSync(directory, { recursive: true });
+    configDirectory = directory;
     console.log(`Custom config directory: ${configDirectory}`);
   } catch (error) {
     console.error('Error creating custom config directory:', error);
