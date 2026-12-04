@@ -257,6 +257,15 @@ export default function GeneralSettingsDialog() {
             ]}
             settingsKey="settingsWindowFlavor"
           />
+          <SettingsCheckbox
+            info={i18next.t(
+              'settings.general-settings-dialog.settings-window-native-titlebar-info'
+            )}
+            label={i18next.t(
+              'settings.general-settings-dialog.settings-window-native-titlebar'
+            )}
+            settingsKey="settingsWindowNativeTitlebar"
+          />
           <SettingsDropdown
             info={i18next.t('settings.general-settings-dialog.tray-icon-flavor-info')}
             label={i18next.t('settings.general-settings-dialog.tray-icon-flavor')}

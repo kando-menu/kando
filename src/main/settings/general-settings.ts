@@ -158,6 +158,9 @@ function migrateToGeneralSettingsV2(
   const toggleShortcutsShortcut = shape.toggleShortcutsShortcut.safeParse(
     raw.toggleShortcutsShortcut
   );
+  const settingsWindowNativeTitlebar = shape.settingsWindowNativeTitlebar.safeParse(
+    raw.settingsWindowNativeTitlebar
+  );
 
   // Parsing with the V2 schema drops the old rmbSelectsParent property.
   return GENERAL_SETTINGS_SCHEMA_V2.parse(
@@ -177,6 +180,11 @@ function migrateToGeneralSettingsV2(
       toggleShortcutsShortcut:
         raw.toggleShortcutsShortcut !== undefined && toggleShortcutsShortcut.success
           ? toggleShortcutsShortcut.data
+          : undefined,
+      settingsWindowNativeTitlebar:
+        raw.settingsWindowNativeTitlebar !== undefined &&
+        settingsWindowNativeTitlebar.success
+          ? settingsWindowNativeTitlebar.data
           : undefined,
     },
     { reportInput: true }

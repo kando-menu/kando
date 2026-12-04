@@ -65,6 +65,7 @@ export class SettingsWindow extends BrowserWindow {
       settingsWindowFlavor === 'transparent-light' ||
       settingsWindowFlavor === 'transparent-dark' ||
       settingsWindowFlavor === 'transparent-system';
+    const nativeTitlebar = settings.get('settingsWindowNativeTitlebar');
 
     super({
       webPreferences: {
@@ -78,12 +79,16 @@ export class SettingsWindow extends BrowserWindow {
         spellcheck: false,
       },
       backgroundColor: '#00000000',
-      titleBarStyle: 'hidden',
-      titleBarOverlay: {
-        color: '#ffffff00',
-        symbolColor: '#888',
-        height: 36,
-      },
+      // Kando's own title bar cannot follow the window-button layout of every desktop,
+      // so users can opt into the native one instead.
+      titleBarStyle: nativeTitlebar ? 'default' : 'hidden',
+      titleBarOverlay: nativeTitlebar
+        ? false
+        : {
+            color: '#ffffff00',
+            symbolColor: '#888',
+            height: 36,
+          },
       // Only on Linux we use a "real" transparent window. On Windows and macOS we use
       // an acrylic background. On Linux, the desktop environment will be responsible
       // for drawing a blurred background.

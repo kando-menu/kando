@@ -45,6 +45,12 @@ export const GENERAL_SETTINGS_SCHEMA_V2 = GENERAL_SETTINGS_SCHEMA_V1.omit({
    * shortcut.
    */
   toggleShortcutsShortcut: z.string().default(''),
+
+  /**
+   * If true, the settings window uses the title bar of the operating system instead of
+   * Kando's own one. This only takes effect when the settings window is reopened.
+   */
+  settingsWindowNativeTitlebar: z.boolean().default(false),
 });
 
 export type GeneralSettingsV2 = z.infer<typeof GENERAL_SETTINGS_SCHEMA_V2>;
