@@ -29,6 +29,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Added a new action type which can be used to **send messages to TCP servers**. This is useful for controlling applications which use Telnet or other simple line-based protocols. Thanks to [@TheNetherWatcher](https://github.com/TheNetherWatcher) for contributing this feature!
 - Added a backend for the [Umbriel](https://github.com/noctalia-dev/umbriel) Wayland compositor. Thanks to [@wl-chuang](https://github.com/wl-chuang) for the contribution!
 - Added a **global shortcut which temporarily disables all other shortcuts** of Kando or re-enables them. It does the same as the corresponding tray menu entry and can be configured in the General Settings right below "Lazy initialization". Thanks to [@steoty](https://github.com/steoty) for this contribution!
+- The parent branches of the Neon Lights theme are now faded out, making it easier to distinguish the active path from older branches.
 
 ### :wrench: Changed
 
@@ -38,6 +39,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 
 ### :bug: Fixed
 
+- Made sure that older menu branches are always drawn below newer ones. Thanks to [@nruir](https://github.com/nruir) for this fix!
 - Settings now selects the last opened menu even when multiple menus share the same name. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for this fix!
 - The Flatpak file picker now saves the original path for Open File actions when the document portal can resolve the selected file or folder. Thanks to [@zhhngln](https://github.com/zhhngln) for the fix!
 - Fixed migrated Paste Text items using Ctrl+V instead of Cmd+V on macOS. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for this fix!

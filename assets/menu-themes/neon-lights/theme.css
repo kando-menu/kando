@@ -196,8 +196,8 @@
     transform: scale(0.8);
   }
 
-    /* Center click effect */
-  &.active.clicked > .ring-slow-layer::before {
+  /* Center click effect */
+  &.active.clicked>.ring-slow-layer::before {
     transform: scale(1.5) !important;
     background-image: radial-gradient(circle,
         transparent 20%,
@@ -243,7 +243,17 @@
     transition: none;
   }
 
-/* Quick-Key Indicator -------------------------------------------------------------- */
+  /* Fade out older branches: the parents on the selection path and their siblings that
+     are not part of the path. Opacity is applied only to the visual parts of these nodes
+     (theme layers and icon container), not to the node itself, as that would also fade
+     the nested nodes of the active path. */
+  :is(&, .menu-node).parent> :not(.menu-node):not(.connector),
+  :is(&, .menu-node).parent>.grandchild> :not(.menu-node):not(.connector) {
+    opacity: 0.4;
+    transition: var(--opacity-transition), var(--menu-transition), opacity 0.2s ease;
+  }
+
+  /* Quick-Key Indicator -------------------------------------------------------------- */
 
   .quick-key {
     position: absolute;
@@ -266,11 +276,11 @@
     transition: var(--opacity-transition), var(--menu-transition);
   }
 
-  &.child:not(.dragged) > .quick-key:not(:empty) {
+  &.child:not(.dragged)>.quick-key:not(:empty) {
     opacity: 1;
   }
 
-/* Connectors ----------------------------------------------------------------------- */
+  /* Connectors ----------------------------------------------------------------------- */
 
   .connector {
     height: 10px;
@@ -281,7 +291,7 @@
     transition: var(--menu-transition);
   }
 
-  &:has(.dragged) > .connector {
+  &:has(.dragged)>.connector {
     transition: none;
   }
 }
