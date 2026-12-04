@@ -125,6 +125,13 @@ export class KandoApp {
   private bindingShortcuts = false;
 
   /**
+   * Set when the settings window loaded the system icons. The backend may have found new
+   * icons then (for instance of an app installed while Kando is running), so the menu
+   * window reloads its system icons the next time it is shown.
+   */
+  private settingsWindowLoadedSystemIcons = false;
+
+  /**
    * This is the tray icon which is displayed in the system tray. In the future it will be
    * possible to disable this icon.
    */
@@ -496,10 +503,14 @@ export class KandoApp {
       await this.createMenuWindow();
     }
 
-    const [wmInfo, systemIconsChanged] = await Promise.all([
+    const [wmInfo, systemIconThemeChanged] = await Promise.all([
       this.backend.getWMInfo(),
       this.backend.systemIconsChanged(),
     ]);
+
+    const systemIconsChanged =
+      systemIconThemeChanged || this.settingsWindowLoadedSystemIcons;
+    this.settingsWindowLoadedSystemIcons = false;
 
     // If a menu is already shown, we do not need the window information from the backend
     // as now Kando will be in focus. We use the old information instead.
@@ -1339,7 +1350,10 @@ export class KandoApp {
     });
 
     // Allow the renderer to retrieve all system icons.
-    ipcMain.handle('common.get-system-icons', async () => {
+    ipcMain.handle('common.get-system-icons', async (event) => {
+      if (event.sender === this.settingsWindow?.webContents) {
+        this.settingsWindowLoadedSystemIcons = true;
+      }
       return this.backend.getSystemIcons();
     });
 

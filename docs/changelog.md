@@ -41,6 +41,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 
 - Made sure that older menu branches are always drawn below newer ones. Thanks to [@nruir](https://github.com/nruir) for this fix!
 - Settings now selects the last opened menu even when multiple menus share the same name. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for this fix!
+- Icons of apps installed while Kando is running now show up in the menu once the settings window has been opened, instead of only after a restart of Kando. Thanks to [@Roshan1299](https://github.com/Roshan1299) for the fix!
 - The Flatpak file picker now saves the original path for Open File actions when the document portal can resolve the selected file or folder. Thanks to [@zhhngln](https://github.com/zhhngln) for the fix!
 - Fixed migrated Paste Text items using Ctrl+V instead of Cmd+V on macOS. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for this fix!
 - Fixed an issue which caused the link to the config-file directory in the Backup & Restore page of the General-Settings Dialog to not work.
