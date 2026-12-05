@@ -113,14 +113,14 @@ export class X11Backend extends LinuxBackend {
 
     // Now simulate the key presses. We wait a couple of milliseconds if the key has a
     // delay specified.
-    for (let i = 0; i < keyCodes.length; i++) {
-      if (keys[i].delay > 0) {
+    for (let index = 0; index < keyCodes.length; index++) {
+      if (keys[index].delay > 0) {
         await new Promise((resolve) => {
-          setTimeout(resolve, keys[i].delay);
+          setTimeout(resolve, keys[index].delay);
         });
       }
 
-      native.simulateKey(keyCodes[i], keys[i].down);
+      native.simulateKey(keyCodes[index], keys[index].down);
     }
   }
 }

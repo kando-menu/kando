@@ -29,12 +29,12 @@ export const portableJsonFileName: string = 'portableMode.json';
 
 /** Resolves the config location without creating it or changing the app's settings. */
 export function resolveConfigDirectory(customDirectory?: string): string {
-  const execDir = path.dirname(process.execPath);
+  const executableDirectory = path.dirname(process.execPath);
   if (customDirectory) {
-    return path.resolve(execDir, customDirectory);
+    return path.resolve(executableDirectory, customDirectory);
   }
 
-  const portableConfigPath = path.join(execDir, portableJsonFileName);
+  const portableConfigPath = path.join(executableDirectory, portableJsonFileName);
   let portableMode;
   try {
     portableMode = fs.readJSONSync(portableConfigPath);
@@ -48,7 +48,7 @@ export function resolveConfigDirectory(customDirectory?: string): string {
   if (!portableMode?.configDirectory) {
     throw new Error('"configDirectory" field is missing or empty');
   }
-  return path.resolve(execDir, portableMode.configDirectory);
+  return path.resolve(executableDirectory, portableMode.configDirectory);
 }
 
 /** Returns the app's settings directory, creating it on first use. */

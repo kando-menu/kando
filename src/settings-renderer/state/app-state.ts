@@ -245,15 +245,15 @@ export function getSelectedChild(
 
   let selectedItem: MenuItem = menus[selectedMenu].root;
 
-  for (let i = 0; i < selectedChildPath.length; i++) {
+  for (let index = 0; index < selectedChildPath.length; index++) {
     if (
       (selectedItem.type !== 'submenu' && selectedItem.type !== 'root') ||
-      selectedItem.children.length <= selectedChildPath[i]
+      selectedItem.children.length <= selectedChildPath[index]
     ) {
       return null;
     }
 
-    selectedItem = selectedItem.children[selectedChildPath[i]];
+    selectedItem = selectedItem.children[selectedChildPath[index]];
   }
 
   return selectedItem;

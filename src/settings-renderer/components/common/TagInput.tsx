@@ -60,7 +60,7 @@ export default function TagInput(props: Props) {
     .map((collection) => collection.tags)
     .concat(menus.map((menu) => menu.tags))
     .filter((tag) => tag)
-    .reduce((acc, tags) => acc.concat(tags), []);
+    .reduce((accumulator, tags) => accumulator.concat(tags), []);
 
   // Remove duplicates.
   allAvailableTags = Array.from(new Set(allAvailableTags));

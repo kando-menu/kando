@@ -92,20 +92,20 @@ export class GestureDetector extends EventEmitter {
       this.strokeEnd = coords;
     } else {
       // Calculate the vector S->E in the diagram above.
-      const strokeDir = {
+      const strokeDirection = {
         x: this.strokeEnd.x - this.strokeStart.x,
         y: this.strokeEnd.y - this.strokeStart.y,
       };
 
-      const strokeLength = math.getLength(strokeDir);
+      const strokeLength = math.getLength(strokeDirection);
 
       // If fixedStrokeLength is set, we only need to check if the stroke is long enough.
       if (this.fixedStrokeLength > 0) {
         const minStrokeLength = this.fixedStrokeLength + this.centerDeadZone;
         if (strokeLength > minStrokeLength) {
           const idealCoords = {
-            x: this.strokeStart.x + (strokeDir.x / strokeLength) * minStrokeLength,
-            y: this.strokeStart.y + (strokeDir.y / strokeLength) * minStrokeLength,
+            x: this.strokeStart.x + (strokeDirection.x / strokeLength) * minStrokeLength,
+            y: this.strokeStart.y + (strokeDirection.y / strokeLength) * minStrokeLength,
           };
 
           this.reset(idealCoords);
@@ -117,9 +117,12 @@ export class GestureDetector extends EventEmitter {
 
       if (strokeLength > this.minStrokeLength) {
         // Calculate the vector E->M in the diagram above.
-        const tipDir = { x: coords.x - this.strokeEnd.x, y: coords.y - this.strokeEnd.y };
+        const tipDirection = {
+          x: coords.x - this.strokeEnd.x,
+          y: coords.y - this.strokeEnd.y,
+        };
 
-        const tipLength = math.getLength(tipDir);
+        const tipLength = math.getLength(tipDirection);
 
         if (tipLength > this.jitterThreshold) {
           // If the tip vector is long enough, the pointer was not stationary. Remove
@@ -131,8 +134,8 @@ export class GestureDetector extends EventEmitter {
 
           // Now compute the angle between S->E and E->M.
           const angle = Math.acos(
-            ((tipDir.x / tipLength) * strokeDir.x) / strokeLength +
-              ((tipDir.y / tipLength) * strokeDir.y) / strokeLength
+            ((tipDirection.x / tipLength) * strokeDirection.x) / strokeLength +
+              ((tipDirection.y / tipLength) * strokeDirection.y) / strokeLength
           );
 
           //  Emit the selection events if it exceeds the configured threshold. We pass

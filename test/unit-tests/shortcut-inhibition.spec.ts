@@ -286,9 +286,9 @@ describe('Shortcut inhibition: toggle shortcut scenarios', () => {
       await backend.bindShortcuts(['Ctrl+A', 'Ctrl+T']);
       const helper = new ToggleHelper(backend);
 
-      for (let i = 1; i <= 5; i++) {
+      for (let index = 1; index <= 5; index++) {
         await helper.toggle();
-        if (i % 2 === 1) {
+        if (index % 2 === 1) {
           expect(backend.effectiveShortcuts).to.deep.equal(['Ctrl+T']);
           expect(helper.inhibitAllShortcutsID).to.be.greaterThan(0);
         } else {

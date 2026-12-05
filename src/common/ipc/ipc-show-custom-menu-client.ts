@@ -77,19 +77,19 @@ export class IPCShowCustomMenuClient extends (EventEmitter as new () => TypedEve
     this.ws = await connectAndAuthenticate(
       this.serverPort,
       this.serverSecret,
-      (msg) => this.handleMessage(msg),
+      (message) => this.handleMessage(message),
       (reason) => this.emit('error', reason)
     );
   }
 
-  private handleMessage(msg: unknown): void {
-    if (IPCTypes.MENU_INTERACTION_MESSAGE.safeParse(msg).success) {
-      const { interaction, path } = msg as IPCTypes.MenuInteractionMessage;
+  private handleMessage(message: unknown): void {
+    if (IPCTypes.MENU_INTERACTION_MESSAGE.safeParse(message).success) {
+      const { interaction, path } = message as IPCTypes.MenuInteractionMessage;
       this.emit('interaction', interaction, path);
-    } else if (IPCTypes.ERROR_MESSAGE.safeParse(msg).success) {
-      const errorMsg = msg as IPCTypes.ErrorMessage;
-      console.error(`IPC Error (${errorMsg.reason}): ${errorMsg.description}`);
-      this.emit('error', errorMsg.reason);
+    } else if (IPCTypes.ERROR_MESSAGE.safeParse(message).success) {
+      const errorMessage = message as IPCTypes.ErrorMessage;
+      console.error(`IPC Error (${errorMessage.reason}): ${errorMessage.description}`);
+      this.emit('error', errorMessage.reason);
     }
   }
 

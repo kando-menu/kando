@@ -768,8 +768,8 @@ export default function GeneralSettingsDialog() {
             useMarkdown
             marginBottom={20}
             onLinkClick={() => {
-              window.settingsAPI.getConfigDirectory().then((dir) => {
-                window.open('file://' + dir, '_blank');
+              window.settingsAPI.getConfigDirectory().then((directoryPath) => {
+                window.open('file://' + directoryPath, '_blank');
               });
             }}>
             {i18next.t('settings.general-settings-dialog.message', { link: '' })}
@@ -902,11 +902,11 @@ export default function GeneralSettingsDialog() {
       onClose={() => setSettingsDialogVisible(false)}>
       <div className={classes.container}>
         <div className={classes.sidebar}>
-          {categories.map((cat, idx) => (
+          {categories.map((cat, index) => (
             <div
               key={cat.label}
-              className={cx('category', { active: idx === activeCategory })}
-              onClick={() => handleCategorySelect(idx)}>
+              className={cx('category', { active: index === activeCategory })}
+              onClick={() => handleCategorySelect(index)}>
               {cat.label}
             </div>
           ))}

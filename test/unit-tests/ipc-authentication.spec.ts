@@ -30,7 +30,9 @@ function connectRaw(port: number): Promise<RawClient> {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`ws://127.0.0.1:${port}`);
     const messages: Record<string, unknown>[] = [];
-    const closed = new Promise<number>((res) => ws.on('close', (code) => res(code)));
+    const closed = new Promise<number>((resolveClose) =>
+      ws.on('close', (code) => resolveClose(code))
+    );
     ws.on('message', (data) => messages.push(JSON.parse(data.toString())));
     ws.on('open', () => resolve({ ws, messages, closed }));
     ws.on('error', reject);
@@ -40,14 +42,14 @@ function connectRaw(port: number): Promise<RawClient> {
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('IPC Authentication', function () {
-  const tmpDir = path.join(os.tmpdir(), 'kando_ipc_auth_test');
-  const infoPath = path.join(tmpDir, 'ipc-info.json');
+  const temporaryDirectory = path.join(os.tmpdir(), 'kando_ipc_auth_test');
+  const infoPath = path.join(temporaryDirectory, 'ipc-info.json');
   const readInfo = () => JSON.parse(fs.readFileSync(infoPath, 'utf-8'));
   let server: IPCServer;
   let events: string[];
 
   const createServer = async (authTimeout?: number) => {
-    server = new IPCServer(tmpDir, authTimeout);
+    server = new IPCServer(temporaryDirectory, authTimeout);
     server.on('show-menu', () => events.push('show-menu'));
     server.on('show-custom-menu', () => events.push('show-custom-menu'));
     server.on('start-observing', () => events.push('start-observing'));
@@ -56,14 +58,14 @@ describe('IPC Authentication', function () {
 
   beforeEach(function () {
     events = [];
-    fs.removeSync(tmpDir);
-    fs.ensureDirSync(tmpDir);
+    fs.removeSync(temporaryDirectory);
+    fs.ensureDirSync(temporaryDirectory);
   });
 
   afterEach(function () {
     server?.close();
     server = undefined;
-    fs.removeSync(tmpDir);
+    fs.removeSync(temporaryDirectory);
   });
 
   describe('handshake', function () {
@@ -258,24 +260,24 @@ describe('IPC Authentication', function () {
       const info = IPCTypes.IPC_INFO_SCHEMA.parse(readInfo());
       expect(info.port).to.equal(server.getPort());
       expect(info.secret).to.equal(server.getSecret());
-      expect(fs.readdirSync(tmpDir)).to.deep.equal(['ipc-info.json']);
+      expect(fs.readdirSync(temporaryDirectory)).to.deep.equal(['ipc-info.json']);
     });
 
     it('should fail init, leave no server and no secret if publishing fails', async function () {
       // A directory in place of the info file makes the final rename fail.
       fs.ensureDirSync(infoPath);
-      server = new IPCServer(tmpDir);
+      server = new IPCServer(temporaryDirectory);
       let message = '';
-      await server.init().catch((e) => (message = e.message));
+      await server.init().catch((error) => (message = error.message));
 
       expect(message).to.include('failed to write');
       expect(server.getSecret()).to.equal(undefined);
       expect(server.getPort()).to.equal(undefined);
-      expect(fs.readdirSync(tmpDir)).to.deep.equal(['ipc-info.json']);
+      expect(fs.readdirSync(temporaryDirectory)).to.deep.equal(['ipc-info.json']);
     });
 
     it('should fail init if the directory does not exist', async function () {
-      server = new IPCServer(path.join(tmpDir, 'missing'));
+      server = new IPCServer(path.join(temporaryDirectory, 'missing'));
       let failed = false;
       await server.init().catch(() => (failed = true));
       expect(failed).to.be.true;

@@ -100,9 +100,9 @@ export function startApp(options: CommandlineOptions) {
 
     // We ensure that the themes directories exist. If they do not exist, we create them.
     try {
-      const themeDirs = ['menu-themes', 'sound-themes', 'icon-themes'];
-      themeDirs.forEach((dir) => {
-        fs.mkdirSync(path.join(getConfigDirectory(), dir), { recursive: true });
+      const themeDirectories = ['menu-themes', 'sound-themes', 'icon-themes'];
+      themeDirectories.forEach((directory) => {
+        fs.mkdirSync(path.join(getConfigDirectory(), directory), { recursive: true });
       });
     } catch (error) {
       if (
@@ -197,7 +197,7 @@ export function startApp(options: CommandlineOptions) {
         // Respond to commandline arguments passed to a second instance. On Windows and Linux
         // this is also called when the app is opened via a deep link. In this case, the last
         // argument is the deep link.
-        app.on('second-instance', (e, argv, pwd, options: CommandlineOptions) => {
+        app.on('second-instance', (event, argv, pwd, options: CommandlineOptions) => {
           handleArguments(options, argv[argv.length - 1], true);
         });
 
@@ -209,7 +209,7 @@ export function startApp(options: CommandlineOptions) {
 
         // Handle the case when the app is opened via a deep link. This is only called on
         // macOS, on Windows and Linux deep links are handled by the second-instance event.
-        app.on('open-url', (e, url) => {
+        app.on('open-url', (event, url) => {
           handleArguments(null, url, false);
         });
 

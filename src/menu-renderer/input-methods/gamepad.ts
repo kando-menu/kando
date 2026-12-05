@@ -65,10 +65,10 @@ export class Gamepad extends EventEmitter {
 
   /** This method is called every frame to poll the gamepad API. */
   private poll() {
-    navigator.getGamepads().forEach((gamepad, i) => {
+    navigator.getGamepads().forEach((gamepad, index) => {
       if (gamepad) {
-        if (!this.gamepadStates[i]) {
-          this.gamepadStates[i] = {
+        if (!this.gamepadStates[index]) {
+          this.gamepadStates[index] = {
             axes: gamepad.axes.map(() => 0),
             buttons: gamepad.buttons.map(() => ({
               pressed: false,
@@ -79,19 +79,19 @@ export class Gamepad extends EventEmitter {
           };
         }
 
-        const state = this.gamepadStates[i];
+        const state = this.gamepadStates[index];
         state.axes = gamepad.axes.map((axis) => axis);
 
         // Emit the buttondown and buttonup events for all changed buttons.
-        gamepad.buttons.forEach((button, j) => {
-          if (state.buttons[j].pressed !== button.pressed) {
-            state.buttons[j] = button;
-            this.onButtonChange(i, j);
+        gamepad.buttons.forEach((button, index_) => {
+          if (state.buttons[index_].pressed !== button.pressed) {
+            state.buttons[index_] = button;
+            this.onButtonChange(index, index_);
           }
         });
 
         // Potentially emit the stickmotion event.
-        this.onAxisChange(i);
+        this.onAxisChange(index);
       }
     });
 
@@ -116,11 +116,11 @@ export class Gamepad extends EventEmitter {
 
     // We only check the first 4 axes as they correspond to the sticks.
     // See https://w3c.github.io/gamepad/#remapping
-    for (let i = 0; i < 4; ++i) {
-      const value = Math.abs(gamepadState.axes[i]);
+    for (let index = 0; index < 4; ++index) {
+      const value = Math.abs(gamepadState.axes[index]);
       if (value > maxValue) {
         maxValue = value;
-        axisIndex = i;
+        axisIndex = index;
       }
     }
 

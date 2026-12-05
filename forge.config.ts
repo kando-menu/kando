@@ -76,9 +76,14 @@ if (makerDeb.isSupportedOnCurrentPlatform() || makerRPM.isSupportedOnCurrentPlat
     );
 
     const templatePath = this.options.desktopTemplate || this.defaultDesktopTemplatePath;
-    const baseDir = path.join(this.stagingDir, this.baseAppDir, 'share', 'applications');
+    const baseDirectory = path.join(
+      this.stagingDir,
+      this.baseAppDir,
+      'share',
+      'applications'
+    );
 
-    const desktopPath = path.join(baseDir, 'menu.kando.Kando.desktop');
+    const desktopPath = path.join(baseDirectory, 'menu.kando.Kando.desktop');
     await this.createTemplatedFile(templatePath, desktopPath, 0o644);
 
     this.options.logger(`Desktop file created at ${desktopPath}`);

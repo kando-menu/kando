@@ -163,11 +163,11 @@ export class GlobalShortcuts extends DesktopPortal {
       await this.interface.$subscribe('Activated', (handle, id) => {
         this.emit('ShortcutActivated', id);
       });
-    } catch (e) {
+    } catch (error) {
       this.interface = undefined;
       this.session = undefined;
 
-      console.error('Failed to connect to global shortcuts portal:', e);
+      console.error('Failed to connect to global shortcuts portal:', error);
     }
   }
 

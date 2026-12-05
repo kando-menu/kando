@@ -161,7 +161,7 @@ export class MenuTheme {
           inherits: true,
           initialValue: color,
         });
-      } catch (e) {
+      } catch (error) {
         document.documentElement.style.setProperty(`--${name}`, color);
       }
     });
@@ -190,8 +190,8 @@ export class MenuTheme {
     nodeDiv.dataset.name = item.name;
 
     // Iterate over the layers back to front to get the right stacking order.
-    for (let i = this.description.layers.length - 1; i >= 0; i--) {
-      const layer = this.description.layers[i];
+    for (let index = this.description.layers.length - 1; index >= 0; index--) {
+      const layer = this.description.layers[index];
       const layerDiv = document.createElement('div');
       layerDiv.classList.add(layer.class);
 

@@ -49,18 +49,18 @@ export function isValidIPCSecret(candidate: unknown, expected: string): boolean 
  * @param info The info to publish.
  */
 export function publishIPCInfo(infoPath: string, info: IPCInfo) {
-  const tmpPath = `${infoPath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  const temporaryPath = `${infoPath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
   let fd: number | undefined;
 
   try {
     // The 'wx' flag guarantees that we never write into a pre-existing file.
-    fd = fs.openSync(tmpPath, 'wx', 0o600);
+    fd = fs.openSync(temporaryPath, 'wx', 0o600);
     fs.writeSync(fd, JSON.stringify(info, null, 2));
     fs.fsyncSync(fd);
     fs.closeSync(fd);
     fd = undefined;
-    fs.renameSync(tmpPath, infoPath);
-  } catch (err) {
+    fs.renameSync(temporaryPath, infoPath);
+  } catch (error) {
     if (fd !== undefined) {
       try {
         fs.closeSync(fd);
@@ -69,11 +69,11 @@ export function publishIPCInfo(infoPath: string, info: IPCInfo) {
       }
     }
     try {
-      fs.rmSync(tmpPath, { force: true });
+      fs.rmSync(temporaryPath, { force: true });
     } catch {
       // Ignore, we are already handling an error.
     }
-    throw err;
+    throw error;
   }
 }
 

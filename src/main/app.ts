@@ -678,7 +678,7 @@ export class KandoApp {
 
     ipcMain.on(
       'settings-window.set-sidebar-width',
-      (e, position: unknown, width: unknown) => {
+      (event, position: unknown, width: unknown) => {
         if ((position === 'left' || position === 'right') && typeof width === 'number') {
           this.settingsWindow?.setSidebarWidth(position, width);
         }
@@ -725,14 +725,15 @@ export class KandoApp {
       async (event, themeId: string) => {
         try {
           // Load presets from both user directory and assets directory
-          const userPresetsDir = this.getUserThemePresetsDirectory(themeId);
-          const assetsPresetsDir = path.join(
+          const userPresetsDirectory = this.getUserThemePresetsDirectory(themeId);
+          const assetsPresetsDirectory = path.join(
             __dirname,
             `../renderer/assets/menu-themes/${themeId}/presets`
           );
 
-          const userPresets = await this.loadPresetsFromDirectory(userPresetsDir);
-          const assetsPresets = await this.loadPresetsFromDirectory(assetsPresetsDir);
+          const userPresets = await this.loadPresetsFromDirectory(userPresetsDirectory);
+          const assetsPresets =
+            await this.loadPresetsFromDirectory(assetsPresetsDirectory);
 
           // Combine presets, giving priority to user presets (they can override built-in ones)
           // Create a map with asset presets first
@@ -752,8 +753,8 @@ export class KandoApp {
           }
 
           return Array.from(presetsMap.values());
-        } catch (e) {
-          console.error('Failed to load presets:', e);
+        } catch (error) {
+          console.error('Failed to load presets:', error);
           return [];
         }
       }
@@ -769,11 +770,11 @@ export class KandoApp {
         presetName: string
       ) => {
         try {
-          const presetsDir = this.getUserThemePresetsDirectory(themeId);
+          const presetsDirectory = this.getUserThemePresetsDirectory(themeId);
 
           // Create the presets directory if it doesn't exist.
-          if (!fs.existsSync(presetsDir)) {
-            fs.mkdirSync(presetsDir, { recursive: true });
+          if (!fs.existsSync(presetsDirectory)) {
+            fs.mkdirSync(presetsDirectory, { recursive: true });
           }
 
           // Validate preset name (only allow letters, numbers, hyphens, underscores, and spaces)
@@ -784,7 +785,7 @@ export class KandoApp {
           }
 
           // Save the preset file
-          const presetFilePath = path.join(presetsDir, `${presetName}.json`);
+          const presetFilePath = path.join(presetsDirectory, `${presetName}.json`);
           const presetData = { colors };
           fs.writeFileSync(presetFilePath, JSON.stringify(presetData, null, 2), {
             encoding: 'utf8',
@@ -792,16 +793,17 @@ export class KandoApp {
 
           // Reload the presets in the renderer.
           this.settingsWindow.webContents.send('settings-window.presets-changed');
-        } catch (e) {
-          const errorMsg = e instanceof Error ? e.message : 'Failed to export preset';
-          console.error('Failed to export preset:', e);
+        } catch (error) {
+          const errorMessage =
+            error instanceof Error ? error.message : 'Failed to export preset';
+          console.error('Failed to export preset:', error);
 
           // Show error dialog with localized title and message
           dialog.showMessageBox(this.settingsWindow, {
             type: 'error',
             title: i18next.t('settings.menu-themes-dialog.save-preset-error-title'),
             message: i18next.t('settings.menu-themes-dialog.save-preset-error-message', {
-              error: errorMsg,
+              error: errorMessage,
             }),
           });
         }
@@ -813,17 +815,17 @@ export class KandoApp {
       'settings-window.open-menu-theme-presets-directory',
       async (event, themeId: string) => {
         try {
-          const presetsDir = this.getUserThemePresetsDirectory(themeId);
+          const presetsDirectory = this.getUserThemePresetsDirectory(themeId);
 
           // Create the presets directory if it doesn't exist.
-          if (!fs.existsSync(presetsDir)) {
-            fs.mkdirSync(presetsDir, { recursive: true });
+          if (!fs.existsSync(presetsDirectory)) {
+            fs.mkdirSync(presetsDirectory, { recursive: true });
           }
 
           // Open the presets directory in the file manager.
-          shell.openPath(presetsDir);
-        } catch (e) {
-          console.error('Failed to open presets directory:', e);
+          shell.openPath(presetsDirectory);
+        } catch (error) {
+          console.error('Failed to open presets directory:', error);
         }
       }
     );
@@ -884,14 +886,14 @@ export class KandoApp {
     });
 
     // Allow the renderer to open a specific menu. This is used for previewing menus.
-    ipcMain.on('settings-window.open-menu', (e, index: number) => {
+    ipcMain.on('settings-window.open-menu', (event, index: number) => {
       this.showMenu({ menu: this.menuSettings.get('menus')[index] as MenuType });
     });
 
     // Show the web developer tools if requested.
     ipcMain.on(
       'settings-window.show-dev-tools',
-      (e, forWindow: 'menu-window' | 'settings-window') => {
+      (event, forWindow: 'menu-window' | 'settings-window') => {
         if (forWindow === 'menu-window') {
           this.menuWindow?.webContents.openDevTools({
             mode: 'undocked',
@@ -1601,10 +1603,10 @@ export class KandoApp {
   /**
    * Loads all presets from a given directory.
    *
-   * @param presetsDir The directory to load presets from.
+   * @param presetsDirectory The directory to load presets from.
    * @returns An array of presets with their names and colors.
    */
-  private async loadPresetsFromDirectory(presetsDir: string) {
+  private async loadPresetsFromDirectory(presetsDirectory: string) {
     const presets: Array<{
       name: string;
       colors: Record<string, string>;
@@ -1613,7 +1615,7 @@ export class KandoApp {
     try {
       // Check if directory exists
       const exists = await fs.promises
-        .access(presetsDir, fs.constants.F_OK)
+        .access(presetsDirectory, fs.constants.F_OK)
         .then(() => true)
         .catch(() => false);
 
@@ -1621,10 +1623,10 @@ export class KandoApp {
         return presets;
       }
 
-      const files = await fs.promises.readdir(presetsDir);
+      const files = await fs.promises.readdir(presetsDirectory);
 
       for (const file of files) {
-        const full = path.join(presetsDir, file);
+        const full = path.join(presetsDirectory, file);
 
         try {
           const stat = await fs.promises.stat(full);
@@ -1672,18 +1674,21 @@ export class KandoApp {
             }
 
             presets.push({ name: presetName, colors });
-          } catch (e) {
-            const errorMsg = e instanceof Error ? e.message : String(e);
-            console.error(`Failed to parse preset "${presetName}":`, errorMsg);
+          } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            console.error(`Failed to parse preset "${presetName}":`, errorMessage);
           }
-        } catch (e) {
-          const errorMsg = e instanceof Error ? e.message : String(e);
-          console.error(`Failed to read preset file "${file}":`, errorMsg);
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          console.error(`Failed to read preset file "${file}":`, errorMessage);
         }
       }
-    } catch (e) {
-      const errorMsg = e instanceof Error ? e.message : String(e);
-      console.error(`Failed to read presets directory "${presetsDir}":`, errorMsg);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.error(
+        `Failed to read presets directory "${presetsDirectory}":`,
+        errorMessage
+      );
     }
 
     return presets;
@@ -1768,9 +1773,9 @@ export class KandoApp {
    */
   private async listIconsRecursively(directory: string) {
     return new Promise<string[]>((resolve) => {
-      fs.readdir(directory, { withFileTypes: true, recursive: true }, (err, files) => {
-        if (err) {
-          console.error(err);
+      fs.readdir(directory, { withFileTypes: true, recursive: true }, (error, files) => {
+        if (error) {
+          console.error(error);
           resolve([]);
           return;
         }

@@ -71,8 +71,8 @@ export async function exec(
   return new Promise<void>((resolve, reject) => {
     // Remove the CHROME_DESKTOP environment variable if it is set.
     // See https://github.com/kando-menu/kando/issues/552
-    const env = { ...process.env };
-    delete env.CHROME_DESKTOP;
+    const environment = { ...process.env };
+    delete environment.CHROME_DESKTOP;
 
     // Isolated processes are only supported on Linux with systemd for now.
     if (options.isolate && supportsIsolatedProcesses()) {
@@ -81,7 +81,7 @@ export async function exec(
 
     // If we are inside a flatpak container, we cannot execute commands directly on the host.
     // Instead we need to use flatpak-spawn.
-    if (env.container && env.container === 'flatpak') {
+    if (environment.container && environment.container === 'flatpak') {
       command = 'flatpak-spawn --host ' + command;
     }
 
@@ -90,7 +90,7 @@ export async function exec(
       childProcess.exec(
         command,
         {
-          env,
+          env: environment,
           cwd: os.homedir(),
         },
         (error) => {
@@ -109,7 +109,7 @@ export async function exec(
     const stdio: childProcess.StdioOptions = ['ignore', 'ignore', 'pipe'];
 
     const child = childProcess.spawn(command, [], {
-      env,
+      env: environment,
       cwd: os.homedir(),
       shell: true,
       detached: true,

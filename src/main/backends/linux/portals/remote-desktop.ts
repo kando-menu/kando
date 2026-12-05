@@ -128,11 +128,11 @@ export class RemoteDesktop extends DesktopPortal {
           );
         }
       }
-    } catch (e) {
+    } catch (error) {
       this.interface = undefined;
       this.session = undefined;
 
-      console.error('Failed to connect to remote desktop portal:', e);
+      console.error('Failed to connect to remote desktop portal:', error);
     }
   }
 

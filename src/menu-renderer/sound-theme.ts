@@ -60,7 +60,7 @@ export class SoundTheme {
     const sound = this.description.sounds[type];
     if (sound) {
       const volume = (sound.volume || 1) * this.volume;
-      const src =
+      const source =
         'file://' +
         this.description.directory +
         '/' +
@@ -75,7 +75,7 @@ export class SoundTheme {
       const rate = Math.random() * (maxRate - minRate) + minRate;
 
       try {
-        new Howl({ src: [src], volume, rate }).play();
+        new Howl({ src: [source], volume, rate }).play();
       } catch (error) {
         window.commonAPI.log(`Error playing sound ${type}: ${error}`);
       }

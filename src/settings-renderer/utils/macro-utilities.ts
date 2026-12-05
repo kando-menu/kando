@@ -14,7 +14,7 @@ import JSON5 from 'json5';
 import { MacroEvent } from '../../common';
 
 /**
- * This method converts the given macro to a string as displayed in the macro picker. It
+ * This utility converts the given macro to a string as displayed in the macro picker. It
  * removes all line breaks and spaces, and formats the JSON string to be more readable.
  *
  * @param macro The macro to convert.

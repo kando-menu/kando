@@ -85,8 +85,8 @@ export default function Note(props: Props) {
             a: ({ href, children }) => (
               <a
                 href={href}
-                onClick={(e) => {
-                  e.preventDefault(); // Prevent default link behavior
+                onClick={(event) => {
+                  event.preventDefault(); // Prevent default link behavior
                   handleLinkClick(href);
                 }}>
                 {children}

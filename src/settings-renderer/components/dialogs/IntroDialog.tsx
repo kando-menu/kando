@@ -69,17 +69,17 @@ export default function IntroDialog() {
   const makePagination = (length: number, index: number) => {
     return (
       <div className={classes.pagination}>
-        {Array.from({ length }, (_, i) => (
+        {Array.from({ length }, (_, index_) => (
           <div
-            key={i}
+            key={index_}
             className={cx({
               dot: true,
-              activeDot: i === index,
+              activeDot: index_ === index,
             })}
             onClick={() => {
-              setActiveIndex(i);
+              setActiveIndex(index_);
               if (swiperRef.current && swiperRef.current.swiper) {
-                swiperRef.current.swiper.slideTo(i);
+                swiperRef.current.swiper.slideTo(index_);
               }
             }}
           />

@@ -256,10 +256,10 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
     };
 
     if (cIsWindows && this.settings.windowsInkWorkaround) {
-      const onMouseEnter = (e: MouseEvent) => {
+      const onMouseEnter = (event: MouseEvent) => {
         this.showMenuOptions = {
           ...this.showMenuOptions,
-          mousePosition: { x: e.clientX, y: e.clientY },
+          mousePosition: { x: event.clientX, y: event.clientY },
         };
         clearTimeout(this.initialPositionTimeout);
         showMenu();
@@ -501,17 +501,17 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
         // Then we check whether any select-workflow of the menu items got triggered by
         // the quick select key.
         if (this.centerItem.type === 'submenu' || this.centerItem.type === 'root') {
-          for (let i = 0; i < this.centerItem.children.length; i++) {
-            const child = this.centerItem.children[i] as RenderedChildMenuItem;
+          for (let index = 0; index < this.centerItem.children.length; index++) {
+            const child = this.centerItem.children[index] as RenderedChildMenuItem;
 
             const selectionKeys = [];
             if (child.type === 'button' && child.selectWorkflow?.quickSelectKey) {
               selectionKeys.push(child.selectWorkflow.quickSelectKey.toLocaleLowerCase());
             } else if (child.type === 'submenu' && child.openWorkflow?.quickSelectKey) {
               selectionKeys.push(child.openWorkflow.quickSelectKey.toLocaleLowerCase());
-            } else if (i < 9) {
-              selectionKeys.push(`${i + 1}`);
-              selectionKeys.push(`num${i + 1}`);
+            } else if (index < 9) {
+              selectionKeys.push(`${index + 1}`);
+              selectionKeys.push(`num${index + 1}`);
             }
 
             if (selectionKeys.includes(eventKey)) {
@@ -539,8 +539,8 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
 
         // Finally, we check whether any hover-workflow of the menu items got triggered.
         if (this.centerItem.type === 'submenu' || this.centerItem.type === 'root') {
-          for (let i = 0; i < this.centerItem.children.length; i++) {
-            const child = this.centerItem.children[i] as RenderedChildMenuItem;
+          for (let index = 0; index < this.centerItem.children.length; index++) {
+            const child = this.centerItem.children[index] as RenderedChildMenuItem;
 
             if (child.hoverWorkflow?.quickSelectKey) {
               if (child.hoverWorkflow.quickSelectKey.toLocaleLowerCase() === eventKey) {
@@ -613,20 +613,20 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
     document.addEventListener('keydown', onKeyEvent);
     document.addEventListener('keyup', onKeyEvent);
 
-    this.container.addEventListener('pointerdown', (e) => {
-      this.pointerInput.onPointerDownEvent(e);
+    this.container.addEventListener('pointerdown', (event) => {
+      this.pointerInput.onPointerDownEvent(event);
     });
-    this.container.addEventListener('pointermove', (e) => {
-      this.pointerInput.onMotionEvent(e);
+    this.container.addEventListener('pointermove', (event) => {
+      this.pointerInput.onMotionEvent(event);
     });
-    this.container.addEventListener('touchmove', (e) => {
-      this.pointerInput.onMotionEvent(e);
+    this.container.addEventListener('touchmove', (event) => {
+      this.pointerInput.onMotionEvent(event);
     });
-    this.container.addEventListener('pointerup', (e) => {
-      this.pointerInput.onPointerUpEvent(e);
+    this.container.addEventListener('pointerup', (event) => {
+      this.pointerInput.onPointerUpEvent(event);
     });
-    this.container.addEventListener('wheel', (e) => {
-      this.onWheelEvent(e);
+    this.container.addEventListener('wheel', (event) => {
+      this.onWheelEvent(event);
     });
   }
 
@@ -932,8 +932,8 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
 
     if (this.centerItem.type === 'submenu' || this.centerItem.type === 'root') {
       for (const child of this.centerItem.children as RenderedChildMenuItem[]) {
-        const childDir = math.getDirection(child.renderData.computedAngle, 1);
-        const childDot = math.dot(direction, childDir);
+        const childDirection = math.getDirection(child.renderData.computedAngle, 1);
+        const childDot = math.dot(direction, childDirection);
         candidates.push({
           item: child as RenderedMenuItem,
           angle: child.renderData.computedAngle,
@@ -944,8 +944,8 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
 
     if (this.centerItem.renderData.parent) {
       const parentAngle = (this.centerItem.renderData.computedAngle + 180) % 360;
-      const parentDir = math.getDirection(parentAngle, 1);
-      const parentDot = math.dot(direction, parentDir);
+      const parentDirection = math.getDirection(parentAngle, 1);
+      const parentDot = math.dot(direction, parentDirection);
       candidates.push({
         item: this.centerItem.renderData.parent,
         angle: parentAngle,
@@ -966,8 +966,8 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
         if (!extremeItem) {
           extremeItem = candidate;
         } else {
-          const extremeDir = math.getDirection(extremeItem.angle, 1);
-          const extremeDot = math.dot(direction, extremeDir);
+          const extremeDirection = math.getDirection(extremeItem.angle, 1);
+          const extremeDot = math.dot(direction, extremeDirection);
 
           if (candidate.dotToTarget > extremeDot) {
             extremeItem = candidate;
@@ -992,23 +992,23 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
 
     // In all other cases, we have a hovered item which is either a child of the center
     // or its parent. Let's compute the direction towards the hovered item.
-    let hoveredDir;
+    let hoveredDirection;
     let hoveredAngle;
 
     if (this.hoveredItem === this.centerItem.renderData.parent) {
       hoveredAngle = (this.centerItem.renderData.computedAngle + 180) % 360;
-      hoveredDir = math.getDirection(hoveredAngle, 1);
+      hoveredDirection = math.getDirection(hoveredAngle, 1);
     } else {
       hoveredAngle = this.hoveredItem.renderData.computedAngle;
-      hoveredDir = math.getDirection(hoveredAngle, 1);
+      hoveredDirection = math.getDirection(hoveredAngle, 1);
     }
 
     // First, there is the case that we hover an item which is mostly in the opposite
     // direction than our target direction. For instance, we hover one of the left-most
     // items and press ArrowRight. In this case, we want to hover the right-most item.
     if (this.hoveredItem && extremeItem) {
-      const oppositeDir = { x: -direction.x, y: -direction.y };
-      const hoveredDot = math.dot(oppositeDir, hoveredDir);
+      const oppositeDirection = { x: -direction.x, y: -direction.y };
+      const hoveredDot = math.dot(oppositeDirection, hoveredDirection);
 
       if (hoveredDot > Math.cos(math.toRadians(20))) {
         this.hoverAngle(extremeItem.angle);
@@ -1020,7 +1020,7 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
     // hovered item which gets the selection closer to the target direction.
     if (candidates.length > 1) {
       // True, if the target direction is clockwise from the hovered item direction.
-      const clockwise = math.isClockwise(hoveredDir, direction);
+      const clockwise = math.isClockwise(hoveredDirection, direction);
 
       // Now look for the candidate which is also clockwise / counter-clockwise from the
       // hovered item and has the smallest angular distance to the hovered item.
@@ -1031,9 +1031,9 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
         if (candidate.item === this.hoveredItem) {
           continue;
         }
-        const candidateDir = math.getDirection(candidate.angle, 1);
-        const candidateCW = math.isClockwise(hoveredDir, candidateDir);
-        const candidateDot = math.dot(hoveredDir, candidateDir);
+        const candidateDirection = math.getDirection(candidate.angle, 1);
+        const candidateCW = math.isClockwise(hoveredDirection, candidateDirection);
+        const candidateDot = math.dot(hoveredDirection, candidateDirection);
         const angleDiff = math.getAngularDifference(hoveredAngle, candidate.angle);
 
         if (
@@ -1277,8 +1277,8 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
         );
 
         if (item.type === 'submenu' || item.type === 'root') {
-          for (let j = 0; j < item.children.length; ++j) {
-            const child = item.children[j] as RenderedChildMenuItem;
+          for (let index = 0; index < item.children.length; ++index) {
+            const child = item.children[index] as RenderedChildMenuItem;
             if (child === this.draggedItem) {
               child.renderData.position = this.latestInput.relativePosition;
               child.renderData.nodeDiv.style.transform = `translate(${child.renderData.position.x}px, ${child.renderData.position.y}px)`;
@@ -1481,9 +1481,9 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
       // Set the direction of the item. This is used by the theme to position the item
       // correctly.
       if (item.type !== 'root') {
-        const dir = math.getDirection(item.renderData.computedAngle, 1.0);
-        item.renderData.nodeDiv.style.setProperty('--dir-x', dir.x.toString());
-        item.renderData.nodeDiv.style.setProperty('--dir-y', dir.y.toString());
+        const direction = math.getDirection(item.renderData.computedAngle, 1.0);
+        item.renderData.nodeDiv.style.setProperty('--dir-x', direction.x.toString());
+        item.renderData.nodeDiv.style.setProperty('--dir-y', direction.y.toString());
         item.renderData.nodeDiv.style.setProperty(
           '--angle',
           item.renderData.computedAngle.toString() + 'deg'
@@ -1512,11 +1512,11 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
           );
         }
 
-        if (dir.x < -0.2) {
+        if (direction.x < -0.2) {
           item.renderData.nodeDiv.classList.add('left');
-        } else if (dir.x > 0.2) {
+        } else if (direction.x > 0.2) {
           item.renderData.nodeDiv.classList.add('right');
-        } else if (dir.y < 0) {
+        } else if (direction.y < 0) {
           item.renderData.nodeDiv.classList.add('top');
         } else {
           item.renderData.nodeDiv.classList.add('bottom');
@@ -1543,15 +1543,15 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
           item.renderData.parentWedge = wedges.parentWedge;
         }
 
-        for (let i = 0; i < item.children.length; ++i) {
+        for (let index_ = 0; index_ < item.children.length; ++index_) {
           queue.push({
-            item: item.children[i] as RenderedChildMenuItem,
+            item: item.children[index_] as RenderedChildMenuItem,
             parent: item,
             container: item.renderData.nodeDiv,
             level: level + 1,
-            index: i,
-            angle: angles[i],
-            wedge: wedges.itemWedges[i],
+            index: index_,
+            angle: angles[index_],
+            wedge: wedges.itemWedges[index_],
           });
         }
       }

@@ -19,7 +19,7 @@ import {
   convertMacroToString as convertToString,
   getMacroEventIndexAt,
   insertMacroEvent,
-} from '../../utils/macro-utils';
+} from '../../utils/macro-utilities';
 import { Button } from '.';
 
 import * as classes from './MacroPicker.module.scss';
