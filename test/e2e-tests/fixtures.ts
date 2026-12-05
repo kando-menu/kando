@@ -99,6 +99,8 @@ export type KandoApp = {
   runCommandOutput: (...args: string[]) => Promise<{ stdout: string; stderr: string }>;
   /** Opens a menu and waits for its entrance animations to finish. */
   openMenu: (name: string) => Promise<void>;
+  /** Waits until the menu window is actually hidden after its fade-out. */
+  waitForMenuHidden: () => Promise<void>;
   /** Opens a seeded menu through the settings window's preview API. */
   previewMenu: (name: string) => Promise<void>;
   /**
@@ -390,6 +392,23 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
         await menu.locator('.menu-node.type-root').waitFor({ state: 'attached' });
         await expect(menu).not.toHaveClass(/hidden/);
         await settleMenuAnimations(api.menuWindow);
+      },
+      waitForMenuHidden: async () => {
+        const window = await current.app.browserWindow(current.menuWindow);
+        try {
+          await expect
+            .poll(() =>
+              // MenuWindow.isVisible() becomes false before the native window is hidden.
+              current.app.evaluate(
+                ({ BrowserWindow }, menuWindow) =>
+                  BrowserWindow.prototype.isVisible.call(menuWindow),
+                window
+              )
+            )
+            .toBe(false);
+        } finally {
+          await window.dispose();
+        }
       },
       // Open a menu from the settings window's preview flow instead of its normal trigger.
       previewMenu: async (name) => {

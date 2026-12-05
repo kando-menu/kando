@@ -72,6 +72,7 @@ test('the IPC observer and custom-menu client communicate with the real app', as
     await expect
       .poll(() => interactions.some(({ interaction }) => interaction === 'closeMenu'))
       .toBe(true);
+    await kando.waitForMenuHidden();
     expect(kando.errors).toEqual([]);
   } finally {
     observer.close();
