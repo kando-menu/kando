@@ -81,10 +81,12 @@ test('list-menus works without starting Kando or rewriting saved menus', async (
     ],
   });
   fs.writeFileSync(file, legacy);
-  expect(JSON.parse((await list()).stdout)).toEqual([
+  const { stdout, stderr } = await list();
+  expect(JSON.parse(stdout)).toEqual([
     { name, shortcut: 'Control+Space', shortcutID: '' },
     { name, shortcut: '', shortcutID: 'tools' },
   ]);
+  expect(stderr).not.toMatch(/migrat/i);
   expect(fs.readFileSync(file, 'utf8')).toBe(legacy);
   expect(fs.readdirSync(directory)).toEqual(['menus.json']);
 
