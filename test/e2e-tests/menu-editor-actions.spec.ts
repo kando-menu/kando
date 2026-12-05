@@ -67,8 +67,13 @@ test('workflow editor configures all action forms and stores their JSON', async 
   const hotkey = page.locator('[class*="actionItem"]').filter({
     hasText: 'Simulate Hotkey',
   });
-  await hotkey.locator('input').fill('ControlLeft+KeyA');
-  await hotkey.locator('input').press('Enter');
+  await hotkey.getByRole('button', { name: 'Choose keys' }).click();
+  const keyboard = page.getByRole('dialog', { name: 'Choose keys' });
+  await keyboard.getByRole('button', { name: 'Control', pressed: false }).click();
+  await keyboard.getByRole('button', { name: 'KeyA', pressed: false }).click();
+  const shortcutPreview = keyboard.locator('[aria-live="polite"]');
+  await shortcutPreview.getByRole('button', { name: 'Control', exact: true }).click();
+  await keyboard.getByRole('button', { name: 'Confirm' }).click();
 
   await addAction(page, 'Delay');
   const delayCard = page.locator('[class*="actionItem"]').filter({ hasText: 'Delay' });

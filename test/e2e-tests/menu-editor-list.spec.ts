@@ -166,19 +166,34 @@ test('menu behavior, conditions, and shortcut edits are persisted', async ({ kan
     .poll(async () => (await readMenus(kando))[0].fixedMenuPosition)
     .toEqual({ x: 0.5, y: 0.5 });
 
-  const shortcutInput = page.locator('[class*="shortcutPicker"] input').first();
-  await shortcutInput.fill('Control+Alt+K');
-  await shortcutInput.press('Enter');
+  const shortcutPicker = page.locator(
+    '[class*="menuProperties"] [class*="shortcutPicker"]'
+  );
+  const chooseKeys = shortcutPicker.getByRole('button', { name: 'Choose keys' });
+  const keyboard = page.getByRole('dialog', { name: 'Choose keys' });
+  const alt = process.platform === 'darwin' ? 'Option' : 'Alt';
+  await chooseKeys.click();
+  await keyboard.getByRole('button', { name: 'Clear' }).click();
+  await keyboard.getByRole('button', { name: 'Control', pressed: false }).click();
+  await keyboard.getByRole('button', { name: alt, pressed: false }).click();
+  await keyboard.getByRole('button', { name: 'K', exact: true, pressed: false }).click();
+  await keyboard.getByRole('button', { name: 'Confirm' }).click();
   await expect
     .poll(async () => (await readMenus(kando))[0].shortcut)
-    .toBe('Control+Alt+K');
-  await page.locator('[class*="shortcutPicker"] button').first().click();
+    .toBe(`Control+${alt}+K`);
+
+  await shortcutPicker.getByRole('button', { name: '', exact: true }).click();
+  await expect(
+    shortcutPicker.getByRole('button', { name: 'Press a shortcut…' })
+  ).toBeFocused();
   await page.keyboard.press('Control+Alt+L');
   await expect
     .poll(async () => (await readMenus(kando))[0].shortcut)
-    .toBe('Control+Alt+L');
-  await shortcutInput.fill('');
-  await shortcutInput.press('Enter');
+    .toBe(`Control+${alt}+L`);
+
+  await chooseKeys.click();
+  await keyboard.getByRole('button', { name: 'Clear' }).click();
+  await keyboard.getByRole('button', { name: 'Confirm' }).click();
   await expect.poll(async () => (await readMenus(kando))[0].shortcut).toBe('');
 
   await kando.restart();
