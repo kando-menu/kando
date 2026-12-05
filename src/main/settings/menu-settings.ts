@@ -53,7 +53,13 @@ export function getMenuSettings(
       directory: getConfigDirectory(),
       ignoreWriteProtectedConfigFiles,
       defaults: () => MENU_SETTINGS_SCHEMA_V2.parse({}),
-      load: (content) => loadMenuSettings(content),
+      load: (content) => {
+        const result = loadMenuSettings(content);
+        if (result.didMigration) {
+          console.log(`Migrated menu settings to version ${version}.`);
+        }
+        return result;
+      },
     });
   } catch (error) {
     console.error(
@@ -92,7 +98,8 @@ export function tryLoadMenuSettingsFile(path: string): MenuSettings {
 /**
  * Loads the contents of the settings file and returns an object that conforms to the
  * latest `MenuSettings` type. If the content does not conform to the current schema, it
- * will be migrated to the current schema.
+ * will be migrated to the current schema. The CLI also uses this loader, so callers
+ * handle any migration logging.
  *
  * @param content The content of the settings file as an object.
  * @returns An object containing the parsed settings and a boolean indicating whether a
@@ -392,8 +399,6 @@ export function migrateMenuRootV1ToV2(oldRoot: MenuItemV1): RootMenuItemV2 {
 
 /** Migrates pre-3.0 menu settings to the workflow-based v2 format. */
 function migrateToMenuSettingsV2(oldSettings: MenuSettingsV1): MenuSettingsV2 {
-  console.error('Migrating potentially old settings to MenuSettingsV2 format...');
-
   // The collection schema has not changed, so we can directly use the old collections.
   const newSettings: MenuSettingsV2 = {
     version,
@@ -440,8 +445,6 @@ function migrateToMenuSettingsV2(oldSettings: MenuSettingsV1): MenuSettingsV2 {
  * @returns The migrated settings object in the MenuSettingsV1 format.
  */
 function migrateToMenuSettingsV1(oldSettings: object): MenuSettingsV1 {
-  console.error('Migrating potentially old settings to MenuSettingsV1 format...');
-
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const raw = oldSettings as any;
 
