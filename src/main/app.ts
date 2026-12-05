@@ -1972,7 +1972,7 @@ export class KandoApp {
     }
 
     const translate = (item: MenuItem | RootMenuItem) => {
-      item.name = i18next.t(item.name as ParseKeys);
+      item.name = i18next.t(item.name as ParseKeys, item.name);
       if (item.type === 'submenu' || item.type === 'root') {
         for (const child of item.children) {
           translate(child);
