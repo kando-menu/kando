@@ -286,8 +286,9 @@ export type ShowMenuOptions = {
   readonly hoverMode: boolean;
 
   /**
-   * If this is set, the system-icon theme has changed since the last time the menu was
-   * opened. This is used to determine if the menu needs to be reloaded.
+   * If this is set, the system-icon theme has changed or the settings window has loaded
+   * the system icons since the last time the menu was opened. This is used to determine
+   * if the menu needs to reload the system icons.
    */
   readonly systemIconsChanged: boolean;
 };

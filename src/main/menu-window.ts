@@ -196,8 +196,8 @@ export class MenuWindow extends BrowserWindow {
    *
    * @param request Required information to select correct menu.
    * @param info Information about current desktop environment.
-   * @param systemIconsChanged True if the system icon theme has changed since the last
-   *   time the menu was shown.
+   * @param systemIconsChanged True if the system icon theme has changed or the settings
+   *   window has loaded the system icons since the last time the menu was shown.
    */
   public async showMenu(
     request: ShowMenuRequest,
