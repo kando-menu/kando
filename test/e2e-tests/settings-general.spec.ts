@@ -91,3 +91,35 @@ test('menu behavior tab offers configurable right and middle mouse buttons', asy
     .toBe('select');
   expect(kando.errors).toEqual([]);
 });
+
+test('settings window can use the native title bar after a restart', async ({
+  kando,
+}) => {
+  // Kando's own title bar draws its window buttons as a window-controls overlay.
+  const usesOwnTitlebar = () =>
+    kando.settingsWindow.evaluate(
+      () =>
+        (navigator as Navigator & { windowControlsOverlay: { visible: boolean } })
+          .windowControlsOverlay.visible
+    );
+
+  await expect.poll(usesOwnTitlebar).toBe(true);
+
+  const page = kando.settingsWindow;
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.locator('button[data-tooltip-content="General Settings"]').click();
+  await page.getByRole('checkbox', { name: 'Use native title bar' }).check();
+
+  await expect
+    .poll(async () => {
+      const config = (await kando.readSettingsFile('config')) as {
+        settingsWindowNativeTitlebar: boolean;
+      };
+      return config.settingsWindowNativeTitlebar;
+    })
+    .toBe(true);
+
+  await kando.restart();
+  await expect.poll(usesOwnTitlebar).toBe(false);
+  expect(kando.errors).toEqual([]);
+});

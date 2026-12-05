@@ -72,6 +72,14 @@ describe('general settings migration to V2', () => {
       expect(result.settings.toggleShortcutsShortcut).to.equal('Control+Shift+K');
     });
 
+    it('keeps the native-titlebar option if it is already present', () => {
+      const result = loadGeneralSettings({
+        version: '3.0.1',
+        settingsWindowNativeTitlebar: true,
+      });
+      expect(result.settings.settingsWindowNativeTitlebar).to.equal(true);
+    });
+
     it('lets the new property win over the old one', () => {
       const result = loadGeneralSettings({
         version: '3.0.1',

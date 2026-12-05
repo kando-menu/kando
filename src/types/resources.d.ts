@@ -463,6 +463,8 @@ export default interface Resources {
               "settings-window-dev-tools": "Inspect settings",
               "settings-window-flavor": "Settings window flavor",
               "settings-window-flavor-info": "If you choose a transparent flavor, you will have to restart the settings window to apply the effect.",
+              "settings-window-native-titlebar": "Use native title bar",
+              "settings-window-native-titlebar-info": "If enabled, the settings window uses the title bar of your desktop environment instead of Kando's own one. You will have to restart the settings window to apply this setting.",
               "sound-theme": "Sound theme",
               "sound-theme-info": "A sound theme is a collection of sounds that are played when you interact with the menu.",
               "sound-theme-load-failed-warning": "Failed to load the following sound theme(s), most likely due to a version mismatch: {{themes}}",

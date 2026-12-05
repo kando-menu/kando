@@ -118,6 +118,8 @@
             "dark": "Dark",
             "settings-window-flavor-info": "If you choose a transparent flavor, you will have to restart the settings window to apply the effect.",
             "settings-window-flavor": "Settings window flavor",
+            "settings-window-native-titlebar-info": "If enabled, the settings window uses the title bar of your desktop environment instead of Kando's own one. You will have to restart the settings window to apply this setting.",
+            "settings-window-native-titlebar": "Use native title bar",
             "transparent-light": "Transparent Light",
             "transparent-dark": "Transparent Dark",
             "transparent-system": "Transparent System",
