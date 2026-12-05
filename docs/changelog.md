@@ -30,7 +30,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Added a backend for the [Umbriel](https://github.com/noctalia-dev/umbriel) Wayland compositor. Thanks to [@wl-chuang](https://github.com/wl-chuang) for the contribution!
 - Added a **global shortcut which temporarily disables all other shortcuts** of Kando or re-enables them. It does the same as the corresponding tray menu entry and can be configured in the General Settings right below "Lazy initialization". Thanks to [@steoty](https://github.com/steoty) for this contribution!
 - The parent branches of the Neon Lights theme are now faded out, making it easier to distinguish the active path from older branches.
-- Added an option to use the **native title bar** for the settings window. This is useful on desktop environments where Kando's own window buttons do not match the configured button layout. The option can be enabled in the General Settings.
+- Added an option to use the **native title bar** for the settings window. This is useful on desktop environments where Kando's own window buttons do not match the configured button layout. The option can be enabled in the General Settings. Thanks to [@chiradeep-varma](https://github.com/chiradeep-varma) for this contribution!
 
 ### :wrench: Changed
 
