@@ -516,6 +516,8 @@
     "main": {
         "new-version-notification-header": "A new version of Kando is available!",
         "new-version-notification-body": "Get it from {{link}}.",
+        "ipc-disabled-notification-header": "The IPC interface is disabled",
+        "ipc-disabled-notification-body": "Kando could not start its IPC interface. Other applications cannot open menus via IPC, and some features of the settings window may be unavailable.",
         "show-settings": "Show settings",
         "un-inhibit-shortcuts": "Re-enable shortcuts",
         "inhibit-shortcuts": "Temporarily disable all shortcuts",

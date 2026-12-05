@@ -12,7 +12,7 @@ import { EventEmitter } from 'events';
 
 import * as IPCTypes from './types';
 import { TypedEventEmitter, MenuInteractionType, RootMenuItem } from '..';
-import { createCrossWebSocket } from './cross-websocket';
+import { IPCClientSocket, connectAndAuthenticate } from './ipc-client-connection';
 
 /** These events are emitted by the IPC client when menu interactions occur. */
 type IPCShowCustomMenuClientEvents = {
@@ -23,26 +23,26 @@ type IPCShowCustomMenuClientEvents = {
 /**
  * IPCShowCustomMenuClient provides a reference implementation for connecting to the Kando
  * IPC server via WebSockets in order to open custom menus. It handles menu requests and
- * event emission for menu interactions. This class is used by Kando itself to show menus
- * from the settings renderer process and can serve as a template for plugin authors.
+ * event emission for menu interactions. This class is used by Kando only in tests.
  *
  * Usage:
  *
- *     // Port and API version must match the one in ipc-info.json
- *     const client = new IPCShowCustomMenuClient(12345, 1);
+ *     // Port, API version, and secret must match the ones in ipc-info.json
+ *     const client = new IPCShowCustomMenuClient(12345, 3, secret);
  *     await client.init();
  *     client.showMenu(menuItem);
  *     client.on('interaction', (type, path) => { ... });
  *     client.on('error', (error) => { ... });
  */
 export class IPCShowCustomMenuClient extends (EventEmitter as new () => TypedEventEmitter<IPCShowCustomMenuClientEvents>) {
-  private ws: ReturnType<typeof createCrossWebSocket> | null = null;
+  private ws: IPCClientSocket | null = null;
 
   /**
    * This is the API version of the client. With Kando 3.0.0, the API changed in a
-   * backwards-incompatible way, so it has been bumped to version 2.
+   * backwards-incompatible way, so it has been bumped to version 2. Version 3 added the
+   * mandatory authentication handshake.
    */
-  private clientApiVersion = 2;
+  private clientApiVersion = 3;
 
   /**
    * Constructs a new IPCShowCustomMenuClient instance.
@@ -50,61 +50,47 @@ export class IPCShowCustomMenuClient extends (EventEmitter as new () => TypedEve
    * @param serverPort The port used by the IPC server.
    * @param serverApiVersion The API version supported by the server, for compatibility
    *   checks.
+   * @param serverSecret The secret published by the server in ipc-info.json. It is a
+   *   bearer credential and must not be logged or put into URLs.
    */
   constructor(
     private serverPort: number,
-    private serverApiVersion: number
+    private serverApiVersion: number,
+    private serverSecret: string
   ) {
     super();
   }
 
   /**
-   * Initializes the IPC client by connecting to the WebSocket server. Resolves if the
-   * connection is established, or rejects with the decline reason if it fails.
+   * Initializes the IPC client by connecting to the WebSocket server and authenticating
+   * with the secret. Resolves once the server has acknowledged the authentication, or
+   * rejects with the decline reason if the connection fails, the secret is rejected, or
+   * the server does not answer in time.
    *
-   * @returns A promise resolving when the connection is established.
+   * @returns A promise resolving when the client is connected and authenticated.
    */
   public async init(): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-      if (this.clientApiVersion !== this.serverApiVersion) {
-        reject(IPCTypes.IPCErrorReason.eVersionNotSupported);
-        return;
-      }
+    if (this.clientApiVersion !== this.serverApiVersion) {
+      throw IPCTypes.IPCErrorReason.eVersionNotSupported;
+    }
 
-      this.ws = createCrossWebSocket(`ws://127.0.0.1:${this.serverPort}`);
-      let connectionEstablished = false;
+    this.ws = await connectAndAuthenticate(
+      this.serverPort,
+      this.serverSecret,
+      (msg) => this.handleMessage(msg),
+      (reason) => this.emit('error', reason)
+    );
+  }
 
-      this.ws.onopen = () => handleOpen();
-      this.ws.onmessage = (event: { data: string }) => handleMessage(event.data);
-      this.ws.onerror = () => handleError();
-
-      const handleOpen = (): void => {
-        connectionEstablished = true;
-        resolve();
-      };
-
-      const handleMessage = (data: string): void => {
-        const msg = JSON.parse(data);
-
-        if (IPCTypes.MENU_INTERACTION_MESSAGE.safeParse(msg).success) {
-          const { interaction, path } = msg as IPCTypes.MenuInteractionMessage;
-          this.emit('interaction', interaction, path);
-        } else if (IPCTypes.ERROR_MESSAGE.safeParse(msg).success) {
-          const errorMsg = msg as IPCTypes.ErrorMessage;
-          console.error(`IPC Error (${errorMsg.reason}): ${errorMsg.description}`);
-          this.emit('error', errorMsg.reason);
-        }
-      };
-
-      const handleError = (): void => {
-        if (!connectionEstablished) {
-          this.ws = null;
-          reject(IPCTypes.IPCErrorReason.eConnectionFailed);
-        } else {
-          this.emit('error', IPCTypes.IPCErrorReason.eMalformedRequest);
-        }
-      };
-    });
+  private handleMessage(msg: unknown): void {
+    if (IPCTypes.MENU_INTERACTION_MESSAGE.safeParse(msg).success) {
+      const { interaction, path } = msg as IPCTypes.MenuInteractionMessage;
+      this.emit('interaction', interaction, path);
+    } else if (IPCTypes.ERROR_MESSAGE.safeParse(msg).success) {
+      const errorMsg = msg as IPCTypes.ErrorMessage;
+      console.error(`IPC Error (${errorMsg.reason}): ${errorMsg.description}`);
+      this.emit('error', errorMsg.reason);
+    }
   }
 
   /**

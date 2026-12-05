@@ -77,6 +77,8 @@ export type KandoApp = {
   mainProcessOutput: string[];
   /** The temporary directory containing this app instance's configuration. */
   configDirectory: string;
+  /** Returns Electron's user-data directory for the running app. */
+  getUserDataDirectory: () => Promise<string>;
   /** Local endpoints and a command that writes a marker file for action tests. */
   sideEffects: {
     tcpPort: number;
@@ -366,6 +368,8 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
       errors,
       mainProcessOutput,
       configDirectory,
+      getUserDataDirectory: () =>
+        current.app.evaluate(({ app }) => app.getPath('userData')),
       sideEffects: {
         tcpPort: tcpAddress.port,
         tcpMessages,

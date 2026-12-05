@@ -26,7 +26,6 @@ import {
   getSelectedChild,
 } from './state';
 import { IconThemeRegistry } from '../common/icon-themes/icon-theme-registry';
-import { IPCMenuManager } from './utils/ipc-menu-manager';
 import { ActionTypeRegistry } from '../common/action-type-registry';
 
 /**
@@ -134,15 +133,6 @@ Promise.all([
 
     useAppState.subscribe(validateState);
     useMenuSettings.subscribe(validateState);
-
-    // Initialize IPCMenuManager globally and attach to window ---------------------------
-
-    try {
-      window.ipcAPI = new IPCMenuManager(systemInfo.ipcPort, systemInfo.ipcApiVersion);
-      await window.ipcAPI.init();
-    } catch (e) {
-      console.error('Failed to initialize IPCMenuManager:', e);
-    }
 
     // Initialize the item type registry -------------------------------------------------
 

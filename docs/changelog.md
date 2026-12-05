@@ -37,6 +37,11 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Updated many dependencies to their latest versions. Feel free to report any issues you encounter!
 - Many translation updates: **Thanks to all the contributors!**
 
+### :lock: Security
+
+- The IPC interface now **requires authentication**. Previously, any local process (and any web page able to reach the loopback device and guess the correct port) could connect to Kando's WebSocket server and show menus, which may contain executable workflows. Kando now generates a fresh random secret on every start and stores it in `ipc-info.json` with owner-only permissions on Linux and macOS. Clients must send it in an `authenticate` message and wait for the `authenticated` acknowledgment before using any other request. This is a breaking change which bumps the IPC API version to 3. See the [documentation](https://kando.menu/ipc-interface/) for details and migration examples. On Windows, the file inherits the permissions of its directory, so cross-user secrecy is not guaranteed.
+- If the IPC interface cannot be started, for instance because `ipc-info.json` cannot be written, it is now disabled and a notification is shown. All other features keep working.
+
 ### :bug: Fixed
 
 - Made sure that older menu branches are always drawn below newer ones. Thanks to [@nruir](https://github.com/nruir) for this fix!

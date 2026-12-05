@@ -26,15 +26,50 @@ export enum IPCErrorReason {
   eAlreadyObserving = 'already-observing',
   /** If a client wants to unregister as an observer but is not registered. */
   eNotObserving = 'not-observing',
+  /** If the client did not authenticate or presented an invalid secret. */
+  eAuthenticationFailed = 'authentication-failed',
+  /** If the client did not complete the authentication handshake in time. */
+  eAuthenticationTimeout = 'authentication-timeout',
 }
 
+/** The number of random bytes in the IPC secret. */
+export const IPC_SECRET_BYTES = 32;
+
+/** The length of the base64url-encoded IPC secret (without padding). */
+export const IPC_SECRET_LENGTH = Math.ceil((IPC_SECRET_BYTES * 4) / 3);
+
+/** The maximum time in milliseconds a connection may take to authenticate. */
+export const IPC_AUTHENTICATION_TIMEOUT = 5000;
+
 /**
- * This is used to store the current websocket port for the IPC server and share it
- * between clients and the server.
+ * This is used to store the current websocket port and secret for the IPC server and
+ * share them between clients and the server. The secret is a bearer credential: It is
+ * freshly generated each time the server starts, consists of IPC_SECRET_BYTES random
+ * bytes encoded as base64url, and must be sent in the authenticate message before the
+ * server accepts any other message.
  */
 export const IPC_INFO_SCHEMA = z.object({
   port: z.number(),
   apiVersion: z.number(),
+  secret: z.string().length(IPC_SECRET_LENGTH),
+});
+
+/**
+ * Sent by the client as the very first message on every connection. The server replies
+ * with an authenticated message on success. On failure, the server sends an error message
+ * and closes the connection.
+ */
+export const AUTHENTICATE_MESSAGE = z.object({
+  type: z.literal('authenticate'),
+  secret: z.string(),
+});
+
+/**
+ * Sent by the server to acknowledge a successful authentication. Clients must wait for
+ * this message before sending any other message.
+ */
+export const AUTHENTICATED_MESSAGE = z.object({
+  type: z.literal('authenticated'),
 });
 
 /**
@@ -90,6 +125,8 @@ export const ERROR_MESSAGE = z.object({
 });
 
 export type IPCInfo = z.infer<typeof IPC_INFO_SCHEMA>;
+export type AuthenticateMessage = z.infer<typeof AUTHENTICATE_MESSAGE>;
+export type AuthenticatedMessage = z.infer<typeof AUTHENTICATED_MESSAGE>;
 export type ShowMenuMessage = z.infer<typeof SHOW_MENU_MESSAGE>;
 export type ShowCustomMenuMessage = z.infer<typeof SHOW_CUSTOM_MENU_MESSAGE>;
 export type StartObservingMessage = z.infer<typeof START_OBSERVING_MESSAGE>;
@@ -98,6 +135,8 @@ export type MenuInteractionMessage = z.infer<typeof MENU_INTERACTION_MESSAGE>;
 export type ErrorMessage = z.infer<typeof ERROR_MESSAGE>;
 
 export const IPC_MESSAGES = [
+  AUTHENTICATE_MESSAGE,
+  AUTHENTICATED_MESSAGE,
   SHOW_MENU_MESSAGE,
   SHOW_CUSTOM_MENU_MESSAGE,
   MENU_INTERACTION_MESSAGE,

@@ -11,9 +11,14 @@
 import { EventEmitter } from 'events';
 import WebSocket, { WebSocketServer } from 'ws';
 import { AddressInfo } from 'net';
-import fs from 'fs';
 import path from 'path';
 import * as IPCTypes from './types';
+import {
+  generateIPCSecret,
+  isValidIPCSecret,
+  publishIPCInfo,
+  removeIPCInfo,
+} from './ipc-info-file';
 
 import { TypedEventEmitter, MenuInteractionType, RootMenuItem } from '..';
 
@@ -36,6 +41,13 @@ type IPCServerEvents = {
  * the {@link IPCServerEvents} is received. It allows reporting menu selections back to the
  * client via the WebSocket.
  *
+ * Every connection has to authenticate first: The server generates a random secret each
+ * time it starts and publishes it together with the port in ipc-info.json. A client must
+ * send an authenticate message containing this secret as its first message and wait for
+ * the authenticated acknowledgment. Connections which send anything else first, present a
+ * wrong secret, or do not authenticate in time are closed. Unauthenticated connections
+ * never cause any events to be emitted and never receive any menu events.
+ *
  * This class is an event emitter that emits the following events:
  *
  * - 'show-menu': Emitted when a valid show-menu request is received from a client. The
@@ -51,9 +63,15 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
   /**
    * The protocol version supported by this server. Clients must match this version. With
    * Kando 3.0.0, the API changed in a backwards-incompatible way, so it has been bumped
-   * to version 2.
+   * to version 2. Version 3 added the mandatory authentication handshake.
    */
-  private static readonly cAPIVersion = 2;
+  private static readonly cAPIVersion = 3;
+
+  /** The maximum size of a message accepted from a client. */
+  private static readonly cMaxPayload = 16 * 1024 * 1024;
+
+  /** The maximum size of a message accepted from a client which is not yet authenticated. */
+  private static readonly cMaxUnauthenticatedPayload = 1024;
 
   /**
    * The WebSocket server instance. It is initialized in init() and closed in close(). It
@@ -69,8 +87,15 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
   private port: number | undefined;
 
   /**
-   * The path to the ipc-info.json file where the server writes its port and API version
-   * for clients to discover. It is derived from the infoDir provided in the constructor.
+   * The secret clients have to present to authenticate. It is generated anew whenever the
+   * server is initialized. It must never be logged.
+   */
+  private secret: string | undefined;
+
+  /**
+   * The path to the ipc-info.json file where the server writes its port, API version, and
+   * secret for clients to discover. It is derived from the infoDir provided in the
+   * constructor.
    */
   private infoPath: string;
 
@@ -85,8 +110,13 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
    *
    * @param infoDir The directory where ipc-info.json with the port info will be stored.
    *   Usually, this is Kando's config directory.
+   * @param authTimeout The time in milliseconds a client has to authenticate. This is
+   *   only meant to be changed in tests.
    */
-  constructor(private infoDir: string) {
+  constructor(
+    private infoDir: string,
+    private authTimeout = IPCTypes.IPC_AUTHENTICATION_TIMEOUT
+  ) {
     super();
 
     // Path to the file where the server writes its port for clients to discover.
@@ -96,51 +126,81 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
   /**
    * Initializes the WebSocket server and waits until it is listening.
    *
-   * Writes the port to ipc-info.json for clients to discover. The port is chosen by the
-   * OS (port 0), ensuring no conflicts. The server only listens on localhost for security
-   * reasons.
+   * Writes the port, API version, and a fresh secret to ipc-info.json for clients to
+   * discover. The port is chosen by the OS (port 0), ensuring no conflicts. The server
+   * only listens on localhost for security reasons.
+   *
+   * If the info file cannot be published, the server is shut down again and the returned
+   * promise is rejected, so that there is never a running server which clients cannot
+   * authenticate with.
    *
    * @returns A promise that resolves when the server is ready.
    */
   public async init(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      // Start a WebSocket server on localhost, random port.
-      this.wss = new WebSocketServer({ host: '127.0.0.1', port: 0 });
-      this.wss.on('connection', (ws) => this.handleConnection(ws));
-      this.wss.on('listening', () => {
-        // Retrieve the assigned port and write it to ipc-info.json.
-        const address = this.wss.address() as AddressInfo;
-        this.port = address.port;
-        console.log(
-          `Listening for IPC requests on ws://127.0.0.1:${this.port}. Learn more on https://kando.menu/ipc-interface/.`
-        );
-        try {
-          const info: IPCTypes.IPCInfo = {
-            port: this.port,
-            apiVersion: IPCServer.cAPIVersion,
-          };
-          fs.writeFileSync(this.infoPath, JSON.stringify(info, null, 2));
-        } catch (err) {
-          console.error(`IPCServer failed to write ${this.infoPath}:`, err);
-        }
-        resolve();
-      });
-      this.wss.on('error', (err) => {
-        reject(err);
-      });
+    const secret = generateIPCSecret();
+
+    // Start a WebSocket server on localhost, random port.
+    const wss = new WebSocketServer({
+      host: '127.0.0.1',
+      port: 0,
+      maxPayload: IPCServer.cMaxPayload,
     });
+    wss.on('connection', (ws) => this.handleConnection(ws, secret));
+
+    await new Promise<void>((resolve, reject) => {
+      wss.once('listening', resolve);
+      wss.once('error', reject);
+    });
+
+    wss.on('error', (err) => {
+      console.error('IPCServer error:', err.message);
+    });
+
+    // Retrieve the assigned port and publish it together with the secret.
+    const port = (wss.address() as AddressInfo).port;
+    try {
+      publishIPCInfo(this.infoPath, {
+        port,
+        apiVersion: IPCServer.cAPIVersion,
+        secret,
+      });
+    } catch (err) {
+      for (const client of wss.clients) {
+        client.terminate();
+      }
+      wss.close();
+      throw new Error(
+        `IPCServer failed to write ${this.infoPath}: ${(err as NodeJS.ErrnoException).code ?? 'unknown error'}`
+      );
+    }
+
+    this.wss = wss;
+    this.port = port;
+    this.secret = secret;
+
+    console.log(
+      `Listening for IPC requests on ws://127.0.0.1:${this.port}. Learn more on https://kando.menu/ipc-interface/.`
+    );
   }
 
   /** Closes the WebSocket server, allowing tests and processes to exit cleanly. */
   public close(): void {
     if (this.wss) {
+      for (const client of this.wss.clients) {
+        client.terminate();
+      }
       this.wss.close();
       this.wss = undefined;
+    }
+
+    if (this.secret) {
+      removeIPCInfo(this.infoPath, this.secret);
+      this.secret = undefined;
     }
   }
 
   /** Returns the port the server is listening on. */
-  public getPort(): number {
+  public getPort(): number | undefined {
     return this.port;
   }
 
@@ -150,18 +210,51 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
   }
 
   /**
+   * Returns the secret clients have to present to authenticate. This is only meant to be
+   * handed to Kando's own renderer processes and must never be logged.
+   */
+  public getSecret(): string | undefined {
+    return this.secret;
+  }
+
+  /**
    * Handles a new WebSocket connection and the full IPC protocol for that client.
    *
    * This method is responsible for:
    *
+   * - Authenticating the client before anything else is processed.
    * - Validating all incoming messages using zod schemas.
    * - Emitting {@link IPCServerEvents} for valid requests, with callbacks for menu
    *   selection, hover, and close events.
    * - Sending appropriate error messages for malformed requests.
    *
    * @param ws The connected WebSocket instance.
+   * @param secret The secret the client has to present.
    */
-  private handleConnection(ws: WebSocket) {
+  private handleConnection(ws: WebSocket, secret: string) {
+    let authenticated = false;
+
+    // Declines the connection. The description is deliberately generic and never contains
+    // anything received from the client.
+    const rejectConnection = (reason: IPCTypes.IPCErrorReason, description: string) => {
+      clearTimeout(authTimer);
+      const errorMsg: IPCTypes.ErrorMessage = { type: 'error', reason, description };
+      try {
+        ws.send(JSON.stringify(errorMsg));
+      } catch {
+        // The connection is going away anyway.
+      }
+      ws.close(1008, reason);
+      setTimeout(() => ws.terminate(), 1000).unref();
+    };
+
+    const authTimer = setTimeout(() => {
+      rejectConnection(
+        IPCTypes.IPCErrorReason.eAuthenticationTimeout,
+        'Authentication timed out'
+      );
+    }, this.authTimeout);
+
     let observerID = -1; // Will be assigned if the client registers as an observer.
 
     const stopObserving = () => {
@@ -197,6 +290,34 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
     };
 
     ws.on('message', (data) => {
+      if (!authenticated) {
+        const raw = data.toString();
+        let msg: unknown;
+        try {
+          if (raw.length > IPCServer.cMaxUnauthenticatedPayload) {
+            throw new Error('Message too large');
+          }
+          msg = JSON.parse(raw);
+        } catch {
+          msg = undefined;
+        }
+
+        const parsed = IPCTypes.AUTHENTICATE_MESSAGE.safeParse(msg);
+        if (!parsed.success || !isValidIPCSecret(parsed.data.secret, secret)) {
+          rejectConnection(
+            IPCTypes.IPCErrorReason.eAuthenticationFailed,
+            'Authentication failed'
+          );
+          return;
+        }
+
+        authenticated = true;
+        clearTimeout(authTimer);
+        const ack: IPCTypes.AuthenticatedMessage = { type: 'authenticated' };
+        ws.send(JSON.stringify(ack));
+        return;
+      }
+
       let msg: unknown;
       try {
         // Parse the incoming message as JSON.
@@ -280,6 +401,7 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
 
     // Stop observing if the client disconnects.
     ws.on('close', () => {
+      clearTimeout(authTimer);
       if (observerID !== -1) {
         this.emit('stop-observing', observerID);
       }

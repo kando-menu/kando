@@ -37,7 +37,7 @@ describe('IPC Observer Protocol', function () {
 
   it('should fail gracefully if the port is wrong', async function () {
     const info = JSON.parse(fs.readFileSync(infoPath, 'utf-8'));
-    const client = new IPCObserverClient(info.port + 1, info.apiVersion); // Use a wrong port
+    const client = new IPCObserverClient(info.port + 1, info.apiVersion, info.secret); // Use a wrong port
 
     let errorReceived = false;
 
@@ -55,7 +55,7 @@ describe('IPC Observer Protocol', function () {
 
   it('should not connect to a wrong api version', async function () {
     const info = JSON.parse(fs.readFileSync(infoPath, 'utf-8'));
-    const client = new IPCObserverClient(info.port, 999); // Use an unsupported API version
+    const client = new IPCObserverClient(info.port, 999, info.secret); // Use an unsupported API version
 
     let errorReceived = false;
 
@@ -73,7 +73,7 @@ describe('IPC Observer Protocol', function () {
 
   it('should receive menu interaction events', async function () {
     const info = JSON.parse(fs.readFileSync(infoPath, 'utf-8'));
-    const client = new IPCObserverClient(info.port, info.apiVersion);
+    const client = new IPCObserverClient(info.port, info.apiVersion, info.secret);
     await client.init();
 
     // Listen for start-observing event on server.
@@ -127,7 +127,7 @@ describe('IPC Observer Protocol', function () {
 
   it('should handle stop-observing', async function () {
     const info = JSON.parse(fs.readFileSync(infoPath, 'utf-8'));
-    const client = new IPCObserverClient(info.port, info.apiVersion);
+    const client = new IPCObserverClient(info.port, info.apiVersion, info.secret);
     await client.init();
 
     // Listen for start-observing event on server.
@@ -169,8 +169,8 @@ describe('IPC Observer Protocol', function () {
 
   it('should support multiple observers', async function () {
     const info = JSON.parse(fs.readFileSync(infoPath, 'utf-8'));
-    const client1 = new IPCObserverClient(info.port, info.apiVersion);
-    const client2 = new IPCObserverClient(info.port, info.apiVersion);
+    const client1 = new IPCObserverClient(info.port, info.apiVersion, info.secret);
+    const client2 = new IPCObserverClient(info.port, info.apiVersion, info.secret);
     await client1.init();
     await client2.init();
 
