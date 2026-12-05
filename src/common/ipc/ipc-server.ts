@@ -94,7 +94,7 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
 
   /**
    * The path to the ipc-info.json file where the server writes its port, API version, and
-   * secret for clients to discover. It is derived from the infoDir provided in the
+   * secret for clients to discover. It is derived from the infoDirectory provided in the
    * constructor.
    */
   private infoPath: string;
@@ -108,19 +108,19 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
   /**
    * Creates a new IPCServer. Call init() to start listening for connections.
    *
-   * @param infoDir The directory where ipc-info.json with the port info will be stored.
-   *   Usually, this is Kando's config directory.
+   * @param infoDirectory The directory where ipc-info.json with the port info will be
+   *   stored. Usually, this is Kando's config directory.
    * @param authTimeout The time in milliseconds a client has to authenticate. This is
    *   only meant to be changed in tests.
    */
   constructor(
-    private infoDir: string,
+    private infoDirectory: string,
     private authTimeout = IPCTypes.IPC_AUTHENTICATION_TIMEOUT
   ) {
     super();
 
     // Path to the file where the server writes its port for clients to discover.
-    this.infoPath = path.join(this.infoDir, 'ipc-info.json');
+    this.infoPath = path.join(this.infoDirectory, 'ipc-info.json');
   }
 
   /**
@@ -152,8 +152,8 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
       wss.once('error', reject);
     });
 
-    wss.on('error', (err) => {
-      console.error('IPCServer error:', err.message);
+    wss.on('error', (error) => {
+      console.error('IPCServer error:', error.message);
     });
 
     // Retrieve the assigned port and publish it together with the secret.
@@ -164,13 +164,13 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
         apiVersion: IPCServer.cAPIVersion,
         secret,
       });
-    } catch (err) {
+    } catch (error) {
       for (const client of wss.clients) {
         client.terminate();
       }
       wss.close();
       throw new Error(
-        `IPCServer failed to write ${this.infoPath}: ${(err as NodeJS.ErrnoException).code ?? 'unknown error'}`
+        `IPCServer failed to write ${this.infoPath}: ${(error as NodeJS.ErrnoException).code ?? 'unknown error'}`
       );
     }
 
@@ -238,9 +238,9 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
     // anything received from the client.
     const rejectConnection = (reason: IPCTypes.IPCErrorReason, description: string) => {
       clearTimeout(authTimer);
-      const errorMsg: IPCTypes.ErrorMessage = { type: 'error', reason, description };
+      const errorMessage: IPCTypes.ErrorMessage = { type: 'error', reason, description };
       try {
-        ws.send(JSON.stringify(errorMsg));
+        ws.send(JSON.stringify(errorMessage));
       } catch {
         // The connection is going away anyway.
       }
@@ -292,17 +292,17 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
     ws.on('message', (data) => {
       if (!authenticated) {
         const raw = data.toString();
-        let msg: unknown;
+        let message: unknown;
         try {
           if (raw.length > IPCServer.cMaxUnauthenticatedPayload) {
             throw new Error('Message too large');
           }
-          msg = JSON.parse(raw);
+          message = JSON.parse(raw);
         } catch {
-          msg = undefined;
+          message = undefined;
         }
 
-        const parsed = IPCTypes.AUTHENTICATE_MESSAGE.safeParse(msg);
+        const parsed = IPCTypes.AUTHENTICATE_MESSAGE.safeParse(message);
         if (!parsed.success || !isValidIPCSecret(parsed.data.secret, secret)) {
           rejectConnection(
             IPCTypes.IPCErrorReason.eAuthenticationFailed,
@@ -318,49 +318,49 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
         return;
       }
 
-      let msg: unknown;
+      let message: unknown;
       try {
         // Parse the incoming message as JSON.
-        msg = JSON.parse(data.toString());
-      } catch (e) {
+        message = JSON.parse(data.toString());
+      } catch (error) {
         // If parsing fails, send an error message and return.
-        const errorMsg: IPCTypes.ErrorMessage = {
+        const errorMessage_: IPCTypes.ErrorMessage = {
           type: 'error',
           reason: IPCTypes.IPCErrorReason.eMalformedRequest,
-          description: e.toString(),
+          description: error.toString(),
         };
-        ws.send(JSON.stringify(errorMsg));
+        ws.send(JSON.stringify(errorMessage_));
         return;
       }
 
       // Handle 'show-menu' messages: client requests to show a menu by name.
-      const showMenuParse = IPCTypes.SHOW_MENU_MESSAGE.safeParse(msg);
+      const showMenuParse = IPCTypes.SHOW_MENU_MESSAGE.safeParse(message);
       if (showMenuParse.success) {
-        const showMenuMsg = showMenuParse.data;
-        this.emit('show-menu', showMenuMsg.name);
+        const showMenuMessage = showMenuParse.data;
+        this.emit('show-menu', showMenuMessage.name);
         return;
       }
 
       // Handle 'show-custom-menu' messages: client requests to show a menu.
-      const showCustomMenuParse = IPCTypes.SHOW_CUSTOM_MENU_MESSAGE.safeParse(msg);
+      const showCustomMenuParse = IPCTypes.SHOW_CUSTOM_MENU_MESSAGE.safeParse(message);
       if (showCustomMenuParse.success) {
-        const showCustomMenuMsg = showCustomMenuParse.data;
-        this.emit('show-custom-menu', showCustomMenuMsg.menu);
+        const showCustomMenuMessage = showCustomMenuParse.data;
+        this.emit('show-custom-menu', showCustomMenuMessage.menu);
         startObserving(true); // One-time observer for this menu interaction.
         return;
       }
 
       // Handle 'start-observing' messages: client wants to observe menu events.
-      const startObservingParse = IPCTypes.START_OBSERVING_MESSAGE.safeParse(msg);
+      const startObservingParse = IPCTypes.START_OBSERVING_MESSAGE.safeParse(message);
       if (startObservingParse.success) {
         // If the client is already an observer, send an error message and return.
         if (observerID !== -1) {
-          const errorMsg: IPCTypes.ErrorMessage = {
+          const errorMessage_: IPCTypes.ErrorMessage = {
             type: 'error',
             reason: IPCTypes.IPCErrorReason.eAlreadyObserving,
             description: 'Client is already registered as an observer',
           };
-          ws.send(JSON.stringify(errorMsg));
+          ws.send(JSON.stringify(errorMessage_));
           return;
         }
 
@@ -372,16 +372,16 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
       }
 
       // Handle 'stop-observing' messages: client wants to stop observing menu events.
-      const stopObservingParse = IPCTypes.STOP_OBSERVING_MESSAGE.safeParse(msg);
+      const stopObservingParse = IPCTypes.STOP_OBSERVING_MESSAGE.safeParse(message);
       if (stopObservingParse.success) {
         // If the client is not currently an observer, send an error message and return.
         if (observerID === -1) {
-          const errorMsg: IPCTypes.ErrorMessage = {
+          const errorMessage: IPCTypes.ErrorMessage = {
             type: 'error',
             reason: IPCTypes.IPCErrorReason.eNotObserving,
             description: 'Client is not registered as an observer',
           };
-          ws.send(JSON.stringify(errorMsg));
+          ws.send(JSON.stringify(errorMessage));
           return;
         }
 
@@ -391,12 +391,12 @@ export class IPCServer extends (EventEmitter as new () => TypedEventEmitter<IPCS
       }
 
       // If the message type is not recognized, send an error.
-      const errorMsg: IPCTypes.ErrorMessage = {
+      const errorMessage: IPCTypes.ErrorMessage = {
         type: 'error',
         reason: IPCTypes.IPCErrorReason.eMalformedRequest,
         description: 'Unknown or malformed message',
       };
-      ws.send(JSON.stringify(errorMsg));
+      ws.send(JSON.stringify(errorMessage));
     });
 
     // Stop observing if the client disconnects.

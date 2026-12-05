@@ -682,9 +682,9 @@ export class MenuWindow extends BrowserWindow {
 
     // Assemble a list of all menus which have the highest score.
     const bestMenus: DeepReadonly<Menu>[] = [];
-    for (let i = 0; i < scores.length; i++) {
-      if (scores[i] === maxScore) {
-        bestMenus.push(menus[i]);
+    for (let index = 0; index < scores.length; index++) {
+      if (scores[index] === maxScore) {
+        bestMenus.push(menus[index]);
       }
     }
 
@@ -740,8 +740,8 @@ export class MenuWindow extends BrowserWindow {
   private initMenuRendererAPI() {
     // Move the mouse pointer. This is used to move the pointer to the center of the
     // menu when the menu is opened too close to the screen edge.
-    ipcMain.on('menu-window.move-pointer', (event, dist) => {
-      this.movePointer(dist, true).catch((error) => {
+    ipcMain.on('menu-window.move-pointer', (event, distribution) => {
+      this.movePointer(distribution, true).catch((error) => {
         console.error(
           'Failed to move mouse pointer:',
           error instanceof Error ? error.message : error
@@ -933,21 +933,21 @@ export class MenuWindow extends BrowserWindow {
   /**
    * Moves the pointer by the given logical-pixel distance.
    *
-   * @param dist The distance to move the pointer.
+   * @param distance The distance to move the pointer.
    * @param includeZoom Whether to include the menu window zoom factor in the movement.
    * @param referencePoint The point used to choose the display scale on Windows.
    */
-  private async movePointer(dist: Vec2, includeZoom: boolean, referencePoint?: Vec2) {
-    const scaledDist = math.multiply(
-      dist,
+  private async movePointer(distance: Vec2, includeZoom: boolean, referencePoint?: Vec2) {
+    const scaledDistribution = math.multiply(
+      distance,
       this.getPointerMoveScale(includeZoom, referencePoint)
     );
 
-    if (scaledDist.x === 0 && scaledDist.y === 0) {
+    if (scaledDistribution.x === 0 && scaledDistribution.y === 0) {
       return;
     }
 
-    await this.kando.getBackend().movePointer(scaledDist.x, scaledDist.y);
+    await this.kando.getBackend().movePointer(scaledDistribution.x, scaledDistribution.y);
   }
 
   /**

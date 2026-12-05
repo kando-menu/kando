@@ -44,11 +44,11 @@ export default function Sidebar(props: Props) {
 
   React.useEffect(() => {
     // Function to handle the resizing of the sidebar.
-    const resize = (e: MouseEvent) => {
+    const resize = (event: MouseEvent) => {
       if (position === 'left') {
-        sidebarRef.current.style.width = e.clientX + 'px';
+        sidebarRef.current.style.width = event.clientX + 'px';
       } else {
-        sidebarRef.current.style.width = window.innerWidth - e.clientX + 'px';
+        sidebarRef.current.style.width = window.innerWidth - event.clientX + 'px';
       }
     };
 

@@ -57,26 +57,26 @@ const BROKEN_SOUND_THEME = `{
 
 /** Write content to <base>/<themeId>/theme.json5 and return the full path. */
 function writeThemeFile(base: string, themeId: string, content: string): string {
-  const dir = path.join(base, themeId);
-  fs.mkdirpSync(dir);
-  const file = path.join(dir, 'theme.json5');
+  const themeDirectory = path.join(base, themeId);
+  fs.mkdirpSync(themeDirectory);
+  const file = path.join(themeDirectory, 'theme.json5');
   fs.writeFileSync(file, content, 'utf8');
   return file;
 }
 
 describe('parseMenuThemeFile', () => {
-  let tmpDir: string;
+  let temporaryDirectory: string;
 
   before(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kando-theme-test-'));
+    temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'kando-theme-test-'));
   });
 
   after(() => {
-    fs.removeSync(tmpDir);
+    fs.removeSync(temporaryDirectory);
   });
 
   it('parses a valid theme.json5 and returns a populated description', async () => {
-    const file = writeThemeFile(tmpDir, 'valid-theme', VALID_MENU_THEME);
+    const file = writeThemeFile(temporaryDirectory, 'valid-theme', VALID_MENU_THEME);
     const desc = await parseMenuThemeFile(file);
 
     expect(desc.loadFailed).to.not.be.true;
@@ -86,7 +86,7 @@ describe('parseMenuThemeFile', () => {
   });
 
   it('returns a loadFailed stub for a broken theme.json5, not a rejection', async () => {
-    const file = writeThemeFile(tmpDir, 'broken-theme', BROKEN_MENU_THEME);
+    const file = writeThemeFile(temporaryDirectory, 'broken-theme', BROKEN_MENU_THEME);
     // Must resolve (not reject) even though the file is invalid JSON5.
     const desc = await parseMenuThemeFile(file);
 
@@ -95,9 +95,9 @@ describe('parseMenuThemeFile', () => {
   });
 
   it('does not reject Promise.all when one of several themes is broken', async () => {
-    const validFile = writeThemeFile(tmpDir, 'valid-a', VALID_MENU_THEME);
-    const brokenFile = writeThemeFile(tmpDir, 'broken-a', BROKEN_MENU_THEME);
-    const valid2File = writeThemeFile(tmpDir, 'valid-b', VALID_MENU_THEME);
+    const validFile = writeThemeFile(temporaryDirectory, 'valid-a', VALID_MENU_THEME);
+    const brokenFile = writeThemeFile(temporaryDirectory, 'broken-a', BROKEN_MENU_THEME);
+    const valid2File = writeThemeFile(temporaryDirectory, 'valid-b', VALID_MENU_THEME);
 
     // This is the exact pattern used in app.ts's get-all-menu-themes handler.
     const results = await Promise.all([
@@ -118,25 +118,25 @@ describe('parseMenuThemeFile', () => {
 
   it('returns a loadFailed stub when the theme file cannot be read', async () => {
     const desc = await parseMenuThemeFile(
-      path.join(tmpDir, 'no-such-dir', 'theme.json5')
+      path.join(temporaryDirectory, 'no-such-dir', 'theme.json5')
     );
     expect(desc.loadFailed).to.be.true;
   });
 });
 
 describe('parseSoundThemeFile', () => {
-  let tmpDir: string;
+  let temporaryDirectory: string;
 
   before(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kando-sound-test-'));
+    temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'kando-sound-test-'));
   });
 
   after(() => {
-    fs.removeSync(tmpDir);
+    fs.removeSync(temporaryDirectory);
   });
 
   it('parses a valid sound theme.json5 and returns a populated description', async () => {
-    const file = writeThemeFile(tmpDir, 'valid-sound', VALID_SOUND_THEME);
+    const file = writeThemeFile(temporaryDirectory, 'valid-sound', VALID_SOUND_THEME);
     const desc = await parseSoundThemeFile(file);
 
     expect(desc.loadFailed).to.not.be.true;
@@ -145,7 +145,7 @@ describe('parseSoundThemeFile', () => {
   });
 
   it('returns a loadFailed stub for a broken sound theme.json5, not a rejection', async () => {
-    const file = writeThemeFile(tmpDir, 'broken-sound', BROKEN_SOUND_THEME);
+    const file = writeThemeFile(temporaryDirectory, 'broken-sound', BROKEN_SOUND_THEME);
     const desc = await parseSoundThemeFile(file);
 
     expect(desc.loadFailed).to.be.true;
@@ -153,8 +153,12 @@ describe('parseSoundThemeFile', () => {
   });
 
   it('does not reject Promise.all when one sound theme is broken', async () => {
-    const validFile = writeThemeFile(tmpDir, 'valid-s-a', VALID_SOUND_THEME);
-    const brokenFile = writeThemeFile(tmpDir, 'broken-s-a', BROKEN_SOUND_THEME);
+    const validFile = writeThemeFile(temporaryDirectory, 'valid-s-a', VALID_SOUND_THEME);
+    const brokenFile = writeThemeFile(
+      temporaryDirectory,
+      'broken-s-a',
+      BROKEN_SOUND_THEME
+    );
 
     const results = await Promise.all([
       parseSoundThemeFile(validFile),

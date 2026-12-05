@@ -31,7 +31,7 @@ class FocusTrapManager {
    * @param element - The element to remove from the stack.
    */
   static remove(element: HTMLElement) {
-    this.stack = this.stack.filter((el) => el !== element);
+    this.stack = this.stack.filter((element_) => element_ !== element);
   }
 
   /**

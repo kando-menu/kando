@@ -94,9 +94,11 @@ export type KandoApp = {
    * Runs the Kando executable with the given command line arguments. As Kando is a
    * single-instance app, this forwards the arguments to the running instance.
    */
-  runCommand: (...args: string[]) => Promise<void>;
+  runCommand: (...arguments_: string[]) => Promise<void>;
   /** Runs a CLI command and returns its stdout and stderr. */
-  runCommandOutput: (...args: string[]) => Promise<{ stdout: string; stderr: string }>;
+  runCommandOutput: (
+    ...arguments_: string[]
+  ) => Promise<{ stdout: string; stderr: string }>;
   /** Opens a menu and waits for its entrance animations to finish. */
   openMenu: (name: string) => Promise<void>;
   /** Opens a seeded menu through the settings window's preview API. */
@@ -147,8 +149,8 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
     }
 
     // Keep each test's settings, icon theme, and generated files separate from the user's data.
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kando-e2e-'));
-    const configDirectory = path.join(tmp, 'config');
+    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'kando-e2e-'));
+    const configDirectory = path.join(temporary, 'config');
     fs.mkdirSync(configDirectory, { recursive: true });
     const fileIconThemeDirectory = path.join(
       configDirectory,
@@ -162,26 +164,26 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
     );
 
     const executablePath = getExecutablePath();
-    const baseArgs = ['--no-sandbox', '--config-dir', configDirectory];
-    const env: Record<string, string> = {
+    const baseArguments = ['--no-sandbox', '--config-dir', configDirectory];
+    const environment: Record<string, string> = {
       ...process.env,
       LANGUAGE: 'en_US',
       LC_ALL: 'en_US.UTF-8',
-      XDG_CONFIG_HOME: tmp,
-      APPDATA: tmp,
+      XDG_CONFIG_HOME: temporary,
+      APPDATA: temporary,
     } as Record<string, string>;
     if (process.platform === 'linux') {
       // Run Linux tests through X11 and hide the host compositor/socket variables.
-      env.XDG_SESSION_TYPE = 'x11';
-      env.XDG_CURRENT_DESKTOP = 'KandoE2E';
-      env.GDK_BACKEND = 'x11';
-      delete env.WAYLAND_DISPLAY;
-      delete env.SWAYSOCK;
+      environment.XDG_SESSION_TYPE = 'x11';
+      environment.XDG_CURRENT_DESKTOP = 'KandoE2E';
+      environment.GDK_BACKEND = 'x11';
+      delete environment.WAYLAND_DISPLAY;
+      delete environment.SWAYSOCK;
     }
 
-    const fileOpenOutputPath = path.join(tmp, 'file-open-output.jsonl');
-    const fileToOpenPath = path.join(tmp, 'editor-e2e-file');
-    const fileOpenStubDirectory = path.join(tmp, 'bin');
+    const fileOpenOutputPath = path.join(temporary, 'file-open-output.jsonl');
+    const fileToOpenPath = path.join(temporary, 'editor-e2e-file');
+    const fileOpenStubDirectory = path.join(temporary, 'bin');
     fs.mkdirSync(fileOpenStubDirectory, { recursive: true });
     const fileOpenStubPath = path.join(fileOpenStubDirectory, 'xdg-open');
     fs.writeFileSync(
@@ -191,7 +193,9 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
       )}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`
     );
     fs.chmodSync(fileOpenStubPath, 0o755);
-    env.PATH = [fileOpenStubDirectory, env.PATH].filter(Boolean).join(path.delimiter);
+    environment.PATH = [fileOpenStubDirectory, environment.PATH]
+      .filter(Boolean)
+      .join(path.delimiter);
 
     const errors: string[] = [];
     const mainProcessOutput: string[] = [];
@@ -202,20 +206,20 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
         return;
       }
       watchedPages.add(page);
-      page.on('console', (msg) => {
-        if (msg.type() === 'error') {
-          errors.push(msg.text());
+      page.on('console', (message) => {
+        if (message.type() === 'error') {
+          errors.push(message.text());
         }
       });
-      page.on('pageerror', (err) => errors.push(err.stack ?? err.message));
+      page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
     };
 
     // Launch the app in settings mode and wait for both of its windows to finish loading.
     const startApp = async () => {
       const app = await electron.launch({
         executablePath,
-        args: [...baseArgs, '--settings'],
-        env,
+        args: [...baseArguments, '--settings'],
+        env: environment,
       });
 
       app.windows().forEach(watch);
@@ -230,7 +234,7 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
       try {
         const find = async (name: string) => {
           const match = () => app.windows().find((w) => w.url().includes(name));
-          for (let i = 0; i < 100 && !match(); i++) {
+          for (let index = 0; index < 100 && !match(); index++) {
             await new Promise((resolve) => setTimeout(resolve, 100));
           }
           const page = match();
@@ -260,18 +264,21 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
     };
 
     // Send CLI arguments to the running single-instance app, just as a second launch would.
-    const runCommand = (...args: string[]) =>
+    const runCommand = (...arguments_: string[]) =>
       new Promise<void>((resolve, reject) => {
-        execFile(executablePath, [...baseArgs, ...args], { env }, (error) =>
-          error ? reject(error) : resolve()
+        execFile(
+          executablePath,
+          [...baseArguments, ...arguments_],
+          { env: environment },
+          (error) => (error ? reject(error) : resolve())
         );
       });
-    const runCommandOutput = (...args: string[]) =>
+    const runCommandOutput = (...arguments_: string[]) =>
       new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
         execFile(
           executablePath,
-          [...baseArgs, ...args],
-          { env },
+          [...baseArguments, ...arguments_],
+          { env: environment },
           (error, stdout, stderr) => (error ? reject(error) : resolve({ stdout, stderr }))
         );
       });
@@ -307,8 +314,8 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
     }
 
     // Action tests can verify command execution by checking for this file and its marker text.
-    const commandOutputPath = path.join(tmp, 'command-output.txt');
-    const commandScriptPath = path.join(tmp, 'write-command-output.js');
+    const commandOutputPath = path.join(temporary, 'command-output.txt');
+    const commandScriptPath = path.join(temporary, 'write-command-output.js');
     fs.writeFileSync(
       commandScriptPath,
       `require('node:fs').writeFileSync(${JSON.stringify(commandOutputPath)}, 'command fired\\n');`
@@ -609,7 +616,7 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
       await new Promise<void>((resolve, reject) => {
         webSocketServer.close((error) => (error ? reject(error) : resolve()));
       });
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(temporary, { recursive: true, force: true });
     }
   },
 });

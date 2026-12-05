@@ -229,7 +229,7 @@ export const useMenuSettings = create<MenuSettings & MenuStateActions>()(
 
       deleteMenu: (index: number) =>
         set((state) => ({
-          menus: state.menus.filter((_, i) => i !== index),
+          menus: state.menus.filter((_, index_) => index_ !== index),
         })),
 
       duplicateMenu: (index: number) =>
@@ -393,7 +393,7 @@ export const useMenuSettings = create<MenuSettings & MenuStateActions>()(
 
       deleteCollection: (index: number) =>
         set((state) => ({
-          collections: state.collections.filter((_, i) => i !== index),
+          collections: state.collections.filter((_, index_) => index_ !== index),
         })),
 
       editCollection: (
@@ -418,16 +418,16 @@ export const useMenuSettings = create<MenuSettings & MenuStateActions>()(
  * names of the menus, you can use this hook to map the menus to their names and only
  * re-render when the names change.
  *
- * @param mapFn - Mapping function to extract relevant properties from each menu.
+ * @param mapFunction - Mapping function to extract relevant properties from each menu.
  */
-export function useMappedMenuProperties<U>(mapFn: (menu: Menu) => U): U[] {
+export function useMappedMenuProperties<U>(mapFunction: (menu: Menu) => U): U[] {
   const lastMenusRef = useRef<Menu[]>([]);
   const lastMappedRef = useRef<U[]>([]);
   return useMenuSettings((state) => {
     const changed =
       state.menus.length !== lastMenusRef.current.length ||
       state.menus.some(
-        (item, i) => !lodash.isEqual(mapFn(item), lastMappedRef.current[i])
+        (item, index) => !lodash.isEqual(mapFunction(item), lastMappedRef.current[index])
       );
 
     if (!changed) {
@@ -435,7 +435,7 @@ export function useMappedMenuProperties<U>(mapFn: (menu: Menu) => U): U[] {
     }
 
     lastMenusRef.current = state.menus;
-    lastMappedRef.current = state.menus.map(mapFn);
+    lastMappedRef.current = state.menus.map(mapFunction);
 
     return lastMappedRef.current;
   });
@@ -447,10 +447,11 @@ export function useMappedMenuProperties<U>(mapFn: (menu: Menu) => U): U[] {
  * the names of the collections, you can use this hook to map the collections to their
  * names and only re-render when the names change.
  *
- * @param mapFn - Mapping function to extract relevant properties from each collection.
+ * @param mapFunction - Mapping function to extract relevant properties from each
+ *   collection.
  */
 export function useMappedCollectionProperties<U>(
-  mapFn: (menu: MenuCollection) => U
+  mapFunction: (menu: MenuCollection) => U
 ): U[] {
   const lastCollectionsRef = useRef<MenuCollection[]>([]);
   const lastMappedRef = useRef<U[]>([]);
@@ -458,7 +459,7 @@ export function useMappedCollectionProperties<U>(
     const changed =
       state.collections.length !== lastCollectionsRef.current.length ||
       state.collections.some(
-        (item, i) => !lodash.isEqual(mapFn(item), lastMappedRef.current[i])
+        (item, index) => !lodash.isEqual(mapFunction(item), lastMappedRef.current[index])
       );
 
     if (!changed) {
@@ -466,7 +467,7 @@ export function useMappedCollectionProperties<U>(
     }
 
     lastCollectionsRef.current = state.collections;
-    lastMappedRef.current = state.collections.map(mapFn);
+    lastMappedRef.current = state.collections.map(mapFunction);
 
     return lastMappedRef.current;
   });
@@ -495,9 +496,9 @@ function getMenuItem(
   let index = null;
   let parent: RootMenuItem | SubmenuMenuItem | null = null;
 
-  for (let i = 0; i < itemPath.length; i++) {
+  for (let index_ = 0; index_ < itemPath.length; index_++) {
     parent = item as SubmenuMenuItem;
-    index = itemPath[i];
+    index = itemPath[index_];
     item = parent.children[index];
   }
 

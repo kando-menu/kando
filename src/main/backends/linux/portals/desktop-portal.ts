@@ -166,7 +166,7 @@ export class DesktopPortal extends EventEmitter {
     try {
       const registry = portals.as('org.freedesktop.host.portal.Registry');
       await registry.Register(APP_ID, {});
-    } catch (e) {
+    } catch (error) {
       try {
         this.ensureDesktopFile(APP_ID);
         const registry = portals.as('org.freedesktop.host.portal.Registry');
@@ -183,10 +183,10 @@ export class DesktopPortal extends EventEmitter {
   /** Creates or updates the fallback .desktop file in ~/.local/share/applications/. */
   private ensureDesktopFile(appId: string) {
     const fileName = `${appId}.desktop`;
-    const userAppsDir = path.join(os.homedir(), '.local', 'share', 'applications');
-    const userDesktopFile = path.join(userAppsDir, fileName);
+    const userAppsDirectory = path.join(os.homedir(), '.local', 'share', 'applications');
+    const userDesktopFile = path.join(userAppsDirectory, fileName);
 
-    fs.mkdirSync(userAppsDir, { recursive: true });
+    fs.mkdirSync(userAppsDirectory, { recursive: true });
     fs.writeFileSync(userDesktopFile, FALLBACK_DESKTOP_CONTENT, 'utf-8');
   }
 }

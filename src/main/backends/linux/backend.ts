@@ -65,11 +65,11 @@ export abstract class LinuxBackend extends Backend {
       path.join(home, '.icons/'),
       path.join(home, '.local/share/icons/'),
     ];
-    process.env.XDG_DATA_DIRS?.split(':').forEach((dir) => {
-      if (dir.startsWith('/home/') || dir.startsWith(flatpakPrefix)) {
-        this.iconThemePaths.push(path.join(dir, 'icons/'));
+    process.env.XDG_DATA_DIRS?.split(':').forEach((directory) => {
+      if (directory.startsWith('/home/') || directory.startsWith(flatpakPrefix)) {
+        this.iconThemePaths.push(path.join(directory, 'icons/'));
       } else {
-        this.iconThemePaths.push(path.join(flatpakPrefix, dir, 'icons/'));
+        this.iconThemePaths.push(path.join(flatpakPrefix, directory, 'icons/'));
       }
     });
     this.iconThemePaths.push(path.join(flatpakPrefix, '/usr/share/icons/'));
@@ -90,7 +90,7 @@ export abstract class LinuxBackend extends Backend {
     );
 
     // Collect all installed applications on the system.
-    const appDirs = [
+    const appDirectories = [
       path.join(flatpakPrefix, '/usr/share/applications'),
       path.join(flatpakPrefix, '/usr/local/share/applications'),
       '/var/lib/flatpak/exports/share/applications/',
@@ -99,11 +99,11 @@ export abstract class LinuxBackend extends Backend {
       path.join(process.env.HOME, '.local/share/flatpak/exports/share/applications'),
     ];
 
-    appDirs.forEach((dir) => {
-      if (fs.existsSync(dir)) {
-        fs.readdirSync(dir).forEach((file) => {
+    appDirectories.forEach((directory) => {
+      if (fs.existsSync(directory)) {
+        fs.readdirSync(directory).forEach((file) => {
           if (file.endsWith('.desktop')) {
-            const data = this.readDesktopFile(path.join(dir, file));
+            const data = this.readDesktopFile(path.join(directory, file));
             if (data?.name) {
               this.installedApps.push(data);
             }
@@ -518,17 +518,17 @@ export abstract class LinuxBackend extends Backend {
     // First look for icons in the special directories. These are usually used for
     // application-specific icons. Iterate backwards to ensure that icons from the first
     // directory overwrite icons from later directories.
-    for (const dir of [...this.specialIconDirectories].reverse()) {
-      if (!fs.existsSync(dir)) {
+    for (const directory of [...this.specialIconDirectories].reverse()) {
+      if (!fs.existsSync(directory)) {
         continue; // Skip if the directory does not exist.
       }
 
-      const files = await fs.promises.readdir(dir);
+      const files = await fs.promises.readdir(directory);
       for (const file of files) {
-        const ext = path.extname(file).toLowerCase();
-        if (fileTypes.includes(ext)) {
-          const iconName = path.basename(file, ext);
-          icons.set(iconName, 'file://' + path.join(dir, file));
+        const extension = path.extname(file).toLowerCase();
+        if (fileTypes.includes(extension)) {
+          const iconName = path.basename(file, extension);
+          icons.set(iconName, 'file://' + path.join(directory, file));
         }
       }
     }
@@ -546,16 +546,16 @@ export abstract class LinuxBackend extends Backend {
           ];
 
           // Check each directory for icons.
-          for (const dir of directories) {
-            if (!fs.existsSync(dir)) {
+          for (const directory of directories) {
+            if (!fs.existsSync(directory)) {
               continue; // Skip if the directory does not exist.
             }
-            const files = await fs.promises.readdir(dir);
+            const files = await fs.promises.readdir(directory);
             for (const file of files) {
-              const ext = path.extname(file).toLowerCase();
-              if (fileTypes.includes(ext)) {
-                const iconName = path.basename(file, ext);
-                icons.set(iconName, 'file://' + path.join(dir, file));
+              const extension = path.extname(file).toLowerCase();
+              if (fileTypes.includes(extension)) {
+                const iconName = path.basename(file, extension);
+                icons.set(iconName, 'file://' + path.join(directory, file));
               }
             }
           }

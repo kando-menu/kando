@@ -92,13 +92,13 @@ export class KDEWaylandBackend extends LinuxBackend {
     try {
       const bus = DBus.sessionBus();
 
-      const obj = await bus.getObject(
+      const object = await bus.getObject(
         'menu.kando.KWinIntegration',
         '/menu/kando/KWinIntegration'
       );
 
-      this.interface = obj.as('menu.kando.KWinIntegration1');
-    } catch (e) {
+      this.interface = object.as('menu.kando.KWinIntegration1');
+    } catch (error) {
       console.warn(
         "Failed to connect to Kando's KWin integration plugin! Some features will not work. See here for details: https://github.com/kando-menu/kwin-integration."
       );
@@ -244,14 +244,14 @@ export class KDEWaylandBackend extends LinuxBackend {
 
     // Now simulate the key presses. We wait a couple of milliseconds if the key has a
     // delay specified.
-    for (let i = 0; i < keyCodes.length; i++) {
-      if (keys[i].delay > 0) {
+    for (let index = 0; index < keyCodes.length; index++) {
+      if (keys[index].delay > 0) {
         await new Promise((resolve) => {
-          setTimeout(resolve, keys[i].delay);
+          setTimeout(resolve, keys[index].delay);
         });
       }
 
-      this.remoteDesktop.simulateKey(keyCodes[i], keys[i].down);
+      this.remoteDesktop.simulateKey(keyCodes[index], keys[index].down);
     }
   }
 

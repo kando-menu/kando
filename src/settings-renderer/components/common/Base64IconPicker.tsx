@@ -84,7 +84,7 @@ export default function Base64IconPicker(props: Props) {
       ].join('\n')}
       spellCheck="false"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(event) => onChange(event.target.value)}
     />
   );
 }

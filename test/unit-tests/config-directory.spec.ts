@@ -43,14 +43,18 @@ describe('config directory creation', () => {
   });
 
   it('resolves portable and override paths without creating either directory', () => {
-    const execDir = path.dirname(process.execPath);
-    const portableFile = path.join(execDir, portableJsonFileName);
+    const executableDirectory = path.dirname(process.execPath);
+    const portableFile = path.join(executableDirectory, portableJsonFileName);
     fs.writeFileSync(portableFile, JSON.stringify({ configDirectory: 'portable' }));
     try {
-      expect(resolveConfigDirectory()).to.equal(path.join(execDir, 'portable'));
-      expect(resolveConfigDirectory('custom')).to.equal(path.join(execDir, 'custom'));
-      expect(fs.existsSync(path.join(execDir, 'portable'))).to.equal(false);
-      expect(fs.existsSync(path.join(execDir, 'custom'))).to.equal(false);
+      expect(resolveConfigDirectory()).to.equal(
+        path.join(executableDirectory, 'portable')
+      );
+      expect(resolveConfigDirectory('custom')).to.equal(
+        path.join(executableDirectory, 'custom')
+      );
+      expect(fs.existsSync(path.join(executableDirectory, 'portable'))).to.equal(false);
+      expect(fs.existsSync(path.join(executableDirectory, 'custom'))).to.equal(false);
     } finally {
       fs.unlinkSync(portableFile);
     }

@@ -54,10 +54,10 @@ test('list-menus returns saved menus to the caller while Kando is running', asyn
 test('list-menus works without starting Kando or rewriting saved menus', async () => {
   const directory = test.info().outputPath('config');
   const file = path.join(directory, 'menus.json');
-  const list = (...args: string[]) =>
+  const list = (...arguments_: string[]) =>
     promisify(execFile)(
       getExecutablePath(),
-      ['--no-sandbox', '--config-dir', directory, '--list-menus', ...args],
+      ['--no-sandbox', '--config-dir', directory, '--list-menus', ...arguments_],
       { timeout: 10000 }
     );
 

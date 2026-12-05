@@ -110,9 +110,9 @@ export const SETTINGS_WINDOW_API = {
   },
 
   /** This will be called by the host when the level progress has been changed. */
-  onLevelProgressChanged: (func: (progress: LevelProgress) => void) => {
+  onLevelProgressChanged: (function_: (progress: LevelProgress) => void) => {
     ipcRenderer.on('settings-window.level-progress-changed', (event, progress) => {
-      func(progress);
+      function_(progress);
     });
   },
 
@@ -127,9 +127,9 @@ export const SETTINGS_WINDOW_API = {
   },
 
   /** This will be called by the host when achievement dialog should be shown. */
-  onShowAchievementsDialog: (func: () => void) => {
+  onShowAchievementsDialog: (function_: () => void) => {
     ipcRenderer.on('settings-window.show-achievements-dialog', () => {
-      func();
+      function_();
     });
   },
 
@@ -163,9 +163,9 @@ export const SETTINGS_WINDOW_API = {
    *
    * @param callback This callback will be called when the icon themes should be reloaded.
    */
-  onReloadIconThemes: (func: () => void) => {
+  onReloadIconThemes: (callback: () => void) => {
     webFrame.clearCache();
-    ipcRenderer.on('settings-window.reload-icon-themes', func);
+    ipcRenderer.on('settings-window.reload-icon-themes', callback);
   },
 
   /** This will open a file picker and return the selected file path. */

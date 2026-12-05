@@ -191,7 +191,7 @@ export class CenterText {
       let oldHeight = textHeight;
 
       // Ten iterations should be enough to find a good position for the text.
-      for (let i = 0; i < 10; i++) {
+      for (let index = 0; index < 10; index++) {
         p.style.marginTop = `${(this.diameter - textHeight) / 2}px`;
         textHeight = await this.getDivHeight(p);
 

@@ -33,7 +33,7 @@ export type IPCClientSocket = ReturnType<typeof createCrossWebSocket>;
 export function connectAndAuthenticate(
   port: number,
   secret: string,
-  onMessage: (msg: unknown) => void,
+  onMessage: (message: unknown) => void,
   onError: (reason: IPCTypes.IPCErrorReason) => void
 ): Promise<IPCClientSocket> {
   return new Promise((resolve, reject) => {
@@ -73,14 +73,14 @@ export function connectAndAuthenticate(
     );
 
     ws.onopen = () => {
-      const msg: IPCTypes.AuthenticateMessage = { type: 'authenticate', secret };
-      ws.send(JSON.stringify(msg));
+      const message: IPCTypes.AuthenticateMessage = { type: 'authenticate', secret };
+      ws.send(JSON.stringify(message));
     };
 
     ws.onmessage = (event: { data: string }) => {
-      let msg: unknown;
+      let message: unknown;
       try {
-        msg = JSON.parse(event.data);
+        message = JSON.parse(event.data);
       } catch {
         if (!settled) {
           fail(IPCTypes.IPCErrorReason.eMalformedRequest);
@@ -89,12 +89,12 @@ export function connectAndAuthenticate(
       }
 
       if (!settled) {
-        if (IPCTypes.AUTHENTICATED_MESSAGE.safeParse(msg).success) {
+        if (IPCTypes.AUTHENTICATED_MESSAGE.safeParse(message).success) {
           settled = true;
           clearTimeout(timer);
           resolve(ws);
         } else {
-          const error = IPCTypes.ERROR_MESSAGE.safeParse(msg);
+          const error = IPCTypes.ERROR_MESSAGE.safeParse(message);
           fail(
             error.success
               ? error.data.reason
@@ -105,7 +105,7 @@ export function connectAndAuthenticate(
         return;
       }
 
-      onMessage(msg);
+      onMessage(message);
     };
 
     ws.onerror = () => {

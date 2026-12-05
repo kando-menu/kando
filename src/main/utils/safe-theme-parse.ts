@@ -31,8 +31,8 @@ import type {
 export function safeParseThemeFile(filePath: string, content: string): unknown {
   try {
     return json5.parse(content);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     console.error(`Failed to parse theme file "${filePath}": ${message}`);
     return null;
   }
@@ -79,8 +79,8 @@ export async function parseMenuThemeFile(
   let content: string;
   try {
     content = (await fs.promises.readFile(metaFilePath)).toString();
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     console.error(`Failed to read menu theme file "${metaFilePath}": ${message}`);
     return brokenStub();
   }
@@ -136,8 +136,8 @@ export async function parseSoundThemeFile(
   let content: string;
   try {
     content = (await fs.promises.readFile(metaFilePath)).toString();
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     console.error(`Failed to read sound theme file "${metaFilePath}": ${message}`);
     return failedStub();
   }

@@ -137,18 +137,18 @@ export class FileIconTheme implements IconTheme {
     // element. This is done by wrapping the styles in a selector that uses the unique ID.
 
     const parser = new DOMParser();
-    const doc = parser.parseFromString(svgContent, 'image/svg+xml');
-    const svgEl = doc.documentElement;
+    const document_ = parser.parseFromString(svgContent, 'image/svg+xml');
+    const svgElement = document_.documentElement;
 
     // Add the unique ID to the <svg> element
     const uniqueID = `svg-${uniqueString}`;
-    svgEl.setAttribute('id', uniqueID);
+    svgElement.setAttribute('id', uniqueID);
 
     // Find all <style> elements
-    const styleElements = svgEl.querySelectorAll('style');
+    const styleElements = svgElement.querySelectorAll('style');
 
-    styleElements.forEach((styleEl) => {
-      styleEl.textContent = `#${uniqueID} { ${styleEl.textContent} }`;
+    styleElements.forEach((styleElement) => {
+      styleElement.textContent = `#${uniqueID} { ${styleElement.textContent} }`;
     });
 
     // Third step: Normalize the viewBox of the SVG content. -----------------------------
@@ -157,30 +157,30 @@ export class FileIconTheme implements IconTheme {
     // doesn't have a viewBox, we create one based on the width and height attributes.
     // This is done to ensure that the SVG scales correctly when injected into the DOM.
 
-    if (svgEl.hasAttribute('viewBox')) {
+    if (svgElement.hasAttribute('viewBox')) {
       // Case 1: Already has viewBox — remove width/height
-      svgEl.removeAttribute('width');
-      svgEl.removeAttribute('height');
+      svgElement.removeAttribute('width');
+      svgElement.removeAttribute('height');
     } else {
       // No viewBox — check for width & height
-      const widthAttr = svgEl.getAttribute('width');
-      const heightAttr = svgEl.getAttribute('height');
+      const widthAttribute = svgElement.getAttribute('width');
+      const heightAttribute = svgElement.getAttribute('height');
 
-      if (widthAttr && heightAttr) {
+      if (widthAttribute && heightAttribute) {
         // Strip units (e.g. "100px" → 100)
-        const width = parseFloat(widthAttr);
-        const height = parseFloat(heightAttr);
+        const width = parseFloat(widthAttribute);
+        const height = parseFloat(heightAttribute);
 
         if (!isNaN(width) && !isNaN(height)) {
-          svgEl.setAttribute('viewBox', `0 0 ${width} ${height}`);
+          svgElement.setAttribute('viewBox', `0 0 ${width} ${height}`);
         }
 
-        svgEl.removeAttribute('width');
-        svgEl.removeAttribute('height');
+        svgElement.removeAttribute('width');
+        svgElement.removeAttribute('height');
       }
     }
 
-    return new XMLSerializer().serializeToString(svgEl);
+    return new XMLSerializer().serializeToString(svgElement);
   }
 
   /**
@@ -205,8 +205,8 @@ export class FileIconTheme implements IconTheme {
         this.svgIconCache.set(iconPath, svgContent);
         containerElement.innerHTML = svgContent;
       }
-    } catch (err) {
-      console.error(`Failed to load icon ${iconPath}:`, err);
+    } catch (error) {
+      console.error(`Failed to load icon ${iconPath}:`, error);
     }
   }
 }

@@ -17,9 +17,9 @@ import { OpenFileAction } from '../../src/common';
 import { execute } from '../../src/main/actions/open-file';
 
 describe('Open File action', function () {
-  let tempDir: string;
+  let temporaryDirectory: string;
   let originalPath: string | undefined;
-  let argFile: string;
+  let argumentFile: string;
 
   beforeEach(function () {
     if (process.platform !== 'linux') {
@@ -28,23 +28,23 @@ describe('Open File action', function () {
 
     // On Linux, the action runs `xdg-open` through a shell. We put a fake `xdg-open` at
     // the front of the PATH which records the first argument it receives.
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kando-open-file-'));
-    argFile = path.join(tempDir, 'received-arg');
+    temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'kando-open-file-'));
+    argumentFile = path.join(temporaryDirectory, 'received-arg');
 
-    const script = path.join(tempDir, 'xdg-open');
+    const script = path.join(temporaryDirectory, 'xdg-open');
     fs.writeFileSync(script, '#!/bin/sh\nprintf "%s" "$1" > "$KANDO_TEST_ARG_FILE"\n');
     fs.chmodSync(script, 0o755);
 
     originalPath = process.env.PATH;
-    process.env.PATH = `${tempDir}${path.delimiter}${originalPath}`;
-    process.env.KANDO_TEST_ARG_FILE = argFile;
+    process.env.PATH = `${temporaryDirectory}${path.delimiter}${originalPath}`;
+    process.env.KANDO_TEST_ARG_FILE = argumentFile;
   });
 
   afterEach(function () {
-    if (tempDir) {
+    if (temporaryDirectory) {
       process.env.PATH = originalPath;
       delete process.env.KANDO_TEST_ARG_FILE;
-      fs.rmSync(tempDir, { recursive: true, force: true });
+      fs.rmSync(temporaryDirectory, { recursive: true, force: true });
     }
   });
 
@@ -64,12 +64,12 @@ describe('Open File action', function () {
 
       await execute(action);
 
-      expect(fs.readFileSync(argFile, 'utf8')).to.equal(filePath);
+      expect(fs.readFileSync(argumentFile, 'utf8')).to.equal(filePath);
     });
   }
 
   it('should not run commands embedded in the path', async function () {
-    const marker = path.join(tempDir, 'marker');
+    const marker = path.join(temporaryDirectory, 'marker');
     const action: OpenFileAction = {
       type: 'open-file',
       path: `/home/user/$(touch ${marker}).txt`,
@@ -78,6 +78,6 @@ describe('Open File action', function () {
     await execute(action);
 
     expect(fs.existsSync(marker)).to.equal(false);
-    expect(fs.readFileSync(argFile, 'utf8')).to.equal(action.path);
+    expect(fs.readFileSync(argumentFile, 'utf8')).to.equal(action.path);
   });
 });

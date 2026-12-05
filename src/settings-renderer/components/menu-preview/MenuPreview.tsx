@@ -29,7 +29,7 @@ import {
   ActionTypeRegistry,
 } from '../../../common';
 import * as math from '../../../common/math';
-import * as utils from './utils';
+import * as utilities from './utilities';
 
 import { ThemedIcon } from '../common';
 import { ensureUniqueKeys } from '../../utils';
@@ -106,7 +106,7 @@ export default function MenuPreview() {
   const [dragIndex, setDragIndex] = React.useState<number | null>(null);
   const [dropIndex, setDropIndex] = React.useState<number | null>(null);
   const [dropInto, setDropInto] = React.useState(false);
-  const [tempItem, setTempItem] = React.useState<RenderedMenuItem | null>(null);
+  const [temporaryItem, setTemporaryItem] = React.useState<RenderedMenuItem | null>(null);
   const [dragAngle, setDragAngle] = React.useState<number | null>(null);
   const [editedSubmenuPath, setEditedSubmenuPath] = React.useState<string | null>(null);
 
@@ -117,7 +117,7 @@ export default function MenuPreview() {
   const resetDragState = React.useCallback(() => {
     setDropIndex(null);
     setDropInto(false);
-    setTempItem(null);
+    setTemporaryItem(null);
     setDragIndex(null);
     setDragAngle(null);
   }, []);
@@ -163,16 +163,16 @@ export default function MenuPreview() {
   let parentAngle = null;
   const centerItemPath: number[] = [];
 
-  for (let i = 0; i < selectedChildPath.length; i++) {
-    const childIndex = selectedChildPath[i];
+  for (let index = 0; index < selectedChildPath.length; index++) {
+    const childIndex = selectedChildPath[index];
     const child = centerItem.children[childIndex] as ChildMenuItem;
     const selectedSubmenuShouldOpen =
       child.type === 'submenu' &&
-      (editingSelectedSubmenu || i < selectedChildPath.length - 1);
+      (editingSelectedSubmenu || index < selectedChildPath.length - 1);
 
     if (selectedSubmenuShouldOpen) {
       showingRootMenu = false;
-      parentAngle = utils.getParentAngle(childAngles[childIndex]);
+      parentAngle = utilities.getParentAngle(childAngles[childIndex]);
       centerItem = child;
       childAngles = math.computeItemAngles(centerItem.children, parentAngle);
       centerItemPath.push(childIndex);
@@ -189,12 +189,12 @@ export default function MenuPreview() {
   // operation.
   let renderedChildAngles = childAngles;
   const renderedChildren =
-    centerItem.children?.map((child, i) => {
+    centerItem.children?.map((child, index) => {
       const item: RenderedMenuItem = {
         // We prepend the selected menu to the key so that there is no weird transition
         // animation when the selected menu changes.
         key: selectedMenu + child.name + child.icon + child.iconTheme,
-        index: i,
+        index: index,
         icon: child.icon,
         iconTheme: child.iconTheme,
         angle: child.angle,
@@ -215,20 +215,20 @@ export default function MenuPreview() {
     // is about to be dropped somewhere among its siblings we need to recompute the
     // angles.
     if (dropIndex === -1 && dropInto) {
-      renderedChildren.push(tempItem);
+      renderedChildren.push(temporaryItem);
       renderedChildAngles.push(parentAngle);
     } else if (dropIndex >= 0 && dropInto) {
-      renderedChildren.push(tempItem);
+      renderedChildren.push(temporaryItem);
       renderedChildAngles.push(renderedChildAngles[dropIndex]);
     } else if (dropIndex >= 0) {
       // First insert the drop-indicator item at the drop position to compute the angles
       // correctly.
-      renderedChildren.splice(dropIndex, 0, tempItem);
+      renderedChildren.splice(dropIndex, 0, temporaryItem);
       renderedChildAngles = math.computeItemAngles(renderedChildren, parentAngle);
 
       // Now move the item and the angle to the end of the lists.
-      utils.moveToEnd(renderedChildren, dropIndex);
-      utils.moveToEnd(renderedChildAngles, dropIndex);
+      utilities.moveToEnd(renderedChildren, dropIndex);
+      utilities.moveToEnd(renderedChildAngles, dropIndex);
     }
   }
 
@@ -241,11 +241,11 @@ export default function MenuPreview() {
     const childrenCopy = [...renderedChildren];
 
     // Remove the dragged item from the list.
-    const tempItem = childrenCopy.splice(dragIndex, 1)[0];
+    const temporaryItem_ = childrenCopy.splice(dragIndex, 1)[0];
 
     // If it is not dropped into a submenu, we need to add it at the drop position.
     if (!dropInto) {
-      childrenCopy.splice(dropIndex, 0, tempItem);
+      childrenCopy.splice(dropIndex, 0, temporaryItem_);
     }
 
     // Now compute the angles of the children as if the dragged item was at the drop
@@ -287,9 +287,9 @@ export default function MenuPreview() {
     const childCount = renderedChildren.length;
     let nextAngle = null;
     let prevAngle = null;
-    for (let i = 1; i < renderedChildren.length; i++) {
-      const nextItem = renderedChildren[(dragIndex + i) % childCount];
-      const prevItem = renderedChildren[(dragIndex - i + childCount) % childCount];
+    for (let index = 1; index < renderedChildren.length; index++) {
+      const nextItem = renderedChildren[(dragIndex + index) % childCount];
+      const prevItem = renderedChildren[(dragIndex - index + childCount) % childCount];
 
       if (nextItem.angle !== undefined && nextAngle === null) {
         nextAngle = nextItem.angle;
@@ -418,15 +418,15 @@ export default function MenuPreview() {
     const toolOffset =
       centerItem.children[renderedChild.index]?.type === 'submenu' ? 30 : 20;
 
-    const trashDir = math.getDirection(angle + toolOffset, 1);
-    const editDir = math.getDirection(angle, 1);
-    const copyDir = math.getDirection(angle - toolOffset, 1);
+    const trashDirection = math.getDirection(angle + toolOffset, 1);
+    const editDirection = math.getDirection(angle, 1);
+    const copyDirection = math.getDirection(angle - toolOffset, 1);
 
     return (
       <>
         <div
           className={classes.tool}
-          style={utils.makeCSSProperties('dir', trashDir)}
+          style={utilities.makeCSSProperties('dir', trashDirection)}
           data-tooltip-content={i18next.t('settings.delete-menu-item')}
           data-tooltip-id="main-tooltip"
           onClick={() => {
@@ -439,7 +439,7 @@ export default function MenuPreview() {
         {centerItem.children[renderedChild.index]?.type === 'submenu' ? (
           <div
             className={cx({ tool: true, primary: true })}
-            style={utils.makeCSSProperties('dir', editDir)}
+            style={utilities.makeCSSProperties('dir', editDirection)}
             data-tooltip-content={i18next.t('settings.edit-submenu')}
             data-tooltip-id="main-tooltip"
             onClick={() => {
@@ -450,7 +450,7 @@ export default function MenuPreview() {
         ) : null}
         <div
           className={classes.tool}
-          style={utils.makeCSSProperties('dir', copyDir)}
+          style={utilities.makeCSSProperties('dir', copyDirection)}
           data-tooltip-content={i18next.t('settings.duplicate-menu-item')}
           data-tooltip-id="main-tooltip"
           onClick={() => {
@@ -478,7 +478,7 @@ export default function MenuPreview() {
 
     const grandchildAngles = math.computeItemAngles(
       child.children,
-      utils.getParentAngle(angle)
+      utilities.getParentAngle(angle)
     );
 
     const grandchildDirections = grandchildAngles.map((angle) =>
@@ -490,7 +490,7 @@ export default function MenuPreview() {
         <div
           key={`direction-${String(index)}`}
           className={classes.grandChild}
-          style={utils.makeCSSProperties(
+          style={utilities.makeCSSProperties(
             'dir',
             direction,
             'angle',
@@ -523,7 +523,7 @@ export default function MenuPreview() {
           dropping: dropInto && dropIndex === child.index,
         })}
         draggable={child.angle === undefined}
-        style={utils.makeCSSProperties('dir', childDirections[index])}
+        style={utilities.makeCSSProperties('dir', childDirections[index])}
         tabIndex={0}
         onDragEnd={() => {
           resetDragState();
@@ -576,7 +576,7 @@ export default function MenuPreview() {
               return;
             }
 
-            const angle = utils.getAngleToCenter(container, {
+            const angle = utilities.getAngleToCenter(container, {
               x: event.clientX,
               y: event.clientY,
             });
@@ -609,8 +609,8 @@ export default function MenuPreview() {
 
             // If the angle was changed, we need to update the item in the menu.
             editMenuItem(selectedMenu, centerItemPath, (center: SubmenuMenuItem) => {
-              center.children.forEach((item, i) => {
-                item.angle = renderedChildren[i].angle;
+              center.children.forEach((item, index_) => {
+                item.angle = renderedChildren[index_].angle;
               });
               return center;
             });
@@ -661,7 +661,7 @@ export default function MenuPreview() {
           lock: true,
           locked: renderedChild.angle !== undefined,
         })}
-        style={utils.makeCSSProperties('dir', childDirections[index])}
+        style={utilities.makeCSSProperties('dir', childDirections[index])}
         onClick={() => {
           // If the item is locked, we unlock it. If it is not locked, we lock it. This is
           // done by removing the angle from the item or setting it to the current angle
@@ -695,11 +695,11 @@ export default function MenuPreview() {
     }
 
     // We are only interested in drag events which could potentially lead to drops.
-    if (dragIndex === null && tempItem === null) {
+    if (dragIndex === null && temporaryItem === null) {
       return;
     }
 
-    const dragAngle = utils.getAngleToCenter(container, {
+    const dragAngle = utilities.getAngleToCenter(container, {
       x: event.clientX,
       y: event.clientY,
     });
@@ -714,7 +714,7 @@ export default function MenuPreview() {
 
     // Compute the drop target index and whether the dragged item should be dropped
     // into a submenu.
-    const { dropIndex, dropInto } = utils.computeDropTarget(
+    const { dropIndex, dropInto } = utilities.computeDropTarget(
       parentAngle,
       children,
       dragAngle,
@@ -739,7 +739,7 @@ export default function MenuPreview() {
     <div className={classes.previewArea}>
       <div
         className={classes.preview}
-        style={utils.makeCSSProperties(
+        style={utilities.makeCSSProperties(
           'transition-dir',
           math.getDirection(transitionAngle, 1.0)
         )}>
@@ -768,13 +768,13 @@ export default function MenuPreview() {
                 // we could create a new item from the dragged data. If this is the case,
                 // we create a temporary dragged item which will be used as a "drop
                 // indicator" item.
-                if (tempItem === null && dragIndex === null) {
+                if (temporaryItem === null && dragIndex === null) {
                   const supported = ActionTypeRegistry.getInstance().hasSupportedDataType(
                     event.dataTransfer
                   );
 
                   if (supported) {
-                    setTempItem({
+                    setTemporaryItem({
                       key: 'dragged',
                       index: -1,
                     });
@@ -792,7 +792,7 @@ export default function MenuPreview() {
                 ) {
                   setDropIndex(null);
                   setDropInto(false);
-                  setTempItem(null);
+                  setTemporaryItem(null);
                 }
 
                 event.preventDefault();
@@ -913,7 +913,7 @@ export default function MenuPreview() {
                       backLink: true,
                       dropping: dropInto && dropIndex === -1,
                     })}
-                    style={utils.makeCSSProperties(
+                    style={utilities.makeCSSProperties(
                       'dir',
                       math.getDirection(parentAngle, 1),
                       'angle',

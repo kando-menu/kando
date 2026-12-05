@@ -253,14 +253,14 @@ export class WindowsBackend extends Backend {
 
     // Now simulate the key presses. We wait a couple of milliseconds if the key has a
     // delay specified.
-    for (let i = 0; i < keys.length; i++) {
-      if (keys[i].delay > 0) {
+    for (let index = 0; index < keys.length; index++) {
+      if (keys[index].delay > 0) {
         await new Promise((resolve) => {
-          setTimeout(resolve, keys[i].delay);
+          setTimeout(resolve, keys[index].delay);
         });
       }
 
-      native.simulateKey(keyCodes[i], keys[i].down);
+      native.simulateKey(keyCodes[index], keys[index].down);
     }
   }
 

@@ -84,8 +84,8 @@ export class KDEWaylandFallback {
     await bus.requestName('menu.kando.Kando', 0);
 
     // Acquire the KWin scripting interface to run the scripts.
-    const obj = await bus.getObject('org.kde.KWin', '/Scripting');
-    this.scriptingInterface = obj.as('org.kde.kwin.Scripting');
+    const object = await bus.getObject('org.kde.KWin', '/Scripting');
+    this.scriptingInterface = object.as('org.kde.kwin.Scripting');
   }
 
   /**
@@ -124,10 +124,10 @@ export class KDEWaylandFallback {
    * @returns The full path to the script.
    */
   private storeScript(name: string, script: string) {
-    const scriptDir = app.getPath('sessionData') + '/kwin_scripts';
-    fs.mkdirSync(scriptDir, { recursive: true });
+    const scriptDirectory = app.getPath('sessionData') + '/kwin_scripts';
+    fs.mkdirSync(scriptDirectory, { recursive: true });
 
-    const scriptPath = scriptDir + '/' + name;
+    const scriptPath = scriptDirectory + '/' + name;
     fs.writeFileSync(scriptPath, script);
 
     return scriptPath;

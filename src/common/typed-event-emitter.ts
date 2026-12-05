@@ -15,7 +15,13 @@
  * signatures. See usage examples in IPCClient and IPCServer.
  */
 export type TypedEventEmitter<Events extends Record<string, any[]>> = {
-  on<K extends keyof Events>(event: K, listener: (...args: Events[K]) => void): void;
-  off<K extends keyof Events>(event: K, listener: (...args: Events[K]) => void): void;
-  emit<K extends keyof Events>(event: K, ...args: Events[K]): boolean;
+  on<K extends keyof Events>(
+    event: K,
+    listener: (...arguments_: Events[K]) => void
+  ): void;
+  off<K extends keyof Events>(
+    event: K,
+    listener: (...arguments_: Events[K]) => void
+  ): void;
+  emit<K extends keyof Events>(event: K, ...arguments_: Events[K]): boolean;
 };

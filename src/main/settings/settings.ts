@@ -466,15 +466,15 @@ export class Settings<T extends object> extends PropertyChangeEmitter<T> {
       `-${oldVersion}-${timestamp}.json`
     );
 
-    const backupDir = path.join(this.options.directory, 'backups');
-    const backupFile = path.join(backupDir, fileName);
+    const backupDirectory = path.join(this.options.directory, 'backups');
+    const backupFile = path.join(backupDirectory, fileName);
 
     console.log(
       `Creating backup of ${this.options.name} file: ${this.filePath} as ${backupFile}`
     );
 
     try {
-      fs.mkdirSync(backupDir, { recursive: true });
+      fs.mkdirSync(backupDirectory, { recursive: true });
       fs.copyFileSync(this.filePath, backupFile);
       return true;
     } catch (error) {
@@ -492,18 +492,18 @@ export class Settings<T extends object> extends PropertyChangeEmitter<T> {
    * @param fileName The name of the file which could not be written.
    */
   private handleWriteError(errorCode: string, contents: object, fileName: string) {
-    const tmpBaseDir = path.join(os.tmpdir(), 'kando');
-    fs.mkdirSync(tmpBaseDir, { recursive: true });
+    const temporaryBaseDirectory = path.join(os.tmpdir(), 'kando');
+    fs.mkdirSync(temporaryBaseDirectory, { recursive: true });
 
-    const tmpDir = path.join(tmpBaseDir, fileName);
-    fs.writeJSONSync(tmpDir, contents, { spaces: 2 });
+    const temporaryDirectory = path.join(temporaryBaseDirectory, fileName);
+    fs.writeJSONSync(temporaryDirectory, contents, { spaces: 2 });
 
     // Check if the error is a read-only error as other errors should never be silenced.
     const isReadOnlyError =
       errorCode === 'EROFS' || errorCode === 'EACCES' || errorCode === 'EPERM';
     const errorMessage = isReadOnlyError
-      ? `The ${fileName} file was read-only. It will temporarily be saved to ${tmpDir}. Set ignoreWriteProtectedConfigFiles to 'true' to silence this warning`
-      : `There was an error while writing ${fileName}. It will be temporarily saved to ${tmpDir}`;
+      ? `The ${fileName} file was read-only. It will temporarily be saved to ${temporaryDirectory}. Set ignoreWriteProtectedConfigFiles to 'true' to silence this warning`
+      : `There was an error while writing ${fileName}. It will be temporarily saved to ${temporaryDirectory}`;
 
     // If the config option ignoreWriteProtectedConfigFiles is not set or the error is not
     // a read-only error, notify the user that their hard work has not been permanently

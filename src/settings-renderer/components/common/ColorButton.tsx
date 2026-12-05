@@ -68,7 +68,7 @@ export default function ColorButton(props: Props) {
               setInputColor(event.target.value);
               try {
                 setCSSColor(chroma(event.target.value).css());
-              } catch (e) {
+              } catch (error) {
                 // ignore
               }
             }}

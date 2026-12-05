@@ -65,17 +65,17 @@ export default function Dropdown<T extends string>(props: Props<T>) {
       return;
     }
 
-    const currentIdx = props.options.findIndex(
+    const currentIndex = props.options.findIndex(
       (option) => option.value === props.initialValue
     );
 
-    const newIdx = Math.min(
-      Math.max(currentIdx + (event.deltaY > 0 ? 1 : -1), 0),
+    const newIndex = Math.min(
+      Math.max(currentIndex + (event.deltaY > 0 ? 1 : -1), 0),
       props.options.length - 1
     );
 
-    if (newIdx !== currentIdx && props.onChange) {
-      props.onChange(props.options[newIdx].value);
+    if (newIndex !== currentIndex && props.onChange) {
+      props.onChange(props.options[newIndex].value);
     }
 
     event.preventDefault();
@@ -86,11 +86,11 @@ export default function Dropdown<T extends string>(props: Props<T>) {
   // default behavior of the wheel event. This is necessary to prevent the page from
   // scrolling when the user scrolls over the dropdown.
   React.useEffect(() => {
-    const el = selectRef.current;
-    if (el) {
-      el.addEventListener('wheel', handleWheel, { passive: false });
+    const element = selectRef.current;
+    if (element) {
+      element.addEventListener('wheel', handleWheel, { passive: false });
     }
-    return () => el.removeEventListener('wheel', handleWheel);
+    return () => element.removeEventListener('wheel', handleWheel);
   });
 
   return (

@@ -95,23 +95,23 @@ export class UpdateChecker extends EventEmitter {
     // This function converts a component of a version string into a number. 'rc', 'beta'
     // and 'alpha' are converted to -1, -2 and -3 respectively. All other strings are
     // converted to integers.
-    const toNumber = (str: string) => {
-      if (str === 'rc') {
+    const toNumber = (string_: string) => {
+      if (string_ === 'rc') {
         return -1;
-      } else if (str === 'beta') {
+      } else if (string_ === 'beta') {
         return -2;
-      } else if (str === 'alpha') {
+      } else if (string_ === 'alpha') {
         return -3;
       }
 
-      return parseInt(str);
+      return parseInt(string_);
     };
 
     // This function splits a version string into its components and converts them into
     // numbers. The version string is expected to be in the format 'v1.2.3' or
     // 'v1.2.3-beta.1'. The function returns an array of numbers.
-    const parseVersionString = (str: string) => {
-      return str.split(/[.-]+/).map(toNumber);
+    const parseVersionString = (string_: string) => {
+      return string_.split(/[.-]+/).map(toNumber);
     };
 
     if (data?.length > 0) {
@@ -130,10 +130,10 @@ export class UpdateChecker extends EventEmitter {
           }
 
           // Compare version numbers.
-          for (let i = 0; i < currentVersion.length; i++) {
-            if (latestVersion[i] > currentVersion[i]) {
+          for (let index = 0; index < currentVersion.length; index++) {
+            if (latestVersion[index] > currentVersion[index]) {
               return true;
-            } else if (latestVersion[i] < currentVersion[i]) {
+            } else if (latestVersion[index] < currentVersion[index]) {
               break;
             }
           }

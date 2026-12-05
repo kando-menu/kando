@@ -14,13 +14,13 @@ import {
   convertMacroToString,
   getMacroEventIndexAt,
   insertMacroEvent,
-} from '../../src/settings-renderer/utils/macro-utils';
+} from '../../src/settings-renderer/utils/macro-utilities';
 
 const KEY_A_DOWN = { type: 'keyDown' as const, key: 'KeyA', delay: 10 };
 const KEY_A_UP = { type: 'keyUp' as const, key: 'KeyA', delay: 10 };
 const KEY_B_DOWN = { type: 'keyDown' as const, key: 'KeyB', delay: 10 };
 
-describe('macro-utils', () => {
+describe('macro-utilities', () => {
   const text = convertMacroToString([KEY_A_DOWN, KEY_A_UP]);
 
   describe('getMacroEventIndexAt', () => {

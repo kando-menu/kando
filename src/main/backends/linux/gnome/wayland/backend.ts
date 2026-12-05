@@ -62,12 +62,12 @@ export class GnomeBackend extends LinuxBackend {
     try {
       const bus = DBus.sessionBus();
 
-      const obj = await bus.getObject(
+      const object = await bus.getObject(
         'org.gnome.Shell',
         '/org/gnome/shell/extensions/KandoIntegration'
       );
 
-      this.interface = obj.as('org.gnome.Shell.Extensions.KandoIntegration');
+      this.interface = object.as('org.gnome.Shell.Extensions.KandoIntegration');
       await this.interface.$subscribe('ShortcutPressed', (gdkShortcut: string) => {
         this.onShortcutPressed(this.shortcutMap[gdkShortcut]);
       });
@@ -75,7 +75,7 @@ export class GnomeBackend extends LinuxBackend {
       // There shouldn't be any shortcuts bound yet, but the GNOME Shell extension will
       // remember the shortcuts that were. If Kando crashed, some might still be bound.
       await this.interface.UnbindAllShortcuts();
-    } catch (e) {
+    } catch (error) {
       throw new Error(
         i18next.t('backends.gnome.error', {
           link: 'https://extensions.gnome.org/extension/7068/kando-integration/',
@@ -179,8 +179,8 @@ export class GnomeBackend extends LinuxBackend {
     // Now we create a list of tuples, each containing the information required for one
     // key event.
     const translatedKeys = [];
-    for (let i = 0; i < keyCodes.length; ++i) {
-      translatedKeys.push([keyCodes[i], keys[i].down, keys[i].delay]);
+    for (let index = 0; index < keyCodes.length; ++index) {
+      translatedKeys.push([keyCodes[index], keys[index].down, keys[index].delay]);
     }
 
     await this.interface!.SimulateKeys(translatedKeys);

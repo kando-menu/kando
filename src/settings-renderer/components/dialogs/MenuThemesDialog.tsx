@@ -46,7 +46,7 @@ const cx = classNames.bind(classes);
 const openThemeDirectory = () => {
   window.settingsAPI
     .getMenuThemesDirectory()
-    .then((dir) => window.open('file://' + dir, '_blank'));
+    .then((directoryPath) => window.open('file://' + directoryPath, '_blank'));
 };
 
 // This is called when the user clicks the "Open presets directory" button.
@@ -119,8 +119,8 @@ export default function MenuThemesDialog() {
     try {
       const p = await window.settingsAPI.getMenuThemePresets(currentTheme.id);
       setPresets(p || []);
-    } catch (e) {
-      console.error('Failed to load presets:', e);
+    } catch (error) {
+      console.error('Failed to load presets:', error);
       setPresets([]);
     }
   }, [currentTheme]);
@@ -161,8 +161,8 @@ export default function MenuThemesDialog() {
           try {
             const p = await window.settingsAPI.getMenuThemePresets(currentTheme.id);
             setPresets(p || []);
-          } catch (e) {
-            console.error('Failed to load presets:', e);
+          } catch (error) {
+            console.error('Failed to load presets:', error);
           }
         })();
       }

@@ -85,20 +85,20 @@ export default function MenuBehavior() {
                 value={value}
                 onBlur={() => {
                   editMenu(selectedMenu, (menu) => {
-                    let xVal = toNumber(fixedPositionValueX);
-                    let yVal = toNumber(fixedPositionValueY);
+                    let xValue = toNumber(fixedPositionValueX);
+                    let yValue = toNumber(fixedPositionValueY);
 
                     // Default to center of the screen.
-                    if (isNaN(xVal)) {
-                      xVal = 0.5;
+                    if (isNaN(xValue)) {
+                      xValue = 0.5;
                     }
-                    if (isNaN(yVal)) {
-                      yVal = 0.5;
+                    if (isNaN(yValue)) {
+                      yValue = 0.5;
                     }
 
                     menu.fixedMenuPosition = {
-                      x: clamp(xVal, 0, 1),
-                      y: clamp(yVal, 0, 1),
+                      x: clamp(xValue, 0, 1),
+                      y: clamp(yValue, 0, 1),
                     };
                     return menu;
                   });

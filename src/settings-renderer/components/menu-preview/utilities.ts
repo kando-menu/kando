@@ -12,7 +12,7 @@ import * as math from '../../../common/math';
 import { Vec2 } from '../../../common';
 
 /**
- * This function returns the direction towards the parent of an item with the given angle.
+ * This utility returns the direction towards the parent of an item with the given angle.
  * This is the angle + 180 degrees. The result is normalized to the range [0, 360).
  *
  * @param item The angle of the item.
@@ -60,10 +60,10 @@ export function computeDropTarget(
   // from the list of candidates, but we need to keep the index in the original list so
   // that we can return it later.
   const candidates = children
-    .map((child, i) => {
-      return { angle: child.angle, dropTarget: child.dropTarget, index: i };
+    .map((child, index) => {
+      return { angle: child.angle, dropTarget: child.dropTarget, index: index };
     })
-    .filter((_, i) => i !== dragIndex);
+    .filter((_, index) => index !== dragIndex);
 
   // Now we iterate over all possible drop indices and compute the angle between the
   // dragged item and the drop position candidate. We choose the index which results in
@@ -71,12 +71,12 @@ export function computeDropTarget(
   let bestIndex = 0;
   let bestDiff = 180;
 
-  for (let i = 0; i <= candidates.length; i++) {
-    const dropAngle = computeDropAngle(candidates, i, parentAngle);
+  for (let index = 0; index <= candidates.length; index++) {
+    const dropAngle = computeDropAngle(candidates, index, parentAngle);
     const diff = math.getAngularDifference(dragAngle, dropAngle);
     if (diff < bestDiff) {
       bestDiff = diff;
-      bestIndex = i;
+      bestIndex = index;
     }
   }
 
@@ -97,10 +97,10 @@ export function computeDropTarget(
   let dropIndex = bestIndex;
 
   const itemAngles = math.computeItemAngles(candidates, parentAngle);
-  for (let i = 0; i < candidates.length; i++) {
-    const child = candidates[i];
+  for (let index = 0; index < candidates.length; index++) {
+    const child = candidates[index];
     if (child.dropTarget) {
-      const diff = math.getAngularDifference(dragAngle, itemAngles[i]);
+      const diff = math.getAngularDifference(dragAngle, itemAngles[index]);
       if (diff < bestDiff || diff < 5) {
         dropIndex = child.index;
         bestDiff = diff;

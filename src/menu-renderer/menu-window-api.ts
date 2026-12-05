@@ -36,10 +36,10 @@ export const MENU_WINDOW_API = {
   /**
    * This can be used to warp the mouse pointer to a different position.
    *
-   * @param dist The distance to move the mouse pointer.
+   * @param distance The distance to move the mouse pointer.
    */
-  movePointer: (dist: Vec2) => {
-    ipcRenderer.send('menu-window.move-pointer', dist);
+  movePointer: (distance: Vec2) => {
+    ipcRenderer.send('menu-window.move-pointer', distance);
   },
 
   /**
@@ -47,9 +47,9 @@ export const MENU_WINDOW_API = {
    *
    * @param callback This callback will be called when a new menu should be shown.
    */
-  onShowMenu: (func: (root: RootMenuItem, menuOptions: ShowMenuOptions) => void) => {
+  onShowMenu: (callback: (root: RootMenuItem, menuOptions: ShowMenuOptions) => void) => {
     ipcRenderer.on('menu-window.show-menu', (event, root, menuOptions) =>
-      func(root, menuOptions)
+      callback(root, menuOptions)
     );
   },
 
@@ -62,11 +62,11 @@ export const MENU_WINDOW_API = {
    *   interaction.
    */
   onTriggerInteraction: (
-    func: (
+    callback: (
       type: MenuInteractionType.eCloseMenu | MenuInteractionType.eCloseSubmenu
     ) => void
   ) => {
-    ipcRenderer.on('menu-window.trigger-interaction', (event, type) => func(type));
+    ipcRenderer.on('menu-window.trigger-interaction', (event, type) => callback(type));
   },
 
   /**
@@ -107,8 +107,8 @@ export const MENU_WINDOW_API = {
    *
    * @param callback This callback will be called when the menu theme should be reloaded.
    */
-  onReloadMenuTheme: (func: () => void) => {
-    ipcRenderer.on('menu-window.reload-menu-theme', func);
+  onReloadMenuTheme: (callback: () => void) => {
+    ipcRenderer.on('menu-window.reload-menu-theme', callback);
   },
 
   /**
@@ -116,8 +116,8 @@ export const MENU_WINDOW_API = {
    *
    * @param callback This callback will be called when the sound theme should be reloaded.
    */
-  onReloadSoundTheme: (func: () => void) => {
-    ipcRenderer.on('menu-window.reload-sound-theme', func);
+  onReloadSoundTheme: (callback: () => void) => {
+    ipcRenderer.on('menu-window.reload-sound-theme', callback);
   },
 
   /**
@@ -125,9 +125,9 @@ export const MENU_WINDOW_API = {
    *
    * @param callback This callback will be called when the icon themes should be reloaded.
    */
-  onReloadIconThemes: (func: () => void) => {
+  onReloadIconThemes: (callback: () => void) => {
     webFrame.clearCache();
-    ipcRenderer.on('menu-window.reload-icon-themes', func);
+    ipcRenderer.on('menu-window.reload-icon-themes', callback);
   },
 };
 

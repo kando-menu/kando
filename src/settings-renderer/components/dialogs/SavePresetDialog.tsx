@@ -88,8 +88,8 @@ export default function SavePresetDialog(props: Props) {
     return { error: null, warning: null };
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const name = e.target.value;
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const name = event.target.value;
     setPresetName(name);
     const { error: validationError, warning: validationWarning } =
       validatePresetName(name);
@@ -110,9 +110,9 @@ export default function SavePresetDialog(props: Props) {
       setError(null);
       setWarning(null);
       props.onClose();
-    } catch (e) {
-      console.error('Failed to save preset:', e);
-      setError((e as Error).message || 'Failed to save preset');
+    } catch (error) {
+      console.error('Failed to save preset:', error);
+      setError((error as Error).message || 'Failed to save preset');
     }
   };
 
@@ -130,10 +130,10 @@ export default function SavePresetDialog(props: Props) {
           type="text"
           value={presetName}
           onChange={handleInputChange}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !error && presetName.trim()) {
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !error && presetName.trim()) {
               handleSave();
-            } else if (e.key === 'Escape') {
+            } else if (event.key === 'Escape') {
               props.onClose();
             }
           }}

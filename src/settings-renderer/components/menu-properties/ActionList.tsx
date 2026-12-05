@@ -101,7 +101,7 @@ export default function ActionList(props: Props) {
   // Called when the delete button of an action is clicked. Removes the action from the
   // list and calls onUpdateWorkflow to save the change.
   const handleDeleteAction = (index: number) => {
-    const newActions = actions.filter((_, i) => i !== index);
+    const newActions = actions.filter((_, index_) => index_ !== index);
     props.onUpdateWorkflow({
       ...props.workflow,
       actions: newActions,

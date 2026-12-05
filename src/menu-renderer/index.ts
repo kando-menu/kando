@@ -168,20 +168,23 @@ Promise.all([
   // Sometimes, the user may select an item too close to the edge of the screen. In this
   // case, we can not open the menu directly under the pointer. To make sure that the
   // menu is still exactly under the pointer, we move the pointer a little bit.
-  menu.on('move-pointer', (dist) => {
-    window.menuAPI.movePointer(dist);
+  menu.on('move-pointer', (distribution) => {
+    window.menuAPI.movePointer(distribution);
   });
 
-  document.body.addEventListener('keydown', async (ev) => {
+  document.body.addEventListener('keydown', async (event_) => {
     // Hide the menu when the user presses escape.
-    if (ev.key === 'Escape') {
+    if (event_.key === 'Escape') {
       menu.triggerInteraction(MenuInteractionType.eCloseMenu);
     }
 
     // Show the settings window if 'cmd + ,' hotkey is pressed on macOS
     // or 'ctrl + ,' is pressed on non macOS systems.
-    const keyIsComma = ev.key === ',';
-    if ((ev.metaKey && keyIsComma && cIsMac) || (ev.ctrlKey && keyIsComma && !cIsMac)) {
+    const keyIsComma = event_.key === ',';
+    if (
+      (event_.metaKey && keyIsComma && cIsMac) ||
+      (event_.ctrlKey && keyIsComma && !cIsMac)
+    ) {
       if ((await window.commonAPI.generalSettings.get()).useDefaultOsShowSettingsHotkey) {
         showSettings();
       }

@@ -33,8 +33,8 @@ async function getDocumentPath(documentId: string): Promise<Uint8Array> {
   if (process.env.container === 'flatpak') {
     command.unshift('flatpak-spawn', '--host');
   }
-  const [program, ...args] = command;
-  const { stdout } = await promisify(execFile)(program, args, { timeout: 3000 });
+  const [program, ...arguments_] = command;
+  const { stdout } = await promisify(execFile)(program, arguments_, { timeout: 3000 });
   return Uint8Array.from(JSON.parse(stdout).data[0]);
 }
 

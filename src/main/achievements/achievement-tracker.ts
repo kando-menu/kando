@@ -181,8 +181,8 @@ export class AchievementTracker extends EventEmitter {
     // computed by the total XP minus the XP required to unlock each of the previous
     // levels.
     let xp = this.totalXP;
-    for (let i = 0; i < this.currentLevel - 1; i++) {
-      xp -= LEVEL_XP[i];
+    for (let index = 0; index < this.currentLevel - 1; index++) {
+      xp -= LEVEL_XP[index];
     }
 
     // Count the number of new achievements.
@@ -753,22 +753,22 @@ export class AchievementTracker extends EventEmitter {
 
     let times = [30, 20, 10];
 
-    for (let i = 0; i < 3; i++) {
+    for (let index = 0; index < 3; index++) {
       addAchievement({
-        id: 'many-selections-streak' + i,
+        id: 'many-selections-streak' + index,
         name: i18next.t('achievements.many-selections-streak.name', {
-          attribute: attributes[i],
-          tier: numbers[i],
+          attribute: attributes[index],
+          tier: numbers[index],
         }),
         description: i18next.t('achievements.many-selections-streak.description', {
           n: 10,
-          time: times[i],
+          time: times[index],
         }),
-        badge: badges[i],
+        badge: badges[index],
         icon: AchievementBadgeIcon.eManySelectionsStreak,
-        statKey: keys[i],
+        statKey: keys[index],
         statRange: [0, 1],
-        xp: BASE_XP[i],
+        xp: BASE_XP[index],
         hidden: true,
       });
     }
@@ -782,22 +782,22 @@ export class AchievementTracker extends EventEmitter {
 
     times = [750, 500, 250];
 
-    for (let i = 0; i < 3; i++) {
+    for (let index = 0; index < 3; index++) {
       addAchievement({
-        id: 'speedy-selections-streak' + i,
+        id: 'speedy-selections-streak' + index,
         name: i18next.t('achievements.speedy-selections-streak.name', {
-          attribute: attributes[i],
-          tier: numbers[i],
+          attribute: attributes[index],
+          tier: numbers[index],
         }),
         description: i18next.t('achievements.speedy-selections-streak.description', {
           n: 10,
-          time: times[i],
+          time: times[index],
         }),
-        badge: badges[i],
+        badge: badges[index],
         icon: AchievementBadgeIcon.eSpeedySelectionsStreak,
-        statKey: keys[i],
+        statKey: keys[index],
         statRange: [0, 1],
-        xp: BASE_XP[i],
+        xp: BASE_XP[index],
         hidden: true,
       });
     }

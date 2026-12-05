@@ -19,20 +19,20 @@ import { IPCServer } from '../../src/common/ipc/ipc-server';
 import { IPCShowCustomMenuClient } from '../../src/common/ipc/ipc-show-custom-menu-client';
 
 describe('IPC show-custom-menu Protocol', function () {
-  const tmpDir = path.join(os.tmpdir(), 'kando_ipc_test');
-  const infoPath = path.join(tmpDir, 'ipc-info.json');
+  const temporaryDirectory = path.join(os.tmpdir(), 'kando_ipc_test');
+  const infoPath = path.join(temporaryDirectory, 'ipc-info.json');
   let server: IPCServer;
 
   beforeEach(async function () {
-    fs.removeSync(tmpDir);
-    fs.ensureDirSync(tmpDir);
-    server = new IPCServer(tmpDir);
+    fs.removeSync(temporaryDirectory);
+    fs.ensureDirSync(temporaryDirectory);
+    server = new IPCServer(temporaryDirectory);
     await server.init();
   });
 
   afterEach(function () {
     server.close();
-    fs.removeSync(tmpDir);
+    fs.removeSync(temporaryDirectory);
   });
 
   it('should create ipc-info.json on server init', function () {
@@ -56,9 +56,9 @@ describe('IPC show-custom-menu Protocol', function () {
 
     try {
       await client.init();
-    } catch (err) {
+    } catch (error) {
       errorReceived = true;
-      expect(err).to.equal(IPCTypes.IPCErrorReason.eConnectionFailed);
+      expect(error).to.equal(IPCTypes.IPCErrorReason.eConnectionFailed);
     }
 
     expect(errorReceived).to.be.true;
@@ -74,9 +74,9 @@ describe('IPC show-custom-menu Protocol', function () {
 
     try {
       await client.init();
-    } catch (err) {
+    } catch (error) {
       errorReceived = true;
-      expect(err).to.equal(IPCTypes.IPCErrorReason.eVersionNotSupported);
+      expect(error).to.equal(IPCTypes.IPCErrorReason.eVersionNotSupported);
     }
 
     expect(errorReceived).to.be.true;
@@ -150,8 +150,8 @@ describe('IPC show-custom-menu Protocol', function () {
 
     // Listen for error events on client.
     let errorReceived = false;
-    client.on('error', (err) => {
-      expect(err).to.equal(IPCTypes.IPCErrorReason.eMalformedRequest);
+    client.on('error', (error) => {
+      expect(error).to.equal(IPCTypes.IPCErrorReason.eMalformedRequest);
       errorReceived = true;
     });
 

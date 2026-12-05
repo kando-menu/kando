@@ -62,10 +62,10 @@ export function getDistanceToLineSegment(
 ): number {
   const lineVec = subtract(lineEnd, lineStart);
   const lineLength = getLength(lineVec);
-  const lineDir = multiply(lineVec, 1 / lineLength);
+  const lineDirection = multiply(lineVec, 1 / lineLength);
 
   const pointVec = subtract(point, lineStart);
-  const projectionLength = pointVec.x * lineDir.x + pointVec.y * lineDir.y;
+  const projectionLength = pointVec.x * lineDirection.x + pointVec.y * lineDirection.y;
 
   if (projectionLength < 0) {
     return getDistance(point, lineStart);
@@ -73,7 +73,7 @@ export function getDistanceToLineSegment(
     return getDistance(point, lineEnd);
   }
 
-  const projectionPoint = add(lineStart, multiply(lineDir, projectionLength));
+  const projectionPoint = add(lineStart, multiply(lineDirection, projectionLength));
   return getDistance(point, projectionPoint);
 }
 
@@ -315,20 +315,20 @@ export function computeItemAngles(
   // collide with another fixed angle now. Maybe this could be solved in a better way?
   // Maybe some global minimum angular spacing of items?
   if (parentAngle != undefined) {
-    for (let i = 0; i < fixedAngles.length; i++) {
-      if (Math.abs(fixedAngles[i].angle - parentAngle) < 0.0001) {
-        fixedAngles[i].angle += 0.1;
+    for (let index = 0; index < fixedAngles.length; index++) {
+      if (Math.abs(fixedAngles[index].angle - parentAngle) < 0.0001) {
+        fixedAngles[index].angle += 0.1;
       }
     }
   }
 
   // Make sure that the fixed angles increase monotonically. If a fixed angle is larger
   // than the next one, the next one will be ignored.
-  for (let i = 0; i < fixedAngles.length - 1;) {
-    if (fixedAngles[i].angle > fixedAngles[i + 1].angle) {
-      fixedAngles.splice(i + 1, 1);
+  for (let index = 0; index < fixedAngles.length - 1;) {
+    if (fixedAngles[index].angle > fixedAngles[index + 1].angle) {
+      fixedAngles.splice(index + 1, 1);
     } else {
-      ++i;
+      ++index;
     }
   }
 
@@ -341,8 +341,8 @@ export function computeItemAngles(
     if (parentAngle != undefined) {
       const wedgeSize = 360 / (items.length + 1);
       let minAngle = 360;
-      for (let i = 0; i < items.length; i++) {
-        minAngle = Math.min(minAngle, (parentAngle + (i + 1) * wedgeSize) % 360);
+      for (let index = 0; index < items.length; index++) {
+        minAngle = Math.min(minAngle, (parentAngle + (index + 1) * wedgeSize) % 360);
       }
       firstAngle = minAngle;
     }
@@ -353,11 +353,11 @@ export function computeItemAngles(
   // Now we iterate through the fixed angles, always considering wedges between
   // consecutive pairs of fixed angles. If there is only one fixed angle, there is also
   // only one 360°-wedge.
-  for (let i = 0; i < fixedAngles.length; i++) {
-    const wedgeBeginIndex = fixedAngles[i].index;
-    const wedgeBeginAngle = fixedAngles[i].angle;
-    const wedgeEndIndex = fixedAngles[(i + 1) % fixedAngles.length].index;
-    let wedgeEndAngle = fixedAngles[(i + 1) % fixedAngles.length].angle;
+  for (let index_ = 0; index_ < fixedAngles.length; index_++) {
+    const wedgeBeginIndex = fixedAngles[index_].index;
+    const wedgeBeginAngle = fixedAngles[index_].angle;
+    const wedgeEndIndex = fixedAngles[(index_ + 1) % fixedAngles.length].index;
+    let wedgeEndAngle = fixedAngles[(index_ + 1) % fixedAngles.length].angle;
 
     // The fixed angle can be stored in our output.
     itemAngles[wedgeBeginIndex] = wedgeBeginAngle;
@@ -478,10 +478,10 @@ export function computeItemWedges(
   let parentStart: number | undefined;
   let parentEnd: number | undefined;
 
-  for (let i = 0; i < itemAngles.length; i++) {
-    let start = itemAngles[(i + itemAngles.length - 1) % itemAngles.length];
-    let center = itemAngles[i];
-    let end = itemAngles[(i + 1) % itemAngles.length];
+  for (let index = 0; index < itemAngles.length; index++) {
+    let start = itemAngles[(index + itemAngles.length - 1) % itemAngles.length];
+    let center = itemAngles[index];
+    let end = itemAngles[(index + 1) % itemAngles.length];
 
     [start, center, end] = normalizeConsequtiveAngles(start, center, end);
 

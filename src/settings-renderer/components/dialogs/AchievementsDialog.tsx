@@ -180,12 +180,12 @@ export default function AchievementsDialog() {
               <div
                 ref={animatedCompletedList}
                 className={cx({ achievementList: true, completed: true })}>
-                {levelProgress.completedAchievements.map((achievement, i) => (
+                {levelProgress.completedAchievements.map((achievement, index) => (
                   <div
                     key={achievement.id}
                     className={cx({
                       achievement: true,
-                      new: i < levelProgress.newAchievementsCount,
+                      new: index < levelProgress.newAchievementsCount,
                     })}>
                     <div className={classes.achievementBadge}>
                       <img src={ACHIEVEMENT_BADGES[achievement.badge]} />
