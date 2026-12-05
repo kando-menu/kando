@@ -14,6 +14,7 @@ Here are some quick links to get you started:
 - [Installation on macOS](https://kando.menu/installation-on-macos/)
 - [Compiling Kando from Source](https://kando.menu/compile-from-source/)
 - [Config-file Reference](https://kando.menu/config-files/)
+- [WebSocket (IPC) Interface](https://kando.menu/ipc-interface/)
 
 ## Working from a checkout
 

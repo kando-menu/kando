@@ -18,6 +18,7 @@ export function createCrossWebSocket(url: string): {
   onopen?: () => void;
   onmessage?: (event: { data: string }) => void;
   onerror?: (event: unknown) => void;
+  onclose?: (event: unknown) => void;
 } {
   // eslint-disable-next-line @typescript-eslint/naming-convention
   const WebSocketImpl =

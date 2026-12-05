@@ -144,7 +144,7 @@ export class KandoApp {
   private updateChecker = new UpdateChecker();
 
   /** This is used to manage the IPC interface for opening menus from other processes. */
-  private ipcServer: IPCServer;
+  private ipcServer: IPCServer | undefined;
 
   /** This is used to keep track of all active IPC observers. */
   private ipcObservers: Map<number, IPCCallback> = new Map();
@@ -283,39 +283,9 @@ export class KandoApp {
     }
 
     // Create the IPC server for opening menus from other applications or our own settings
-    // renderer.
-    this.ipcServer = new IPCServer(app.getPath('userData'));
-    await this.ipcServer.init();
-
-    // When a menu is requested via IPC, we show it.
-    this.ipcServer.on('show-menu', (name) => {
-      this.showMenu({ name });
-    });
-
-    // When a custom-menu is requested via IPC, we show it.
-    this.ipcServer.on('show-custom-menu', (menuItem) => {
-      const menu: MenuType = {
-        root: menuItem,
-        shortcut: '',
-        shortcutID: '',
-        useFixedPosition: false,
-        fixedMenuPosition: { x: 0.5, y: 0.5 },
-        anchored: false,
-        hoverMode: false,
-        tags: [],
-      };
-      this.showMenu({ menu });
-    });
-
-    // When a IPC client registers as observer, we store it.
-    this.ipcServer.on('start-observing', (observerID, callback) => {
-      this.ipcObservers.set(observerID, callback);
-    });
-
-    // When a IPC client stops observing, we remove it from the list.
-    this.ipcServer.on('stop-observing', (observerID) => {
-      this.ipcObservers.delete(observerID);
-    });
+    // renderer. If this fails, IPC is disabled and the user is notified. All other
+    // features keep working.
+    await this.initIPCServer();
 
     // Initialize the common IPC communication to the renderer process. This will be
     // available in both the menu window and the settings window.
@@ -395,7 +365,7 @@ export class KandoApp {
 
     this.generalSettings.close();
     this.menuSettings.close();
-    this.ipcServer.close();
+    this.ipcServer?.close();
   }
 
   /**
@@ -590,6 +560,60 @@ export class KandoApp {
   }
 
   /**
+   * Creates and starts the IPC server. If this fails (for instance because the discovery
+   * file cannot be written), IPC is disabled and the user is notified. Everything else
+   * keeps working.
+   */
+  private async initIPCServer() {
+    const server = new IPCServer(app.getPath('userData'));
+
+    try {
+      await server.init();
+    } catch (error) {
+      this.ipcServer = undefined;
+      Notification.show({
+        title: i18next.t('main.ipc-disabled-notification-header'),
+        message: i18next.t('main.ipc-disabled-notification-body'),
+        type: 'error',
+      });
+      console.error('IPC is disabled:', (error as Error).message);
+      return;
+    }
+
+    this.ipcServer = server;
+
+    // When a menu is requested via IPC, we show it.
+    server.on('show-menu', (name) => {
+      this.showMenu({ name });
+    });
+
+    // When a custom-menu is requested via IPC, we show it.
+    server.on('show-custom-menu', (menuItem) => {
+      const menu: MenuType = {
+        root: menuItem,
+        shortcut: '',
+        shortcutID: '',
+        useFixedPosition: false,
+        fixedMenuPosition: { x: 0.5, y: 0.5 },
+        anchored: false,
+        hoverMode: false,
+        tags: [],
+      };
+      this.showMenu({ menu });
+    });
+
+    // When a IPC client registers as observer, we store it.
+    server.on('start-observing', (observerID, callback) => {
+      this.ipcObservers.set(observerID, callback);
+    });
+
+    // When a IPC client stops observing, we remove it from the list.
+    server.on('stop-observing', (observerID) => {
+      this.ipcObservers.delete(observerID);
+    });
+  }
+
+  /**
    * Creates the menu window and initializes its event handlers. Whenever an interaction
    * with the menu happens, the respective callbacks of all registered IPC observers will
    * be called. IPC observers can be registered by other processes via websockets.
@@ -642,12 +666,8 @@ export class KandoApp {
 
     // Allow the renderer to retrieve information about the current system.
     ipcMain.handle('settings-window.get-system-info', () => {
-      const ipcPort = this.ipcServer.getPort();
-      const ipcApiVersion = this.ipcServer.getApiVersion();
       return {
         supportsIsolatedProcesses: supportsIsolatedProcesses(),
-        ipcPort,
-        ipcApiVersion,
       } as SystemInfo;
     });
 

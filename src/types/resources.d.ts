@@ -176,6 +176,8 @@ export default interface Resources {
           "inhibit-shortcuts": "Temporarily disable all shortcuts",
           "invalid-link-header": "Invalid link",
           "invalid-link-message": "The deep link could not be parsed.",
+          "ipc-disabled-notification-body": "Kando could not start its IPC interface. Other applications cannot open menus via IPC, and some features of the settings window may be unavailable.",
+          "ipc-disabled-notification-header": "The IPC interface is disabled",
           "new-version-notification-body": "Get it from {{link}}.",
           "new-version-notification-header": "A new version of Kando is available!",
           "quit": "Quit",
