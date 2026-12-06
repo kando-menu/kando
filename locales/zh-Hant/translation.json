@@ -168,7 +168,9 @@
             "select-item": "選取項目",
             "select-parent": "返回上一層",
             "toggle-shortcuts-shortcut": "切換所有快捷鍵的快捷鍵",
-            "toggle-shortcuts-shortcut-info": "此快捷鍵會暫時停用或重新啟用 Kando 的所有其他快捷鍵，功能與系統匣選單中的相同。若某個選單使用了相同的快捷鍵，將優先觸發此快捷鍵。"
+            "toggle-shortcuts-shortcut-info": "此快捷鍵會暫時停用或重新啟用 Kando 的所有其他快捷鍵，功能與系統匣選單中的相同。若某個選單使用了相同的快捷鍵，將優先觸發此快捷鍵。",
+            "settings-window-native-titlebar-info": "啟用後，設定視窗將使用桌面環境的標題列，而非 Kando 自訂的標題列。必須重新啟動設定視窗才能套用此設定。",
+            "settings-window-native-titlebar": "使用原生標題列"
         },
         "introduction-dialog": {
             "slide1-title": "Kando 為您提供了一種獨特且高效的方式與電腦互動。",
@@ -525,7 +527,9 @@
         "invalid-link-header": "無效的連結",
         "invalid-link-message": "無法解析此深層連結。",
         "failed-to-start-header": "Kando 啟動失敗",
-        "no-backend-found": "找不到合適的後端。"
+        "no-backend-found": "找不到合適的後端。",
+        "ipc-disabled-notification-header": "IPC 介面已停用",
+        "ipc-disabled-notification-body": "Kando 無法啟用其 IPC 介面。其他應用程式無法透過 IPC 開啟選單，且設定視窗中的部分功能可能無法使用。"
     },
     "backends": {
         "hyprland": {
