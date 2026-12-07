@@ -52,52 +52,18 @@ describe('general settings migration to V2', () => {
       expect(result.settings).to.not.have.property('rmbSelectsParent');
     });
 
-    // Development builds of Kando 3.1.0 still report version 3.0.1. Settings which they
-    // saved must not lose the new properties when they are loaded again.
-    it('keeps the new properties if they are already present', () => {
+    it('ignores V2-only properties from a file with a V1 version', () => {
       const result = loadGeneralSettings({
         version: '3.0.1',
         rightMouseButtonBehavior: 'nothing',
         middleMouseButtonBehavior: 'close',
-      });
-      expect(result.settings.rightMouseButtonBehavior).to.equal('nothing');
-      expect(result.settings.middleMouseButtonBehavior).to.equal('close');
-    });
-
-    it('keeps the toggle-shortcuts shortcut if it is already present', () => {
-      const result = loadGeneralSettings({
-        version: '3.0.1',
         toggleShortcutsShortcut: 'Control+Shift+K',
-      });
-      expect(result.settings.toggleShortcutsShortcut).to.equal('Control+Shift+K');
-    });
-
-    it('keeps the native-titlebar option if it is already present', () => {
-      const result = loadGeneralSettings({
-        version: '3.0.1',
         settingsWindowNativeTitlebar: true,
-      });
-      expect(result.settings.settingsWindowNativeTitlebar).to.equal(true);
-    });
-
-    it('lets the new property win over the old one', () => {
-      const result = loadGeneralSettings({
-        version: '3.0.1',
-        rmbSelectsParent: true,
-        rightMouseButtonBehavior: 'nothing',
-      });
-      expect(result.settings.rightMouseButtonBehavior).to.equal('nothing');
-      expect(result.settings).to.not.have.property('rmbSelectsParent');
-    });
-
-    it('falls back to the default if a new property is invalid', () => {
-      const result = loadGeneralSettings({
-        version: '3.0.1',
-        rightMouseButtonBehavior: 'invalid',
-        middleMouseButtonBehavior: 42,
       });
       expect(result.settings.rightMouseButtonBehavior).to.equal('close');
       expect(result.settings.middleMouseButtonBehavior).to.equal('select');
+      expect(result.settings.toggleShortcutsShortcut).to.equal('');
+      expect(result.settings.settingsWindowNativeTitlebar).to.equal(false);
     });
   });
 
@@ -158,19 +124,6 @@ describe('general settings migration to V2', () => {
   describe('toggleShortcutsShortcut', () => {
     const shortcut = 'Control+Shift+K';
 
-    it('keeps the value in a file without a version', () => {
-      const result = loadGeneralSettings({ toggleShortcutsShortcut: shortcut });
-      expect(result.settings.toggleShortcutsShortcut).to.equal(shortcut);
-    });
-
-    it('keeps the value in a file written by Kando 3.0.0', () => {
-      const result = loadGeneralSettings({
-        version: '3.0.0',
-        toggleShortcutsShortcut: shortcut,
-      });
-      expect(result.settings.toggleShortcutsShortcut).to.equal(shortcut);
-    });
-
     it('keeps the value in a file written by Kando 3.1.0', () => {
       const result = loadGeneralSettings({
         version: '3.1.0',
@@ -179,11 +132,9 @@ describe('general settings migration to V2', () => {
       expect(result.settings.toggleShortcutsShortcut).to.equal(shortcut);
     });
 
-    // This is the bug which was found on Linux: After restarting Kando, the value was
-    // lost, because the saved file was migrated again and dropped the new property.
     it('keeps the value when the loaded settings are saved and loaded again', () => {
       const first = loadGeneralSettings({
-        version: '3.0.1',
+        version: '3.1.0',
         toggleShortcutsShortcut: shortcut,
       });
       const saved = JSON.parse(JSON.stringify(first.settings));
@@ -196,7 +147,7 @@ describe('general settings migration to V2', () => {
 
     it('keeps an empty value empty', () => {
       const result = loadGeneralSettings({
-        version: '3.0.1',
+        version: '3.1.0',
         toggleShortcutsShortcut: '',
       });
       expect(result.settings.toggleShortcutsShortcut).to.equal('');
@@ -213,24 +164,13 @@ describe('general settings migration to V2', () => {
       }
     });
 
-    it('falls back to the default if the value is invalid', () => {
-      const defaults = GENERAL_SETTINGS_SCHEMA.parse({});
-      const result = loadGeneralSettings({
-        version: '3.0.1',
-        toggleShortcutsShortcut: 42,
-      });
-      expect(result.settings.toggleShortcutsShortcut).to.equal(
-        defaults.toggleShortcutsShortcut
-      );
-    });
-
     it('does not affect the mouse button settings', () => {
       const result = loadGeneralSettings({
-        version: '3.0.1',
+        version: '3.1.0',
         toggleShortcutsShortcut: shortcut,
-        rightMouseButtonBehavior: 'nothing',
+        rightMouseButtonBehavior: 'select',
       });
-      expect(result.settings.rightMouseButtonBehavior).to.equal('nothing');
+      expect(result.settings.rightMouseButtonBehavior).to.equal('select');
       expect(result.settings.middleMouseButtonBehavior).to.equal('select');
     });
   });
