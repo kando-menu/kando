@@ -624,6 +624,8 @@ export default interface Resources {
           "shortcut-info": "This shortcut opens the menu. It must contain one normal key and any number of modifiers such as Ctrl, Alt, or Shift. When recording, you do not have to press all keys at once, you can also press them one after another. This is useful if a shortcut is already bound to another menu!",
           "shortcut-label": "Shortcut",
           "shortcut-recording": "Press a shortcut…",
+          "show-single-level": "Show a single menu level",
+          "show-whole-menu": "Show the whole menu",
           "tags": "Tags",
           "tags-info": "Tags can be used to group menus in menu collections.",
           "undo": "Undo",

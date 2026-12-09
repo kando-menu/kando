@@ -32,6 +32,7 @@ import * as math from '../../../common/math';
 import * as utilities from './utilities';
 
 import { ThemedIcon } from '../common';
+import MenuOverview from './MenuOverview';
 import { ensureUniqueKeys } from '../../utils';
 
 /**
@@ -66,6 +67,7 @@ type RenderedMenuItem = {
 export default function MenuPreview() {
   const selectedMenu = useAppState((state) => state.selectedMenu);
   const selectedChildPath = useAppState((state) => state.selectedChildPath);
+  const showWholeMenu = useAppState((state) => state.showWholeMenu);
   const selectChildPath = useAppState((state) => state.selectChildPath);
   const menus = useMenuSettings((state) => state.menus);
   const editMenuItem = useMenuSettings((state) => state.editMenuItem);
@@ -147,6 +149,12 @@ export default function MenuPreview() {
   const menu = menus[selectedMenu];
   if (!menu) {
     return null;
+  }
+
+  // If the user wants to see the whole menu tree, we render the overview instead of the
+  // single-level preview.
+  if (showWholeMenu) {
+    return <MenuOverview />;
   }
 
   // First, we traverse the children of the current menu according to the selection path

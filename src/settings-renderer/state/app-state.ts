@@ -53,6 +53,12 @@ type AppState = {
   /** Whether the search bar above the menu list is visible. */
   menuSearchBarVisible: boolean;
 
+  /**
+   * Whether the whole menu tree is shown in the menu preview instead of a single menu
+   * level.
+   */
+  showWholeMenu: boolean;
+
   /** Whether the about dialog is visible. */
   aboutDialogVisible: boolean;
 
@@ -175,6 +181,13 @@ type AppStateActions = {
    * @param menuSearchBarVisible Whether the search bar is visible.
    */
   setMenuSearchBarVisible: (menuSearchBarVisible: boolean) => void;
+
+  /**
+   * Shows either the whole menu tree or a single menu level in the menu preview.
+   *
+   * @param showWholeMenu Whether the whole menu tree should be shown.
+   */
+  setShowWholeMenu: (showWholeMenu: boolean) => void;
 };
 
 /** This is the state of the settings dialog itself. */
@@ -184,6 +197,7 @@ export const useAppState = create<AppState & AppStateActions>((set) => ({
   selectedCollection: -1,
   collectionDetailsVisible: false,
   menuSearchBarVisible: false,
+  showWholeMenu: false,
   aboutDialogVisible: false,
   introDialogVisible: false,
   themesDialogVisible: false,
@@ -222,6 +236,7 @@ export const useAppState = create<AppState & AppStateActions>((set) => ({
     set({ collectionDetailsVisible }),
   setMenuSearchBarVisible: (menuSearchBarVisible: boolean) =>
     set({ menuSearchBarVisible }),
+  setShowWholeMenu: (showWholeMenu: boolean) => set({ showWholeMenu }),
 }));
 
 /**
