@@ -412,6 +412,8 @@
         "export-menu": "Export menu",
         "fix-menu-item-angle": "Fix the angle of this menu item. After enabling this, drag the item to update the angle.",
         "edit-submenu": "Edit submenu",
+        "show-whole-menu": "Show the whole menu",
+        "show-single-level": "Show a single menu level",
         "drop-here-to-delete": "Drop here to delete"
     },
     "menu-items": {

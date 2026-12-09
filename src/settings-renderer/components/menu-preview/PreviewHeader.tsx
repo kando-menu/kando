@@ -11,6 +11,7 @@
 import React from 'react';
 import i18next from 'i18next';
 import {
+  TbChartArcs,
   TbSettingsFilled,
   TbInfoSquareRoundedFilled,
   TbPaletteFilled,
@@ -61,6 +62,8 @@ export default function PreviewHeader() {
   const setIntroDialogVisible = useAppState((state) => state.setIntroDialogVisible);
   const setThemesDialogVisible = useAppState((state) => state.setThemesDialogVisible);
   const setSettingsDialogVisible = useAppState((state) => state.setSettingsDialogVisible);
+  const showWholeMenu = useAppState((state) => state.showWholeMenu);
+  const setShowWholeMenu = useAppState((state) => state.setShowWholeMenu);
 
   // We show the achievements-button only if achievements are enabled. Also, we show a
   // tiny indicator on it if there are new achievements.
@@ -112,6 +115,18 @@ export default function PreviewHeader() {
                 onClick={() => setAchievementsDialogVisible(true)}
               />
             ) : null}
+          </span>
+          <span style={{ marginRight: '8px' }}>
+            <Button
+              isGrouped
+              icon={<TbChartArcs />}
+              isPressed={showWholeMenu}
+              tooltip={i18next.t(
+                showWholeMenu ? 'settings.show-single-level' : 'settings.show-whole-menu'
+              )}
+              variant="tool"
+              onClick={() => setShowWholeMenu(!showWholeMenu)}
+            />
           </span>
           <span>
             <UndoRedoButtons />
