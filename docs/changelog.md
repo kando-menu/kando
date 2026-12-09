@@ -31,7 +31,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Added a **global shortcut which temporarily disables all other shortcuts** of Kando or re-enables them. It does the same as the corresponding tray menu entry and can be configured in the General Settings right below "Lazy initialization". Thanks to [@steoty](https://github.com/steoty) for this contribution!
 - The parent branches of the Neon Lights theme are now faded out, making it easier to distinguish the active path from older branches.
 - Added an option to use the **native title bar** for the settings window. This is useful on desktop environments where Kando's own window buttons do not match the configured button layout. The option can be enabled in the General Settings. Thanks to [@chiradeep-varma](https://github.com/chiradeep-varma) for this contribution!
-- Added a `--list-menus` command-line option which lists all available menus as a JSON array. Thanks to [@litomore](https://github.com/litomore) for this contribution!
+- Added a `--list-menus` command-line option which lists all available menus as a JSON array. Thanks to [@LitoMore](https://github.com/LitoMore) for this contribution!
 
 ### :wrench: Changed
 
@@ -107,11 +107,11 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Added a new action type which can be used to **send messages to websockets**. This allows you to control external applications or services that support websocket communication. Thanks to [@dvd233](https://github.com/dvd233) for contributing this feature!
 - Menu **themes can now display a menu item's quick-select key**. Thanks to [@Linkazen](https://github.com/Linkazen) for contributing this feature! Also thanks to [@Luctarie](https://github.com/Luctarie) for updating the default themes to support this feature.
 - It's now **possible to show menus at custom fixed positions**. Before, it was only possible to show menus at the mouse position or at the center of the screen. Now, you can specify an arbitrary position on the screen where the menu should be shown. Thanks to [@Linkazen](https://github.com/Linkazen) for contributing this feature!
-- Added an option to **trigger the center-click action of the menu on key release**. This is for advanced Turbo-Mode users who want to hide the menu if the shortcut key is released over the center of the menu. 
+- Added an option to **trigger the center-click action of the menu on key release**. This is for advanced Turbo-Mode users who want to hide the menu if the shortcut key is released over the center of the menu.
 - It is now possible to **delete menu items by dragging them back into the preview footer area**. Thanks to [@ik2m](https://github.com/ik2m) for looking into this!
 - You can now **disable most animations of menu items**. Thanks to [@Yavuz-Kagan-Yadigar](https://github.com/Yavuz-Kagan-Yadigar) for contributing this feature!
 - Added an option to **move the mouse pointer back to where it opened the menu** after making a selection. Thanks to [@cocojojo5213](https://github.com/cocojojo5213) for contributing this feature!
-- Added support for **stylus input on KDE Wayland**. The menu will now open at the position of the pen tip when you use a drawing tablet! 
+- Added support for **stylus input on KDE Wayland**. The menu will now open at the position of the pen tip when you use a drawing tablet!
 - There are new CSS properties `--start-angle` and `--end-angle` for menu items. These represent the start and end angles of the item's wedge. Themes can use these for additional visual effects.
 - There is now a new `--config-dir` command line option which allows you to specify a custom configuration directory. This is useful during development if you do not want to mess with your normal configuration files. Thanks to [@Linkazen](https://github.com/Linkazen) for contributing this feature!
 - It's now possible to **open user-configured menus via the IPC interface**. This allows you to open one of your configured menus by its name. This is similar to the `--menu <menu name>` command-line option, but is faster as it does not require starting a new Kando instance. This is especially useful if you want to open menus from other applications or scripts.
@@ -129,7 +129,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Updated many of the icons of the Kando icon theme. These are used for the actions and for the example menu items which can be created from the preview footer area.
 - Changed how shortcuts are displayed on macOS. They now follow the standard macOS convention for displaying keyboard shortcuts. Thanks to [@LitoMore](https://github.com/LitoMore) for contributing this change!
 - Changed the position of the delete-menu-item and duplicate-menu-item buttons in the settings dialog. They are now shown next to selected menu items in the preview area.
-- Changed the position of the menu context buttons (duplicate, export, delete). They are not shown in a Kando custom menu anymore. 
+- Changed the position of the menu context buttons (duplicate, export, delete). They are not shown in a Kando custom menu anymore.
 - Changed what happens when you select a submenu in the menu preview in the settings: before, the submenu would open immediately. Now, it will be selected just as other menu items. To edit its content, you have to either double-click it or use the tiny edit button which appears when you select the submenu.
 - Workflows are now executed on key-up instead of key-down. This improves the visual feedback of the menu as it's not instantly closed when you select a menu item. It also resolves some issues where actions were not reliably executed when a key was still held down.
 - Changed the default fade-in and fade-out times of the menu. They are now 75ms and 100ms respectively. This makes the menu feel snappier and more responsive.
@@ -348,7 +348,7 @@ They are marked with a **:collision:** emoji below.
   - ...to do nothing. This is the default behavior.
   - ...to close the menu again. This has been requested many times!
   - ...to cycle through the menus which are assigned to the shortcut and would be matching to the current context. This is useful if you have multiple menus assigned to the same shortcut and want to switch between them quickly! There are two variants here: In one variant, Kando will remember the last menu which was opened and show this again when the shortcut is pressed later. In the other variant, Kando will always show the first menu which matches the shortcut.
-  
+
   Thanks to [@jonthemonke](https://github.com/jonthemonke) for contributing to this feature!
 - **Support for deep links!** You can now use the `kando://` protocol to open Kando menus from other applications. This supports all command line parameters. For instance, `kando://menu?name=<menu-name>` will open the menu with the given name. Or `kando://settings` will open the settings dialog. On Linux, this only works if Kando has been properly installed with a `.desktop` file. Thanks to [@LitoMore](https://github.com/LitoMore) for this contribution!
 - **An option to keep the active application focused!** If enabled, the menu will not receive keyboard input focus when opened. This disables Turbo Mode, but it may be useful if you require that other applications remain focused while the menu is open. This is somewhat experimental - please report any issues you encounter! You can enable this in the settings dialog under "Menu Behavior".
