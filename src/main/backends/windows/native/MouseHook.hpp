@@ -4,22 +4,22 @@
 //   | \_ |  | | \| |__/ |__|    pie menu. Read more on github.com/kando-menu/kando     //
 //                                                                                      //
 //////////////////////////////////////////////////////////////////////////////////////////
-
+ 
 // SPDX-FileCopyrightText: Simon Schneegans <code@simonschneegans.de>
 // SPDX-License-Identifier: MIT
-
+ 
 #ifndef MOUSE_HOOK_HPP
 #define MOUSE_HOOK_HPP
-
+ 
 #include <napi.h>
-
+ 
 #include <windows.h>
-
+ 
 #include <array>
 #include <mutex>
 #include <string>
 #include <thread>
-
+ 
 /**
  * This class implements "mouse-hold triggers": A global low-level mouse hook watches
  * the configured mouse buttons. If such a button is held down for a certain time without
@@ -37,14 +37,14 @@
 class MouseHook {
  public:
   /** The buttons which can be used as triggers. The order must match kButtonNames. */
-  enum Button { eRight = 0, eMiddle, eX1, eX2, eButtonCount };
-
+  enum Button { eRight = 0, eMiddle, eX1, eX2, eLeft, eButtonCount };
+ 
   /** Starts the hook thread. Does nothing if it is already running. */
   static void start(Napi::Env env, Napi::Function callback);
-
+ 
   /** Stops the hook thread and releases the JavaScript callback. */
   static void stop();
-
+ 
   /**
    * Sets the buttons which are monitored.
    *
@@ -55,9 +55,10 @@ class MouseHook {
    */
   static void setTriggers(
       std::array<bool, eButtonCount> enabled, unsigned holdTimeMs, int moveTolerancePx);
-
-  /** Converts 'Right', 'Middle', 'X1', or 'X2' to a button. Returns -1 if unknown. */
+ 
+  /** Converts 'Right', 'Middle', 'X1', 'X2', or 'Left' to a button. Returns -1 if unknown. */
   static int buttonFromName(const std::string& name);
 };
-
+ 
 #endif // MOUSE_HOOK_HPP
+ 
