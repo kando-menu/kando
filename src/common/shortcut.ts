@@ -17,7 +17,7 @@
 export const MOUSE_TRIGGER_PREFIX = 'Mouse';
 
 /** The mouse buttons which can be used as a mouse-hold trigger. */
-export const MOUSE_TRIGGER_BUTTONS = ['Right', 'Middle', 'X1', 'X2'] as const;
+export const MOUSE_TRIGGER_BUTTONS = ['Left', 'Right', 'Middle', 'X1', 'X2'] as const;
 
 export type MouseTriggerButton = (typeof MOUSE_TRIGGER_BUTTONS)[number];
 
