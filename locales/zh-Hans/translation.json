@@ -299,7 +299,8 @@
             "trigger-center-click-on-key-release-warning": "此选项将导致您松开按键时立刻关闭菜单。请确保您了解此操作的影响后再启用！",
             "sound-theme-load-failed-warning": "无法载入下列音效主题，这可能是因为版本不兼容：{{themes}}",
             "hide-on-focus-out-info": "菜单将在聚焦在其它应用程序时隐藏。",
-            "hide-on-focus-out": "失去焦点时隐藏菜单"
+            "hide-on-focus-out": "失去焦点时隐藏菜单",
+            "settings-window-native-titlebar": "使用原生标题栏"
         },
         "hover-mode": "悬停模式",
         "hover-mode-info": "仅限高级用户使用！将鼠标悬停在项目上以选择项目。",
