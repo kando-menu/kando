@@ -226,15 +226,15 @@ export default function ShortcutPicker(props: Props) {
               return;
             }
 
-          
-             const buttons: Record<number, string> = {
-              [0: 'MouseLeft'],
-              [1: 'MouseMiddle'],
-              [2, 'MouseRight'],
-              [3, 'MouseX1'],
-              [4, 'MouseX2'],
-            ]);
-            const trigger = buttons.get(event.button);
+            const buttons: Record<number, string> = {
+              0: 'MouseLeft',
+              1: 'MouseMiddle',
+              2: 'MouseRight',
+              3: 'MouseX1',
+              4: 'MouseX2',
+            };
+
+            const trigger = buttons[event.button];
             if (trigger) {
               event.preventDefault();
               event.currentTarget.value = trigger;
