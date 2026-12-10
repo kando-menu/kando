@@ -226,9 +226,10 @@ export default function ShortcutPicker(props: Props) {
               return;
             }
 
-            // Button 0 is the left button, which is used to focus the field.
-            const buttons = new Map<number, string>([
-              [1, 'MouseMiddle'],
+          
+             const buttons: Record<number, string> = {
+              [0: 'MouseLeft'],
+              [1: 'MouseMiddle'],
               [2, 'MouseRight'],
               [3, 'MouseX1'],
               [4, 'MouseX2'],
@@ -424,6 +425,7 @@ class KeyNameImpl {
       ['Mediastop', 'MediaStop'],
       ['Mediaplaypause', 'MediaPlayPause'],
       ['Printscreen', 'PrintScreen'],
+      ['Mouseleft', 'MouseLeft'],
       ['Mouseright', 'MouseRight'],
       ['Mousemiddle', 'MouseMiddle'],
       ['Mousex1', 'MouseX1'],
