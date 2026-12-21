@@ -88,7 +88,8 @@ export class MenuWindow extends BrowserWindow {
 
   /**
    * The number of currently running select-workflows which simulate key presses. As long
-   * as this is greater than zero, selections made with the keyboard are ignored.
+   * as this is greater than zero, selections made by a gesture or with the keyboard are
+   * ignored.
    */
   private keySimulatingSelections = 0;
 
