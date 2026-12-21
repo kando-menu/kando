@@ -86,6 +86,12 @@ export class MenuWindow extends BrowserWindow {
   /** The pointer position where the currently shown menu was opened. */
   private menuOpeningPointerPosition?: Vec2;
 
+  /**
+   * The number of currently running select-workflows which simulate key presses. As long
+   * as this is greater than zero, selections made with the keyboard are ignored.
+   */
+  private keySimulatingSelections = 0;
+
   /** Resolves once a closeMenu request has been finalized and the window is hidden. */
   private pendingCloseMenuPromise?: Promise<void>;
 
@@ -761,6 +767,18 @@ export class MenuWindow extends BrowserWindow {
         time: number,
         source: SelectionSource
       ) => {
+        // If the workflow of a selected item simulates key presses, the menu receives them
+        // as well as long as it is open. Releasing a simulated key can then look like
+        // another selection, for instance if the pointer was moved while a simulated
+        // modifier key was held down. We ignore such selections until the workflow is done.
+        if (
+          this.keySimulatingSelections > 0 &&
+          type === MenuInteractionType.eSelectButton &&
+          (source === SelectionSource.eGesture || source === SelectionSource.eKeyboard)
+        ) {
+          return;
+        }
+
         // In any case, we report the interaction to whoever requested the menu.
         this.ipcCallback(type, path);
 
@@ -858,7 +876,17 @@ export class MenuWindow extends BrowserWindow {
           await this.returnPointerToMenuOpeningPosition(menuOpeningPointerPosition);
 
           if (item.selectWorkflow) {
-            await this.executeWorkflow(item.selectWorkflow);
+            const simulatesKeys = WorkflowExecutor.getInstance().simulatesKeys(
+              item.selectWorkflow
+            );
+
+            this.keySimulatingSelections += simulatesKeys ? 1 : 0;
+
+            try {
+              await this.executeWorkflow(item.selectWorkflow);
+            } finally {
+              this.keySimulatingSelections -= simulatesKeys ? 1 : 0;
+            }
           }
 
           this.kando.achievementTracker.onSelectionMade(
