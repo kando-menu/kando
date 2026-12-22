@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Simon Schneegans <code@simonschneegans.de>
 // SPDX-License-Identifier: MIT
 
-import { expect, test, KandoApp } from './fixtures';
+import { expect, test, KandoApp, TEST_TCP_PORT } from './fixtures';
 import type { GeneralSettings } from '../../src/common/settings-schemata';
 import { menus, interactionSeed, releaseDeferredTurboMode } from './interaction-menus';
 
@@ -466,6 +466,55 @@ test.describe('middle mouse button set to close', () => {
     await kando.openMenu('E2E Menu');
     await pressMouseButton(kando, 'middle');
     await expect(menu.locator('.menu-node')).toHaveCount(0);
+    expect(kando.errors).toEqual([]);
+  });
+});
+
+test.describe('maximum selection radius with selection wedges', () => {
+  const nestedActionMenus = structuredClone(menus);
+  nestedActionMenus[0].root.children[0].children[0].selectWorkflow.actions = [
+    {
+      type: 'send-tcp-message',
+      host: '127.0.0.1',
+      port: TEST_TCP_PORT,
+      message: 'nested hit',
+    },
+  ];
+
+  test.use({
+    seed: {
+      ...mouseButtonSeed({ maxSelectionRadius: 200, enableSelectionWedges: true }),
+      menus: nestedActionMenus,
+    },
+  });
+
+  test('clicking outside the radius of a submenu closes the menu', async ({ kando }) => {
+    const menu = kando.menuWindow.locator('#kando-menu');
+    await kando.openMenu('E2E Menu');
+    await kando.selectItem([0]);
+    await expect(menu.locator('.type-submenu.active')).toHaveAttribute(
+      'data-name',
+      'Submenu'
+    );
+
+    const nestedAction = menu.locator('.type-button[data-name="Nested action"]');
+    const bounds = await nestedAction
+      .locator(':scope > .icon-layer > .icon-container')
+      .boundingBox();
+    if (!bounds) {
+      throw new Error('Could not measure the nested menu item.');
+    }
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await kando.menuWindow.mouse.move(x - 3, y - 3);
+    await expect(async () => {
+      await kando.menuWindow.mouse.move(x, y);
+      await expect(nestedAction).toHaveClass(/hovered/, { timeout: 500 });
+    }).toPass();
+
+    await kando.menuWindow.mouse.click(x + 300, y);
+    await expect(menu.locator('.menu-node')).toHaveCount(0);
+    expect(kando.sideEffects.tcpMessages.join('')).not.toContain('nested hit');
     expect(kando.errors).toEqual([]);
   });
 });

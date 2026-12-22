@@ -841,7 +841,9 @@ export class Menu extends (EventEmitter as new () => TypedEventEmitter<MenuEvent
 
     // Tell the selection wedges about the hovered wedge.
     if (this.selectionWedges) {
-      if (item === this.centerItem.renderData.parent) {
+      if (!item) {
+        this.selectionWedges.unhover();
+      } else if (item === this.centerItem.renderData.parent) {
         if (this.centerItem.renderData.parentWedge) {
           this.selectionWedges.hover(this.centerItem.renderData.parentWedge);
         } else {
