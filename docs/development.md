@@ -52,7 +52,13 @@ Run the checks that apply to the files you changed:
 | `npm run test:e2e` | End-to-end tests in `test/e2e-tests/` (run `npm run package` first) |
 | `npm run lint` | ESLint across the repository |
 | `npm run prettier` | Formatting of `src/` |
-| `npm run tscheck` | TypeScript type-check (`tsc --noEmit`) |
+| `npm run tscheck` | TypeScript 7.1 type checking, including SCSS module exports |
+
+Use `npm run tscheck` to select the native TypeScript compiler installed as `@typescript/native`.
+ESLint uses the same compiler through its experimental `tsgo` backend for TypeScript files in `src/`.
+Both checks run `sass-content-mapper` to infer class names from `.module.scss` files.
+The `typescript` package name points to TypeScript 6 for the APIs that `typescript-eslint` and `ts-loader` still use.
+For SCSS class completion in VS Code, enable TypeScript 7 and allow content mappers in the trusted workspace.
 
 Use `npm run format` to apply Prettier formatting to `src/`.
 The CI definitions live in [`.github/workflows/checks.yml`](../.github/workflows/checks.yml); CI uses `npm ci` for a clean, lockfile-based dependency install and also checks REUSE license metadata.
