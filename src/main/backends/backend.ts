@@ -129,6 +129,28 @@ export abstract class Backend extends EventEmitter {
   }
 
   /**
+   * On macOS, this returns the names of all SF Symbols which are available on the system.
+   *
+   * @returns A promise which resolves to a list of symbol names. If SF Symbols are not
+   *   available, it should resolve to an empty array.
+   */
+  public async getSFSymbols(): Promise<string[]> {
+    return [];
+  }
+
+  /**
+   * On macOS, this renders the SF Symbol with the given name.
+   *
+   * @param name One of the names returned by getSFSymbols().
+   * @returns A promise which resolves to a data URL of the image, or to an empty string
+   *   if the symbol is not available.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  public async getSFSymbol(name: string): Promise<string> {
+    return '';
+  }
+
+  /**
    * Each backend can provide a way to detect changes to the system icons. This method
    * should return true if the system icon theme has changed since the last call to
    * getSystemIcons().

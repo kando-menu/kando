@@ -32,6 +32,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - The parent branches of the Neon Lights theme are now faded out, making it easier to distinguish the active path from older branches.
 - Added an option to use the **native title bar** for the settings window. This is useful on desktop environments where Kando's own window buttons do not match the configured button layout. The option can be enabled in the General Settings. Thanks to [@chiradeep-varma](https://github.com/chiradeep-varma) for this contribution!
 - Added a `--list-menus` command-line option which lists all available menus as a JSON array. Thanks to [@LitoMore](https://github.com/LitoMore) for this contribution!
+- Added an **SF Symbols icon theme on macOS**. It contains all symbols which are available on your macOS version and draws them in the text color of the menu theme. Thanks to [@tncraft2011-webdeveloper](https://github.com/tncraft2011-webdeveloper) for this contribution!
 
 ### :wrench: Changed
 

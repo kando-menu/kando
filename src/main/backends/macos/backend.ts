@@ -8,7 +8,9 @@
 // SPDX-FileCopyrightText: Simon Schneegans <code@simonschneegans.de>
 // SPDX-License-Identifier: MIT
 
-import { screen, app } from 'electron';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+import { screen, app, nativeImage } from 'electron';
 import { isexe } from 'isexe';
 
 import { native } from './native';
@@ -21,6 +23,10 @@ import {
   ActionTypeRegistry,
 } from '../../../common';
 import { mapKeys } from '../../../common/key-codes';
+
+/** This file lists all SF Symbols which are available on the current macOS version. */
+const SF_SYMBOLS_LIST =
+  '/System/Library/CoreServices/CoreGlyphs.bundle/Contents/Resources/name_availability.plist';
 
 export class MacosBackend extends Backend {
   /**
@@ -138,6 +144,30 @@ export class MacosBackend extends Backend {
    */
   public override async getSystemIcons(): Promise<Map<string, string>> {
     return this.systemIcons;
+  }
+
+  /**
+   * There is no public API for listing all SF Symbols, but macOS ships a property list
+   * which contains the names of all symbols supported by the installed version.
+   */
+  public override async getSFSymbols(): Promise<string[]> {
+    try {
+      const { stdout } = await promisify(execFile)(
+        '/usr/bin/plutil',
+        ['-convert', 'json', '-o', '-', SF_SYMBOLS_LIST],
+        { maxBuffer: 16 * 1024 * 1024 }
+      );
+      return Object.keys(JSON.parse(stdout).symbols).sort();
+    } catch (error) {
+      console.error('Failed to list SF Symbols:', error);
+      return [];
+    }
+  }
+
+  /** The symbols are rendered large enough to look crisp in scaled-up menus. */
+  public override async getSFSymbol(name: string): Promise<string> {
+    const image = nativeImage.createFromNamedImage(name, { pointSize: 64 });
+    return image.isEmpty() ? '' : image.toDataURL();
   }
 
   /**
