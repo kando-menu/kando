@@ -66,6 +66,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Fixed an issue where items which simulate a hotkey or a macro before the menu is closed could be executed twice in turbo mode and hover mode. Thanks to [@harshbhx](https://github.com/harshbhx) for the fix!
 - Fixed an issue which would launch Chromium's gamepad polling thread even if gamepad input is disabled in Kando.
 - Fixed an issue where a shortcut which was changed while a menu was open did not work until Kando was restarted or the menus were changed again. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
+- Fixed an issue on macOS where some menu-bar apps such as BetterDisplay or OneDrive were missing from the list of installed applications. Thanks to [@skanpaul](https://github.com/skanpaul) for the fix!
 
 ## [Kando 3.0.1](https://github.com/kando-menu/kando/releases/tag/v3.0.1)
 
