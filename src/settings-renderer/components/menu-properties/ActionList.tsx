@@ -9,12 +9,11 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import i18next from 'i18next';
 
 import * as classes from './ActionList.module.scss';
-const cx = classNames.bind(classes);
 
 import { ShortcutPicker, Button, Note, ThemedIcon, InfoItem } from '../common';
 import { TbPlus, TbTrash } from 'react-icons/tb';
@@ -191,10 +190,10 @@ export default function ActionList(props: Props) {
       <div
         key={key}
         draggable
-        className={cx({
-          actionItem: true,
-          dragging: dragIndex === index,
-        })}
+        className={classNames(
+          classes.actionItem,
+          dragIndex === index && classes.dragging
+        )}
         onDragEnd={handleDragEnd}
         onDragEnter={() => handleDragEnter(index)}
         onDragOver={(event) => event.preventDefault()}
@@ -230,11 +229,11 @@ export default function ActionList(props: Props) {
       <div ref={animatedList} className={classes.actionList}>
         <div
           key="workflow-options"
-          className={cx({
-            actionItem: true,
-            firstWorkflowType: props.isFirstWorkflowType,
-            lastWorkflowType: props.isLastWorkflowType,
-          })}>
+          className={classNames(
+            classes.actionItem,
+            props.isFirstWorkflowType && classes.firstWorkflowType,
+            props.isLastWorkflowType && classes.lastWorkflowType
+          )}>
           <div className={classes.actionItemContent} style={{ paddingTop: 10 }}>
             {props.hideQuickSelectKey ? null : (
               <ShortcutPicker

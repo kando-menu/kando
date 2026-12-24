@@ -34,14 +34,13 @@ import {
   Swirl,
   Blossom,
 } from '../common';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import type {
   CSSTransitionClassNames,
   CSSTransitionProps,
 } from 'react-transition-group/CSSTransition';
 import * as classes from './GeneralSettingsDialog.module.scss';
-const cx = classNames.bind(classes);
 
 /** A single page with its own ref, so entering and exiting pages don't share a node. */
 function OptionsPage(props: {
@@ -905,7 +904,10 @@ export default function GeneralSettingsDialog() {
           {categories.map((cat, index) => (
             <div
               key={cat.label}
-              className={cx('category', { active: index === activeCategory })}
+              className={classNames(
+                classes.category,
+                index === activeCategory && classes.active
+              )}
               onClick={() => handleCategorySelect(index)}>
               {cat.label}
             </div>

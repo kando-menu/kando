@@ -9,10 +9,9 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import * as classes from './ProgressBar.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /** How the progress bar should be styled. Default is 'normal'. */
@@ -30,10 +29,14 @@ type Props = {
  */
 export default function ProgressBar(props: Props) {
   return (
-    <div className={cx({ progressBar: true, [props.barStyle]: true })}>
-      <span className={cx({ bar: true })}>
+    <div
+      className={classNames(
+        classes.progressBar,
+        props.barStyle === 'big' && classes.big
+      )}>
+      <span className={classes.bar}>
         <span
-          className={cx({ progress: true })}
+          className={classes.progress}
           style={{ width: `${Math.min(Math.max(props.value, 0), 100)}%` }}
         />
       </span>

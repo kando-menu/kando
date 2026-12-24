@@ -13,7 +13,7 @@ declare const window: WindowWithAPIs;
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { IoSchool } from 'react-icons/io5';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectCards } from 'swiper/modules';
@@ -26,7 +26,6 @@ import { useAppState, useGeneralSetting } from '../../state';
 import { SettingsCheckbox, Modal, Note, Swirl } from '../common';
 
 import * as classes from './IntroDialog.module.scss';
-const cx = classNames.bind(classes);
 
 /**
  * This dialog shows an introduction to Kando. It includes a series of slides that
@@ -72,10 +71,7 @@ export default function IntroDialog() {
         {Array.from({ length }, (_, index_) => (
           <div
             key={index_}
-            className={cx({
-              dot: true,
-              activeDot: index_ === index,
-            })}
+            className={classNames(classes.dot, index_ === index && classes.activeDot)}
             onClick={() => {
               setActiveIndex(index_);
               if (swiperRef.current && swiperRef.current.swiper) {
@@ -219,10 +215,12 @@ export default function IntroDialog() {
             {chapters.map((chapter) => (
               <li
                 key={chapter.label}
-                className={cx({
-                  chapter: true,
-                  activeChapter: activeIndex >= chapter.from && activeIndex <= chapter.to,
-                })}
+                className={classNames(
+                  classes.chapter,
+                  activeIndex >= chapter.from &&
+                    activeIndex <= chapter.to &&
+                    classes.activeChapter
+                )}
                 style={{ cursor: 'pointer' }}
                 onClick={() => {
                   setActiveIndex(chapter.from);

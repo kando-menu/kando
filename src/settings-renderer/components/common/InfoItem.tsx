@@ -9,11 +9,10 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { TbInfoSquareRoundedFilled, TbAlertTriangleFilled } from 'react-icons/tb';
 
 import * as classes from './InfoItem.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /** Text to display in the tooltip. */
@@ -32,10 +31,7 @@ type Props = {
 export default function InfoItem(props: Props) {
   return (
     <span
-      className={cx({
-        info: true,
-        warning: props.isWarning,
-      })}
+      className={classNames(classes.info, props.isWarning && classes.warning)}
       data-tooltip-content={props.info}
       data-tooltip-id="main-tooltip">
       {props.isWarning ? <TbAlertTriangleFilled /> : <TbInfoSquareRoundedFilled />}
