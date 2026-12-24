@@ -45,26 +45,61 @@ export class Gamepad extends EventEmitter {
   /** This flag is set to true when the poll method should stop polling. */
   private stopPolling = true;
 
-  /** Creates a new GamepadInput instance and starts polling the gamepad API. */
+  /** The currently scheduled animation frame, if any. */
+  private animationFrame: number | null = null;
+
+  /** Whether gamepad polling is enabled by the user. */
+  private pollingEnabled = false;
+
+  /** Whether the renderer window is currently focused. */
+  private windowFocused = document.hasFocus();
+
+  /** Creates a new Gamepad instance and listens for window focus changes. */
   constructor() {
     super();
 
     // Start polling the gamepad API when the window is focused.
     window.addEventListener('focus', () => {
-      if (this.stopPolling) {
-        this.stopPolling = false;
-        this.poll();
-      }
+      this.windowFocused = true;
+      this.updatePolling();
     });
 
     // Stop polling the gamepad API when the window is blurred.
     window.addEventListener('blur', () => {
-      this.stopPolling = true;
+      this.windowFocused = false;
+      this.updatePolling();
     });
+  }
+
+  /** Enables or disables gamepad polling. */
+  public setEnabled(enabled: boolean) {
+    this.pollingEnabled = enabled;
+    this.updatePolling();
+  }
+
+  /** Starts or stops polling according to the setting and window focus. */
+  private updatePolling() {
+    const shouldPoll = this.pollingEnabled && this.windowFocused;
+
+    if (shouldPoll && this.stopPolling) {
+      this.stopPolling = false;
+      this.poll();
+    } else if (!shouldPoll) {
+      this.stopPolling = true;
+
+      if (this.animationFrame !== null) {
+        cancelAnimationFrame(this.animationFrame);
+        this.animationFrame = null;
+      }
+    }
   }
 
   /** This method is called every frame to poll the gamepad API. */
   private poll() {
+    if (this.stopPolling) {
+      return;
+    }
+
     navigator.getGamepads().forEach((gamepad, index) => {
       if (gamepad) {
         if (!this.gamepadStates[index]) {
@@ -96,7 +131,10 @@ export class Gamepad extends EventEmitter {
     });
 
     if (!this.stopPolling) {
-      requestAnimationFrame(() => this.poll());
+      this.animationFrame = requestAnimationFrame(() => {
+        this.animationFrame = null;
+        this.poll();
+      });
     }
   }
 
