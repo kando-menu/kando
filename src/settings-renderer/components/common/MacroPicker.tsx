@@ -16,7 +16,11 @@ import classNames from 'classnames';
 import { MacroEvent } from '../../../common/';
 import { fixKeyCodeCase, isKnownKeyCode } from '../../../common/key-codes';
 import {
-  convertMacroToString as convertToString,
+  formatKeyCodesForDisplay,
+  parseDisplayedKeyCodes,
+} from '../../../common/shortcut';
+import {
+  convertMacroToString,
   getMacroEventIndexAt,
   insertMacroEvent,
 } from '../../utils/macro-utilities';
@@ -94,14 +98,21 @@ export default function MacroPicker(props: Props) {
         }}
         onChange={(event) => {
           if (!recording) {
-            const start = event.target.selectionStart;
-            const end = event.target.selectionEnd;
+            // Formatting the macro may change its length, so we store the cursor position
+            // relative to the end of the text.
+            const length = event.target.value.length;
+            const start = length - event.target.selectionStart;
+            const end = length - event.target.selectionEnd;
 
             setTextValue(normalizeInput(event.target.value));
 
             // We restore the cursor position.
             setTimeout(() => {
-              event.target.setSelectionRange(start, end);
+              const newLength = event.target.value.length;
+              event.target.setSelectionRange(
+                Math.max(0, newLength - start),
+                Math.max(0, newLength - end)
+              );
             }, 0);
           }
         }}
@@ -150,6 +161,23 @@ export default function MacroPicker(props: Props) {
 }
 
 /**
+ * This method converts the given macro to a string as displayed in the input field. On
+ * macOS, the Alt and Meta keys are shown as Option and Command.
+ *
+ * @param macro The macro to convert.
+ * @returns The string representation of the macro.
+ */
+function convertToString(macro: MacroEvent[]): string {
+  return convertMacroToString(
+    macro.map((event) =>
+      typeof event?.key === 'string'
+        ? { ...event, key: formatKeyCodesForDisplay(event.key, cIsMac) }
+        : event
+    )
+  );
+}
+
+/**
  * This method normalizes the given macro. It properly formats the JSON input and turns
  * the key codes to proper CamelCase. All key codes are matched against the available key
  * codes in common/key-codes.ts.
@@ -170,7 +198,7 @@ function normalizeInput(input: string): string {
   // Each element must be an object with a type and a key.
   macro.forEach((event: MacroEvent) => {
     if (event.key) {
-      event.key = fixKeyCodeCase(event.key);
+      event.key = fixKeyCodeCase(cIsMac ? parseDisplayedKeyCodes(event.key) : event.key);
     }
 
     // If a delay is given, it must be a number.
@@ -200,7 +228,7 @@ function normalizeInput(input: string): string {
 function recordInput(event: React.KeyboardEvent<HTMLTextAreaElement>, index: number) {
   event.currentTarget.value = insertMacroEvent(event.currentTarget.value, index, {
     type: event.type === 'keydown' ? 'keyDown' : 'keyUp',
-    key: event.code,
+    key: formatKeyCodesForDisplay(event.code, cIsMac),
     delay: 10,
   });
 }
@@ -222,6 +250,15 @@ function convertToMacro(input: string): MacroEvent[] | null {
     macro = JSON5.parse('[' + input + ']');
   } catch (error) {
     return null;
+  }
+
+  // On macOS, the input field shows Option and Command instead of Alt and Meta.
+  if (cIsMac) {
+    macro = macro.map((event: MacroEvent) =>
+      typeof event?.key === 'string'
+        ? { ...event, key: parseDisplayedKeyCodes(event.key) }
+        : event
+    );
   }
 
   // Each element must be an object with a type and a key.

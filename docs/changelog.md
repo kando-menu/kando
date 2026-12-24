@@ -37,7 +37,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 
 ### :wrench: Changed
 
-- On macOS, the Simulate Hotkey action now shows `OptionLeft` and `CommandLeft` instead of `AltLeft` and `MetaLeft`. The stored key codes are unchanged. Thanks to [@skanpaul](https://github.com/skanpaul) for this contribution!
+- On macOS, the Simulate Hotkey and the Execute Macro actions now show `OptionLeft` and `CommandLeft` instead of `AltLeft` and `MetaLeft`. The stored key codes are unchanged. Thanks to [@skanpaul](https://github.com/skanpaul) for this contribution!
 - Recording a macro no longer clears the already recorded keys. New keys are now inserted at the cursor position, so a long macro can be recorded piece by piece. Thanks to [@emirmrkaljevic](https://github.com/emirmrkaljevic) for the contribution!
 - Updated many dependencies to their latest versions. Feel free to report any issues you encounter!
 - Many translation updates: **Thanks to all the contributors!**
