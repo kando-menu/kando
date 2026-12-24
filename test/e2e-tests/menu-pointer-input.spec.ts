@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { expect, test, KandoApp, TEST_TCP_PORT } from './fixtures';
-import type { GeneralSettings } from '../../src/common/settings-schemata';
+import type { GeneralSettings, MenuV2 } from '../../src/common/settings-schemata';
 import { menus, interactionSeed, releaseDeferredTurboMode } from './interaction-menus';
 
 test.use({ seed: interactionSeed });
@@ -89,6 +89,90 @@ test.describe('pointer gesture modes', () => {
       await kando.menuWindow.waitForTimeout(20);
     }
     await expect.poll(() => kando.sideEffects.tcpMessages.join('')).toContain('tcp hit');
+    expect(kando.errors).toEqual([]);
+  });
+});
+
+// The macro presses and releases the same keys as a "Ctrl+Right" hotkey. It only takes a
+// bit longer so that the test can move the pointer while Kando simulates the keys.
+const hotkeyMenu: MenuV2 = {
+  root: {
+    type: 'root',
+    name: 'Hotkey Menu',
+    icon: 'home',
+    iconTheme: 'material-symbols-rounded',
+    children: [
+      {
+        type: 'button',
+        name: 'Hotkey action',
+        icon: 'keyboard',
+        iconTheme: 'material-symbols-rounded',
+        angle: 90,
+        selectWorkflow: {
+          actions: [
+            {
+              type: 'send-tcp-message',
+              host: '127.0.0.1',
+              port: TEST_TCP_PORT,
+              message: 'hotkey hit',
+            },
+            {
+              type: 'execute-macro',
+              macro: [
+                { type: 'keyDown', key: 'ControlLeft', delay: 10 },
+                { type: 'keyDown', key: 'ArrowRight', delay: 10 },
+                { type: 'keyUp', key: 'ControlLeft', delay: 500 },
+                { type: 'keyUp', key: 'ArrowRight', delay: 100 },
+              ],
+            },
+            { type: 'close-menu' },
+          ],
+        },
+      },
+    ],
+  },
+};
+
+test.describe('actions which simulate keys', () => {
+  test.use({ seed: { ...interactionSeed, menus: [hotkeyMenu] } });
+
+  test('are executed only once in turbo mode', async ({ kando }) => {
+    const menu = kando.menuWindow.locator('#kando-menu');
+    await kando.openMenu('Hotkey Menu');
+    await releaseDeferredTurboMode(kando);
+
+    const root = await menu
+      .locator('.type-root > .icon-layer > .icon-container')
+      .boundingBox();
+    if (!root) {
+      throw new Error('Could not measure the root menu icon.');
+    }
+
+    const center = { x: root.x + root.width / 2, y: root.y + root.height / 2 };
+    const movePointer = async (from: number, to: number) => {
+      for (let step = 1; step <= 8; step++) {
+        await menu.dispatchEvent('pointermove', {
+          clientX: center.x + from + ((to - from) * step) / 8,
+          clientY: center.y,
+          ctrlKey: true,
+        });
+        await kando.menuWindow.waitForTimeout(20);
+      }
+    };
+
+    // Select the item in turbo mode.
+    await menu.dispatchEvent('pointermove', { clientX: 1, clientY: 1 });
+    await menu.dispatchEvent('pointermove', { clientX: 2, clientY: 2 });
+    await kando.menuWindow.keyboard.down('Control');
+    await movePointer(0, 100);
+    await kando.menuWindow.keyboard.up('Control');
+    await expect.poll(() => kando.sideEffects.tcpMessages).toEqual(['hotkey hit']);
+
+    // Now Kando holds down the Control key itself and the menu is still open. Moving the
+    // pointer during this time must not select the item again.
+    await movePointer(100, 200);
+    await kando.waitForMenuHidden();
+    expect(kando.sideEffects.tcpMessages).toEqual(['hotkey hit']);
     expect(kando.errors).toEqual([]);
   });
 });

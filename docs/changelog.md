@@ -60,6 +60,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Fixed an issue on macOS where opening a menu with the [AeroSpace](https://github.com/nikitabobko/AeroSpace) window manager switched to the workspace the menu was first opened on. The menu window is now truly borderless, so AeroSpace no longer manages it. Thanks to [@HarinKhakhi](https://github.com/HarinKhakhi) for the fix!
 - Fixed inconsistent Linux icon selection when user and system pixmaps share a name or an icon theme spans multiple directories. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for the fix!
 - Fixed an issue where clicking outside the maximum selection radius executed the previously hovered item and left the menu open if the selection wedges were enabled. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
+- Fixed an issue where items which simulate a hotkey or a macro before the menu is closed could be executed twice in turbo mode and hover mode. Thanks to [@harshbhx](https://github.com/harshbhx) for the fix!
 
 ## [Kando 3.0.1](https://github.com/kando-menu/kando/releases/tag/v3.0.1)
 

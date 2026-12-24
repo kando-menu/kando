@@ -36,6 +36,20 @@ npm start
 `npm install` installs the dependencies and runs the native-module build (`cmake-js compile`).
 `npm start` starts the app through Electron Forge.
 
+## SCSS Modules in VS Code
+
+To enable class name completion, type checking, and Go to Definition for SCSS Modules in VS Code:
+
+1. Install the [TypeScript 7 extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview).
+2. Run `TypeScript: Enable TypeScript 7` from the Command Palette.
+3. In a trusted workspace, allow `sass-content-mapper` to run when prompted.
+
+To verify the setup, open [Button.tsx](../src/settings-renderer/components/common/Button.tsx) and use Go to Definition on `indicator` in `classes.indicator`.
+VS Code should take you to `.indicator` in [Button.module.scss](../src/settings-renderer/components/common/Button.module.scss).
+
+If VS Code reports `TS2307` for a `.module.scss` import while `npm run tscheck` passes, check that the editor is using TypeScript 7.1 or later.
+You can remove a workspace `typescript.tsdk` setting that points to `node_modules/typescript/lib`, which now contains the TypeScript 6 compatibility package.
+
 ## Extending the CLI
 
 `kando --list-menus` prints a JSON array of saved menus in configuration order. Each entry has a `name`, `shortcut`, and `shortcutID`. An unassigned shortcut is an empty string. Use `--config-dir <directory>` to read a specific configuration. A missing menu file produces `[]`, and a read or parse error produces a diagnostic on stderr and a nonzero exit status.
@@ -52,7 +66,12 @@ Run the checks that apply to the files you changed:
 | `npm run test:e2e` | End-to-end tests in `test/e2e-tests/` (run `npm run package` first) |
 | `npm run lint` | ESLint across the repository |
 | `npm run prettier` | Formatting of `src/` |
-| `npm run tscheck` | TypeScript type-check (`tsc --noEmit`) |
+| `npm run tscheck` | TypeScript 7.1 type checking, including SCSS module exports |
+
+Use `npm run tscheck` to select the native TypeScript compiler installed as `@typescript/native`.
+ESLint uses the same compiler through its experimental `tsgo` backend for TypeScript files in `src/`.
+Both checks run `sass-content-mapper` to infer class names from `.module.scss` files.
+The `typescript` package name points to TypeScript 6 for the APIs that `typescript-eslint` and `ts-loader` still use.
 
 Use `npm run format` to apply Prettier formatting to `src/`.
 The CI definitions live in [`.github/workflows/checks.yml`](../.github/workflows/checks.yml); CI uses `npm ci` for a clean, lockfile-based dependency install and also checks REUSE license metadata.

@@ -141,6 +141,24 @@ export class WorkflowExecutor {
   }
 
   /**
+   * This returns true if the given workflow simulates any key presses. If the menu is
+   * still open while such a workflow is executed, the menu will receive these key presses
+   * as well.
+   *
+   * @param workflow The workflow to check.
+   * @returns True if the workflow simulates key presses, false otherwise.
+   */
+  public simulatesKeys(workflow: DeepReadonly<Workflow>): boolean {
+    if (!workflow.actions) {
+      return false;
+    }
+
+    return workflow.actions.some((action) => {
+      return action.type === 'simulate-hotkey' || action.type === 'execute-macro';
+    });
+  }
+
+  /**
    * Executes the given action.
    *
    * @param action The action to execute.
