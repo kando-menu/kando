@@ -252,23 +252,18 @@ export class KandoApp {
       });
     }
 
-    // When the settings change, we need to rebind the shortcuts and update the
-    // tray menu. Rebinding the shortcuts is only necessary when the window is currently
-    // not shown. If the window is shown, the shortcuts are already unbound and will be
-    // rebound when the window is hidden.
+    // When the settings change, we need to rebind the shortcuts and update the tray menu.
+    // This is also safe while a menu is shown, as the backend keeps the currently
+    // inhibited shortcuts unbound.
     this.menuSettings.onChange('menus', async () => {
-      if (!this.menuWindow?.isVisible()) {
-        await this.bindShortcuts();
-      }
+      await this.bindShortcuts();
       this.updateTrayMenu();
     });
 
     // The shortcut for toggling all shortcuts is bound together with the menu shortcuts.
     // So we need to rebind the shortcuts if it changes.
     this.generalSettings.onChange('toggleShortcutsShortcut', async () => {
-      if (!this.menuWindow?.isVisible()) {
-        await this.bindShortcuts();
-      }
+      await this.bindShortcuts();
     });
 
     // Update the tray icon if the tray icon flavor changes.

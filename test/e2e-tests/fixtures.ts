@@ -112,6 +112,8 @@ export type KandoApp = {
   selectItem: (itemPath: number[]) => Promise<void>;
   /** Reads the current JSON content of config.json or menus.json. */
   readSettingsFile: (name?: 'config' | 'menus') => Promise<unknown>;
+  /** Returns whether the running app has bound the given global shortcut. */
+  isShortcutBound: (shortcut: string) => Promise<boolean>;
   /** Replaces Electron's external URI handler with a local request recorder. */
   stubExternalOpen: () => Promise<void>;
   /** Returns URIs received by the local external-open stub. */
@@ -496,6 +498,11 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
           await fs.promises.readFile(path.join(configDirectory, fileName), 'utf8')
         );
       },
+      isShortcutBound: async (shortcut) =>
+        current.app.evaluate(
+          ({ globalShortcut }, accelerator) => globalShortcut.isRegistered(accelerator),
+          shortcut
+        ),
       stubExternalOpen: async () => {
         await current.app.evaluate(({ shell }) => {
           const state = globalThis as typeof globalThis & {
