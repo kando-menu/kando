@@ -55,6 +55,12 @@ export const EXECUTE_COMMAND_ACTION_SCHEMA_V2 = z.object({
    * platforms.
    */
   isolated: z.boolean().default(false),
+
+  /**
+   * If set, the command prefix from the general settings will not be put in front of the
+   * command.
+   */
+  ignorePrefix: z.boolean().default(false),
 });
 
 /** Temporarily disables all Kando shortcuts when triggered. */

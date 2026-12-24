@@ -134,6 +134,9 @@
             "black": "Black",
             "lazy-initialization-info": "If enabled, the menu window will only be created when the menu is opened for the first time. This will make the first opening of the menu a bit slower, but it may prevent issues when Kando is started too soon during login. Default is disabled.",
             "lazy-initialization": "Lazy initialization",
+            "command-prefix-info": "This is put in front of all commands which are executed by your menu items. For example, use 'uwsm app --' to let uwsm launch your apps. You can ignore the prefix for individual commands in the menu editor.",
+            "command-prefix": "Command prefix",
+            "command-prefix-placeholder": "No prefix",
             "toggle-shortcuts-shortcut": "Shortcut to toggle all shortcuts",
             "toggle-shortcuts-shortcut-info": "This shortcut temporarily disables all other shortcuts of Kando or re-enables them, just like the corresponding entry in the tray menu. If a menu uses the same shortcut, this shortcut takes priority.",
             "enable-achievements-info": "If enabled, Kando will track your progress towards achievements.",
@@ -617,7 +620,9 @@
             "isolated": "Run isolated",
             "isolated-info": "This will run the command in a clean environment, meaning that it will not inherit any environment variables from Kando. This can help with commands that do not start properly.",
             "detached-info": "This will disconnect the command from Kando, so it will continue to run even if Kando is closed. Disabling this may resolve issues with commands that do not start properly.",
-            "detached": "Run detached"
+            "detached": "Run detached",
+            "ignore-prefix-info": "This will run the command without the command prefix which is set in the General Settings.",
+            "ignore-prefix": "Ignore command prefix"
         },
         "open-menu": {
             "name": "Open Menu",

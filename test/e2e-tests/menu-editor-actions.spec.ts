@@ -111,3 +111,44 @@ test('workflow editor configures all action forms and stores their JSON', async 
   ]);
   expect(kando.errors).toEqual([]);
 });
+
+test('commands can ignore the command prefix of the general settings', async ({
+  kando,
+}) => {
+  const page = kando.settingsWindow;
+  const ignorePrefix = page.getByRole('checkbox', { name: 'Ignore command prefix' });
+
+  await page.locator('[class*="previewArea"] [class*="child-"]').nth(0).focus();
+  await page.keyboard.press('Enter');
+  await addAction(page, 'Execute Command');
+  await page.getByPlaceholder('Insert any command…').fill('printf e2e');
+  await page.getByPlaceholder('Insert any command…').press('Tab');
+
+  // Without a prefix, there is nothing to ignore.
+  await expect(ignorePrefix).toHaveCount(0);
+
+  await page.locator('button[data-tooltip-content="General Settings"]').click();
+  await page.getByPlaceholder('No prefix').fill('uwsm app --');
+  await page.getByPlaceholder('No prefix').press('Enter');
+  await expect
+    .poll(async () => {
+      const config = (await kando.readSettingsFile('config')) as {
+        commandPrefix: string;
+      };
+      return config.commandPrefix;
+    })
+    .toBe('uwsm app --');
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  await expect(ignorePrefix).not.toBeChecked();
+  await ignorePrefix.check();
+  await expect
+    .poll(async () => {
+      const item = (await readMenus(kando))[0].root.children[0];
+      return item.type === 'button' ? item.selectWorkflow?.actions : [];
+    })
+    .toMatchObject([
+      { type: 'execute-command', command: 'printf e2e', ignorePrefix: true },
+    ]);
+  expect(kando.errors).toEqual([]);
+});
