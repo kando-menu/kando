@@ -31,8 +31,11 @@ export class GamepadInput extends InputMethod {
   /** The index of the button that closes the menu. */
   public closeButton = 2;
 
-  /** Whether the input method is enabled. */
-  public enabled = true;
+  /**
+   * Whether the input method is enabled. Gamepad polling will be active only if this is
+   * true.
+   */
+  private isEnabled = false;
 
   /** Provides a high-level interface to the gamepad API. */
   private gamepad: Gamepad = new Gamepad();
@@ -75,6 +78,16 @@ export class GamepadInput extends InputMethod {
         this.updateState(stickPosition);
       }
     });
+  }
+
+  /** Whether the input method is enabled. */
+  public get enabled(): boolean {
+    return this.isEnabled;
+  }
+
+  public set enabled(enabled: boolean) {
+    this.isEnabled = enabled;
+    this.gamepad.setEnabled(enabled);
   }
 
   /** @inheritdoc */
