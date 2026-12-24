@@ -1379,6 +1379,13 @@ export class KandoApp {
       return this.backend.getSystemIcons();
     });
 
+    // Allow the renderer to list and load SF Symbols. The list is empty if we are not on
+    // macOS.
+    ipcMain.handle('common.get-sf-symbols', () => this.backend.getSFSymbols());
+    ipcMain.handle('common.get-sf-symbol', (event, name: string) =>
+      this.backend.getSFSymbol(name)
+    );
+
     // Allow the renderer to create a new menu item for a file that was dropped onto the
     // menu editor.
     ipcMain.handle(
