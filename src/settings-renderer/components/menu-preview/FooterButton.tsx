@@ -10,10 +10,9 @@
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import * as classes from './FooterButton.module.scss';
-const cx = classNames.bind(classes);
 
 import { ThemedIcon, Popover, Note } from '../common';
 
@@ -60,10 +59,7 @@ export default function FooterButton(props: Props) {
       }}>
       <div
         draggable
-        className={cx({
-          menuItem: true,
-          dragging,
-        })}
+        className={classNames(classes.menuItem, dragging && classes.dragging)}
         data-tooltip-content={isPopoverOpen || dragging ? undefined : props.name}
         data-tooltip-id="main-tooltip"
         onClick={() => setIsPopoverOpen(!isPopoverOpen)}

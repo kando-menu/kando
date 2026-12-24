@@ -10,14 +10,13 @@
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TbCheck, TbX } from 'react-icons/tb';
 
 import { Modal, Button } from '../common';
 
 import * as classes from './SavePresetDialog.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /** Function to call when the preset should be saved. */
@@ -125,7 +124,11 @@ export default function SavePresetDialog(props: Props) {
       <div className={classes.container}>
         <input
           ref={inputRef}
-          className={cx({ input: true, error: !!error, warning: !!warning })}
+          className={classNames(
+            classes.input,
+            error && classes.error,
+            warning && classes.warning
+          )}
           placeholder={i18next.t('settings.menu-themes-dialog.preset-name-placeholder')}
           type="text"
           value={presetName}

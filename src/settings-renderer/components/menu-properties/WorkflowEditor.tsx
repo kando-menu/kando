@@ -12,8 +12,7 @@ import React from 'react';
 import i18next from 'i18next';
 
 import * as classes from './WorkflowEditor.module.scss';
-import classNames from 'classnames/bind';
-const cx = classNames.bind(classes);
+import classNames from 'classnames';
 
 import { useAppState, useMenuSettings, getSelectedChild } from '../../state';
 
@@ -256,18 +255,18 @@ export default function WorkflowEditor() {
     return (
       <div
         key={`workflow-${workflowType}`}
-        className={cx({
-          workflow: true,
-          active: workflowTypes[selectedWorkflow] === workflowType,
-        })}>
+        className={classNames(
+          classes.workflow,
+          workflowTypes[selectedWorkflow] === workflowType && classes.active
+        )}>
         <div className={classes.workflowTabs}>
           {workflowTypes.map((type, index) => (
             <div
               key={type}
-              className={cx({
-                workflowTab: true,
-                active: workflowTypes[selectedWorkflow] === type,
-              })}
+              className={classNames(
+                classes.workflowTab,
+                workflowTypes[selectedWorkflow] === type && classes.active
+              )}
               onClick={() => setSelectedWorkflow(index)}>
               <span className={classes.workflowIcon}>{workflowMeta[type].icon}</span>
               <span className={classes.workflowName}>{workflowMeta[type].name}</span>

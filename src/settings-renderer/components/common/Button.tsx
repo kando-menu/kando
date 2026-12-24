@@ -9,10 +9,9 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import * as classes from './Button.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /** Function to call when the button is clicked. */
@@ -83,17 +82,17 @@ type Props = {
  * @returns A button element.
  */
 export default function Button(props: Props) {
-  const className = cx({
-    button: true,
-    [props.variant || 'secondary']: true,
-    [props.size || 'medium']: true,
-    [props.align || 'center']: true,
-    disabled: props.isDisabled,
-    grouped: props.isGrouped,
-    block: props.isBlock,
-    grow: props.isGrowing,
-    pressed: props.isPressed,
-  });
+  const className = classNames(
+    classes.button,
+    props.variant && props.variant !== 'secondary' && classes[props.variant],
+    classes[props.size || 'medium'],
+    classes[props.align || 'center'],
+    props.isDisabled && classes.disabled,
+    props.isGrouped && classes.grouped,
+    props.isBlock && classes.block,
+    props.isGrowing && classes.grow,
+    props.isPressed && classes.pressed
+  );
 
   return (
     <button

@@ -9,12 +9,11 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TbChevronDown } from 'react-icons/tb';
 
 import * as classes from './Accordion.module.scss';
-const cx = classNames.bind(classes);
 
 export type AccordionItemProps = {
   /** Title shown in the header on the left side. */
@@ -63,10 +62,7 @@ function AccordionPanel(props: AccordionPanelProps) {
         }}>
         <span className={classes.title}>{props.title}</span>
         <TbChevronDown
-          className={cx({
-            caret: true,
-            expanded: props.isExpanded,
-          })}
+          className={classNames(classes.caret, props.isExpanded && classes.expanded)}
         />
       </div>
       <div ref={contentRef}>{props.isExpanded ? props.children : null}</div>

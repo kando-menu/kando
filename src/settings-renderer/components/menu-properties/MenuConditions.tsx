@@ -10,12 +10,11 @@
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { BiTargetLock } from 'react-icons/bi';
 
 import * as classes from './MenuConditions.module.scss';
-const cx = classNames.bind(classes);
 
 import { useAppState, useMenuSettings } from '../../state';
 import { Checkbox, Button, Note } from '../common';
@@ -196,7 +195,7 @@ export default function MenuConditions() {
       />
       <div
         ref={screenConditionRef}
-        className={cx(classes.conditionInput, classes.screenCondition)}>
+        className={classNames(classes.conditionInput, classes.screenCondition)}>
         {screenConditionVisible ? (
           <>
             {[
