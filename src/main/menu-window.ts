@@ -25,6 +25,7 @@ import {
 } from '../common';
 import { IPCCallback } from '../common/ipc';
 import * as math from '../common/math';
+import { getMenuGeometry } from './utils/menu-geometry';
 import { WorkflowExecutor } from './workflow-executor';
 import { KandoApp } from './app';
 
@@ -85,6 +86,9 @@ export class MenuWindow extends BrowserWindow {
 
   /** The pointer position where the currently shown menu was opened. */
   private menuOpeningPointerPosition?: Vec2;
+
+  /** The text scaling factor which applied when the menu was opened. See WMInfo. */
+  private textScale = 1;
 
   /**
    * The number of currently running select-workflows which simulate key presses. As long
@@ -317,30 +321,25 @@ export class MenuWindow extends BrowserWindow {
       });
     }
 
+    const { windowBounds, mousePosition, windowSize } = getMenuGeometry(
+      info,
+      this.webContents.getZoomFactor()
+    );
+    this.textScale = info.textScale ?? 1;
+
     // Move and resize the window to the work area of the screen where the pointer is.
-    this.setBounds(info.workArea, false);
+    this.setBounds(windowBounds, false);
 
     // On macOS with stage manager enabled, this helps to ensure that the window is
     // really maximized. Else the window will be placed next to the stage manager area.
     if (os.platform() == 'darwin') {
-      setTimeout(() => this.setBounds(info.workArea, false));
+      setTimeout(() => this.setBounds(windowBounds, false));
     }
 
-    // Usually, the menu is shown at the pointer position.
-    const mousePosition = {
-      x: (info.pointerX - info.workArea.x) / this.webContents.getZoomFactor(),
-      y: (info.pointerY - info.workArea.y) / this.webContents.getZoomFactor(),
-    };
-
-    // We have to pass the size of the window to the renderer because window.innerWidth
-    // and window.innerHeight are not reliable when the window has just been resized.
-    // Also, we incorporate the zoom factor of the window so that the clamping to the
-    // work area is done correctly.
-    const windowSize = {
-      x: info.workArea.width / this.webContents.getZoomFactor(),
-      y: info.workArea.height / this.webContents.getZoomFactor(),
-    };
-
+    // Usually, the menu is shown at the pointer position. We also have to pass the size of
+    // the window to the renderer because window.innerWidth and window.innerHeight are not
+    // reliable when the window has just been resized.
+    //
     // Send the menu to the renderer process. If the menu is centered, we delay the
     // turbo mode. This way, a key has to be pressed first before the turbo mode is
     // activated. Else, the turbo mode would be activated immediately when the menu is
@@ -1001,7 +1000,7 @@ export class MenuWindow extends BrowserWindow {
 
     // Renderer-originated movement is relative to the zoomed menu window.
     if (includeZoom) {
-      scale *= this.webContents.getZoomFactor();
+      scale *= this.webContents.getZoomFactor() * this.textScale;
     }
 
     return scale;
