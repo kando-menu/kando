@@ -32,7 +32,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - The parent branches of the Neon Lights theme are now faded out, making it easier to distinguish the active path from older branches.
 - Added an option to use the **native title bar** for the settings window. This is useful on desktop environments where Kando's own window buttons do not match the configured button layout. The option can be enabled in the General Settings. Thanks to [@chiradeep-varma](https://github.com/chiradeep-varma) for this contribution!
 - Added a `--list-menus` command-line option which lists all available menus as a JSON array. Thanks to [@LitoMore](https://github.com/LitoMore) for this contribution!
-- Added a **command prefix** to the General Settings. It is put in front of all commands which are executed by menu items. This can be used, for instance, to launch all apps with `uwsm app --`. Individual commands can ignore the prefix.
+- Added a **command prefix** to the Advanced Menu Options in the General Settings. It is put in front of all commands which are executed by menu items. This can be used, for instance, to launch all apps with `uwsm app --`. Individual commands can ignore the prefix.
 
 ### :wrench: Changed
 

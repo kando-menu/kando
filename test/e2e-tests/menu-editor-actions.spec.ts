@@ -128,6 +128,7 @@ test('commands can ignore the command prefix of the general settings', async ({
   await expect(ignorePrefix).toHaveCount(0);
 
   await page.locator('button[data-tooltip-content="General Settings"]').click();
+  await page.getByText('Advanced Menu Options', { exact: true }).click();
   await page.getByPlaceholder('No prefix').fill('uwsm app --');
   await page.getByPlaceholder('No prefix').press('Enter');
   await expect
