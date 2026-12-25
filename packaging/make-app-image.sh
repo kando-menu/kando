@@ -79,7 +79,9 @@ export ARCH
 export VERSION
 ./appimagetool -s "$BUILD_DIR"
 
-# Move the AppImage to the output directory.
-mv "Kando-$VERSION-$ARCH.AppImage" "$OUTPUT_DIR"
+# Move the AppImage and its zsync metadata to the output directory. AppImageUpdate
+# downloads the zsync file referenced by the embedded gh-releases-zsync update info.
+APPIMAGE="Kando-$VERSION-$ARCH.AppImage"
+mv "$APPIMAGE" "$APPIMAGE.zsync" "$OUTPUT_DIR"
 
 echo "All Done!"
