@@ -520,7 +520,7 @@ export class MenuWindow extends BrowserWindow {
           this.minimize();
         } else if (process.platform === 'darwin') {
           super.hide();
-          
+
           // If a fullscreen Space is closed while the hidden menu window is set to be
           // visible on all workspaces, macOS leaves the window on a single Space only.
           // Showing the menu would then switch to that Space. Setting the flag again in
