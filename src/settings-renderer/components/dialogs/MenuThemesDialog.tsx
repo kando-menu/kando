@@ -13,7 +13,7 @@ declare const window: WindowWithAPIs;
 
 import React, { ReactNode } from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import {
   TbExternalLink,
   TbFolderOpen,
@@ -40,7 +40,6 @@ import {
 import SavePresetDialog from './SavePresetDialog';
 
 import * as classes from './MenuThemesDialog.module.scss';
-const cx = classNames.bind(classes);
 
 // This is called when the user clicks the "Open theme directory" button.
 const openThemeDirectory = () => {
@@ -459,10 +458,10 @@ export default function MenuThemesDialog() {
               return (
                 <div
                   key={theme.id}
-                  className={cx({
-                    themeCard: true,
-                    selected: isSelected(theme.id),
-                  })}
+                  className={classNames(
+                    classes.themeCard,
+                    isSelected(theme.id) && classes.selected
+                  )}
                   style={{ backgroundImage: `url("${previewPath}")` }}
                   onClick={() => selectTheme(theme.id)}>
                   {isSelected(theme.id) && (

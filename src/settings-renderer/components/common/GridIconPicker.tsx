@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { FixedSizeGrid as Grid } from 'react-window';
 
@@ -18,7 +18,6 @@ import { SimpleIconsTheme } from '../../../common/icon-themes/simple-icons-theme
 import ThemedIcon from './ThemedIcon';
 
 import * as classes from './GridIconPicker.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /** Function to call whenever a new icon is selected. */
@@ -86,10 +85,10 @@ export default function GridIconPicker(props: Props) {
 
     return (
       <button
-        className={cx({
-          pickerIcon: true,
-          selected: index === selectedIndex,
-        })}
+        className={classNames(
+          classes.pickerIcon,
+          index === selectedIndex && classes.selected
+        )}
         data-tooltip-content={
           // If the theme is a SimpleIconsTheme, we can use its getTitle method to
           // get a more descriptive title for the icon. Otherwise, we just use the

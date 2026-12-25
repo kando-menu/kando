@@ -9,7 +9,9 @@
 // SPDX-License-Identifier: MIT
 
 import * as z from 'zod';
-import { version } from './../../../package.json';
+import packageJson from './../../../package.json';
+
+const { version } = packageJson;
 
 import { MENU_SCHEMA_V2 } from './menu-settings-v2';
 

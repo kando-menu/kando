@@ -3,19 +3,23 @@
     "jsx": "react",
     "target": "ES6",
     "allowJs": true,
-    "module": "commonjs",
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "skipLibCheck": true,
     "esModuleInterop": true,
+    "strict": false,
     "noImplicitAny": true,
     "sourceMap": true,
-    "baseUrl": ".",
+    "rootDir": ".",
     "outDir": "dist",
-    "moduleResolution": "node",
     "resolveJsonModule": true,
-    "paths": {
-      "*": ["node_modules/*"]
-    },
-    "plugins": [{ "name": "typescript-plugin-css-modules" }]
+    "types": ["node"]
   },
+  "contentMappers": [
+    {
+      "package": "sass-content-mapper",
+      "options": { "localsConvention": "camelCaseOnly" }
+    }
+  ],
   "include": ["src/**/**/*"]
 }

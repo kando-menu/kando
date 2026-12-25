@@ -9,7 +9,9 @@
 // SPDX-License-Identifier: MIT
 
 import * as z from 'zod';
-import { version } from '../../../package.json';
+import packageJson from './../../../package.json';
+
+const { version } = packageJson;
 
 /** Statistics are tracked for the achievements. */
 export const ACHIEVEMENT_STATS_SCHEMA_V1 = z.object({

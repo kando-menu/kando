@@ -26,6 +26,16 @@ export default defineConfig([
   ...xoReact(),
   prettierRecommended,
   {
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: {
+          EXPERIMENTAL_backend: { type: 'tsgo', runExternalCode: true },
+        },
+      },
+    },
+  },
+  {
     languageOptions: {
       globals: {
         ...globals.browser,

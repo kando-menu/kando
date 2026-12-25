@@ -9,10 +9,9 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import * as classes from './TextInput.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /**
@@ -74,14 +73,16 @@ export default function TextInput(props: Props) {
     };
   }, [value, props]);
 
+  const className = classNames(
+    classes.input,
+    props.variant === 'invisible' && classes.invisible,
+    props.isGrouped && classes.grouped
+  );
+
   if (props.isMultiline) {
     return (
       <textarea
-        className={cx({
-          input: true,
-          invisible: props.variant === 'invisible',
-          grouped: props.isGrouped,
-        })}
+        className={className}
         disabled={props.isDisabled}
         placeholder={props.placeholder}
         spellCheck="false"
@@ -94,11 +95,7 @@ export default function TextInput(props: Props) {
 
   return (
     <input
-      className={cx({
-        input: true,
-        invisible: props.variant === 'invisible',
-        grouped: props.isGrouped,
-      })}
+      className={className}
       disabled={props.isDisabled}
       placeholder={props.placeholder}
       data-tooltip-content={props.tooltip}

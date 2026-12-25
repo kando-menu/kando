@@ -9,12 +9,11 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import InfoItem from './InfoItem';
 
 import * as classes from './SettingsRow.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /** The widget on the right side. */
@@ -83,10 +82,7 @@ export default function SettingsRow(props: Props) {
     widgets.push(
       <div
         key="widget"
-        className={cx({
-          widget: true,
-          grow: props.isGrowing,
-        })}
+        className={classNames(classes.widget, props.isGrowing && classes.grow)}
         style={{
           maxWidth: props.maxWidth ? `${props.maxWidth}px` : 'undefined',
         }}>
@@ -97,11 +93,11 @@ export default function SettingsRow(props: Props) {
 
   return (
     <Element
-      className={cx({
-        row: true,
-        clickable: props.isLabelClickable,
-        disabled: props.isDisabled,
-      })}>
+      className={classNames(
+        classes.row,
+        props.isLabelClickable && classes.clickable,
+        props.isDisabled && classes.disabled
+      )}>
       {props.isFlipped ? widgets.reverse() : widgets}
     </Element>
   );

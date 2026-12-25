@@ -10,10 +10,9 @@
 
 import React from 'react';
 import Markdown from 'react-markdown';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import * as classes from './Note.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /** Content to display inside the note. */
@@ -64,15 +63,11 @@ export default function Note(props: Props) {
 
   return (
     <div
-      className={cx({
-        note: true,
-        hero: props.noteStyle === 'hero',
-        big: props.noteStyle === 'big',
-        normal: props.noteStyle === 'normal',
-        warning: props.noteStyle === 'warning',
-        small: !props.noteStyle || props.noteStyle === 'small',
-        center: props.isCentered,
-      })}
+      className={classNames(
+        classes.note,
+        props.noteStyle !== 'normal' && classes[props.noteStyle || 'small'],
+        props.isCentered && classes.center
+      )}
       style={{
         marginTop: props.marginTop || 0,
         marginBottom: props.marginBottom || 0,

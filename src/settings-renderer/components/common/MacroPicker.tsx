@@ -11,7 +11,7 @@
 import React from 'react';
 import JSON5 from 'json5';
 import { TbPlayerRecordFilled, TbPlayerStopFilled } from 'react-icons/tb';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import { MacroEvent } from '../../../common/';
 import { fixKeyCodeCase, isKnownKeyCode } from '../../../common/key-codes';
@@ -23,7 +23,6 @@ import {
 import { Button } from '.';
 
 import * as classes from './MacroPicker.module.scss';
-const cx = classNames.bind(classes);
 
 type Props = {
   /**
@@ -69,7 +68,10 @@ export default function MacroPicker(props: Props) {
     <div className={classes.macroPicker}>
       <textarea
         ref={inputRef}
-        className={cx({ recording, invalid: !convertToMacro(textValue) })}
+        className={classNames(
+          recording && classes.recording,
+          !convertToMacro(textValue) && classes.invalid
+        )}
         placeholder={recording ? props.recordingPlaceholder : props.placeholder}
         spellCheck="false"
         value={textValue}

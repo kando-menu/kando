@@ -13,12 +13,11 @@ declare const window: WindowWithAPIs;
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { TbCopy, TbTrash } from 'react-icons/tb';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
 import * as classes from './MenuPreview.module.scss';
-const cx = classNames.bind(classes);
 
 import { useAppState, useMenuSettings } from '../../state';
 import {
@@ -438,7 +437,7 @@ export default function MenuPreview() {
         {/* The edit button is only shown for submenus as only they can be edited. */}
         {centerItem.children[renderedChild.index]?.type === 'submenu' ? (
           <div
-            className={cx({ tool: true, primary: true })}
+            className={classes.tool}
             style={utilities.makeCSSProperties('dir', editDirection)}
             data-tooltip-content={i18next.t('settings.edit-submenu')}
             data-tooltip-id="main-tooltip"
@@ -516,12 +515,12 @@ export default function MenuPreview() {
     return (
       <div
         key={child.key}
-        className={cx({
-          child: true,
-          selected: isSelected,
-          dragging: isDraggedChild(child),
-          dropping: dropInto && dropIndex === child.index,
-        })}
+        className={classNames(
+          classes.child,
+          isSelected && classes.selected,
+          isDraggedChild(child) && classes.dragging,
+          dropInto && dropIndex === child.index && classes.dropping
+        )}
         draggable={child.angle === undefined}
         style={utilities.makeCSSProperties('dir', childDirections[index])}
         tabIndex={0}
@@ -657,10 +656,10 @@ export default function MenuPreview() {
         key={renderedChild.key}
         data-tooltip-content={i18next.t('settings.fix-menu-item-angle')}
         data-tooltip-id="main-tooltip"
-        className={cx({
-          lock: true,
-          locked: renderedChild.angle !== undefined,
-        })}
+        className={classNames(
+          classes.lock,
+          renderedChild.angle !== undefined && classes.locked
+        )}
         style={utilities.makeCSSProperties('dir', childDirections[index])}
         onClick={() => {
           // If the item is locked, we unlock it. If it is not locked, we lock it. This is
@@ -909,10 +908,10 @@ export default function MenuPreview() {
                 // allows the user to navigate back to the parent menu.
                 !showingRootMenu && (
                   <div
-                    className={cx({
-                      backLink: true,
-                      dropping: dropInto && dropIndex === -1,
-                    })}
+                    className={classNames(
+                      classes.backLink,
+                      dropInto && dropIndex === -1 && classes.dropping
+                    )}
                     style={utilities.makeCSSProperties(
                       'dir',
                       math.getDirection(parentAngle, 1),
@@ -929,10 +928,10 @@ export default function MenuPreview() {
                 )
               }
               <div
-                className={cx({
-                  center: true,
-                  selected: selectedChild === -1,
-                })}
+                className={classNames(
+                  classes.center,
+                  selectedChild === -1 && classes.selected
+                )}
                 tabIndex={0}
                 onClick={() => selectCenter()}
                 onKeyDown={(event) => {

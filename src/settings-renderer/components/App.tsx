@@ -14,7 +14,7 @@ declare const window: WindowWithAPIs;
 import React from 'react';
 import { Tooltip } from 'react-tooltip';
 import MouseTrap from 'mousetrap';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import type { SettingsWindowSidebarWidths } from '../../common';
 import { useAppState, useGeneralSetting, useMenuSettings } from '../state';
@@ -31,7 +31,6 @@ import { Properties } from './menu-properties';
 import { Note, Sidebar } from './common';
 
 import * as classes from './App.module.scss';
-const cx = classNames.bind(classes);
 
 /**
  * This is the main component of the settings dialog. It manages the layout of the
@@ -115,19 +114,17 @@ export default function App() {
   return (
     <>
       <div
-        className={cx({
-          outerContainer: true,
-          transparentLightFlavor: settingsWindowFlavor === 'transparent-light',
-          transparentDarkFlavor: settingsWindowFlavor === 'transparent-dark',
-          transparentSystemFlavor: settingsWindowFlavor === 'transparent-system',
-          sakuraLightFlavor: settingsWindowFlavor === 'sakura-light',
-          sakuraDarkFlavor: settingsWindowFlavor === 'sakura-dark',
-          sakuraSystemFlavor: settingsWindowFlavor === 'sakura-system',
-        })}>
-        <div
-          className={cx({
-            innerContainer: true,
-          })}>
+        className={classNames(
+          classes.outerContainer,
+          settingsWindowFlavor === 'transparent-light' && classes.transparentLightFlavor,
+          settingsWindowFlavor === 'transparent-dark' && classes.transparentDarkFlavor,
+          settingsWindowFlavor === 'transparent-system' &&
+            classes.transparentSystemFlavor,
+          settingsWindowFlavor === 'sakura-light' && classes.sakuraLightFlavor,
+          settingsWindowFlavor === 'sakura-dark' && classes.sakuraDarkFlavor,
+          settingsWindowFlavor === 'sakura-system' && classes.sakuraSystemFlavor
+        )}>
+        <div className={classes.innerContainer}>
           <Sidebar
             initialWidth={sidebarWidths.left}
             mainDirection="row"
@@ -136,10 +133,7 @@ export default function App() {
             <CollectionList />
             <MenuList />
           </Sidebar>
-          <div
-            className={cx({
-              centerArea: true,
-            })}>
+          <div className={classes.centerArea}>
             <PreviewHeader />
             <MenuPreview />
             <PreviewFooter />
@@ -153,10 +147,7 @@ export default function App() {
           </Sidebar>
         </div>
         {Boolean(settingsWindowBanner) && (
-          <div
-            className={cx({
-              bannerBackground: true,
-            })}>
+          <div className={classes.bannerBackground}>
             <Note isCentered useMarkdown noteStyle="warning">
               {settingsWindowBanner}
             </Note>

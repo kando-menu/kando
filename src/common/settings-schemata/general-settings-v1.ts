@@ -9,7 +9,9 @@
 // SPDX-License-Identifier: MIT
 
 import * as z from 'zod';
-import { version } from '../../../package.json';
+import packageJson from './../../../package.json';
+
+const { version } = packageJson;
 
 /**
  * Starting with Kando 2.1.0, we use zod to define the schema of the general settings.
