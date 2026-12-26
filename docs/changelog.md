@@ -37,6 +37,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 
 ### :wrench: Changed
 
+- The default file names of backups created in the General Settings now **contain the current date and time**. Also, the backup and restore dialogs now open in the directory which was used for the last backup. Thanks to [@tiepviet](https://github.com/tiepviet) for the contribution!
 - Recording a macro no longer clears the already recorded keys. New keys are now inserted at the cursor position, so a long macro can be recorded piece by piece. Thanks to [@emirmrkaljevic](https://github.com/emirmrkaljevic) for the contribution!
 - Updated many dependencies to their latest versions. Feel free to report any issues you encounter!
 - Many translation updates: **Thanks to all the contributors!**

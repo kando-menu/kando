@@ -50,6 +50,7 @@ import {
   loadExportedMenu,
 } from './settings';
 import { IPCServer, IPCCallback } from '../common/ipc';
+import { getBackupFileName } from './utils/backup-file-name';
 import { resolveDocumentPortalPath } from './utils/document-portal-path';
 import { Notification } from './utils/notification';
 import {
@@ -935,26 +936,38 @@ export class KandoApp {
     // Allow creating backups of the general settings.
     ipcMain.on('settings-window.backup-general-settings', async () => {
       const result = await dialog.showSaveDialog(this.settingsWindow, {
-        defaultPath: path.join(getConfigDirectory(), 'general-settings-backup.json'),
+        defaultPath: path.join(
+          this.settingsWindow.getBackupDirectory(),
+          getBackupFileName('general-settings-backup')
+        ),
         filters: [{ name: 'JSON', extensions: ['json'] }],
       });
 
       if (result.filePath != '') {
         fs.copyFileSync(this.generalSettings.filePath, result.filePath);
         this.achievementTracker.incrementStat('settingsBackedUp');
+
+        const hostPath = await resolveDocumentPortalPath(result.filePath);
+        this.settingsWindow?.setBackupDirectory(path.dirname(hostPath));
       }
     });
 
     // Allow creating backups of the menu settings.
     ipcMain.on('settings-window.backup-menu-settings', async () => {
       const result = await dialog.showSaveDialog(this.settingsWindow, {
-        defaultPath: path.join(getConfigDirectory(), 'menu-settings-backup.json'),
+        defaultPath: path.join(
+          this.settingsWindow.getBackupDirectory(),
+          getBackupFileName('menu-settings-backup')
+        ),
         filters: [{ name: 'JSON', extensions: ['json'] }],
       });
 
       if (result.filePath != '') {
         fs.copyFileSync(this.menuSettings.filePath, result.filePath);
         this.achievementTracker.incrementStat('settingsBackedUp');
+
+        const hostPath = await resolveDocumentPortalPath(result.filePath);
+        this.settingsWindow?.setBackupDirectory(path.dirname(hostPath));
       }
     });
 
@@ -973,7 +986,7 @@ export class KandoApp {
       }
 
       const result = await dialog.showOpenDialog(this.settingsWindow, {
-        defaultPath: path.join(getConfigDirectory(), 'general-settings-backup.json'),
+        defaultPath: this.settingsWindow.getBackupDirectory(),
         filters: [{ name: 'JSON', extensions: ['json'] }],
       });
 
@@ -1019,7 +1032,7 @@ export class KandoApp {
       }
 
       const result = await dialog.showOpenDialog(this.settingsWindow, {
-        defaultPath: path.join(getConfigDirectory(), 'menu-settings-backup.json'),
+        defaultPath: this.settingsWindow.getBackupDirectory(),
         filters: [{ name: 'JSON', extensions: ['json'] }],
       });
 
