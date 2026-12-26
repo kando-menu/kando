@@ -170,7 +170,10 @@
             "toggle-shortcuts-shortcut": "切換所有快捷鍵的快捷鍵",
             "toggle-shortcuts-shortcut-info": "此快捷鍵會暫時停用或重新啟用 Kando 的所有其他快捷鍵，功能與系統匣選單中的相同。若某個選單使用了相同的快捷鍵，將優先觸發此快捷鍵。",
             "settings-window-native-titlebar-info": "啟用後，設定視窗將使用桌面環境的標題列，而非 Kando 自訂的標題列。必須重新啟動設定視窗才能套用此設定。",
-            "settings-window-native-titlebar": "使用原生標題列"
+            "settings-window-native-titlebar": "使用原生標題列",
+            "command-prefix": "指令前綴",
+            "command-prefix-placeholder": "無前綴",
+            "command-prefix-info": "此字串會加在選單項目執行的所有指令開頭。例如：使用「uwsm app --」透過 uwsm 啟動應用程式。在選單編輯器中可為個別指令設定忽略前綴。"
         },
         "introduction-dialog": {
             "slide1-title": "Kando 為您提供了一種獨特且高效的方式與電腦互動。",
@@ -660,7 +663,9 @@
             "isolated": "獨立環境執行",
             "isolated-info": "此選項會將命令在一個純淨的環境中執行，而不繼承 Kando 的任何環境變數。有助於解決無法正常執行命令的問題。",
             "detached-info": "此選項會將命令與 Kando 分離，使其在 Kando 關閉後仍能繼續執行。停用此選項或可解決某些命令無法正常執行的問題。",
-            "detached": "分離模式執行"
+            "detached": "分離模式執行",
+            "ignore-prefix": "忽略指令前綴",
+            "ignore-prefix-info": "執行此指令時，將不使用「一般設定」中所設定的指令前綴。"
         },
         "open-menu": {
             "name": "開啟選單",
