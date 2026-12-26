@@ -33,10 +33,15 @@ Napi::Object processAppAtPath(const Napi::Env& env, NSString* appPath) {
   // we deliberately do *not* filter out LSUIElement apps: that flag only means "no Dock
   // icon", not "not user-launchable" — lots of everyday menu-bar-only apps (and Kando
   // itself) set it, so excluding them hid apps that were actually installed.
+  // Some of these menu-bar apps (e.g. BetterDisplay or OneDrive) set LSBackgroundOnly in
+  // addition to LSUIElement, so we keep apps which set both. This does not apply to the
+  // apps shipped with macOS, as those are internal agents.
   NSDictionary* infoDict = [bundle infoDictionary];
   if (infoDict) {
-    NSNumber* lsbg = infoDict[@"LSBackgroundOnly"];
-    if (lsbg && [lsbg boolValue]) {
+    const bool isBackgroundOnly = [infoDict[@"LSBackgroundOnly"] boolValue];
+    const bool isMenuBarApp =
+        [infoDict[@"LSUIElement"] boolValue] && ![appPath hasPrefix:@"/System/"];
+    if (isBackgroundOnly && !isMenuBarApp) {
       return Napi::Object();
     }
   }
