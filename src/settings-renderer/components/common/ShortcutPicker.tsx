@@ -15,7 +15,12 @@ import classNames from 'classnames';
 
 import { fixKeyCodeCase, isKnownKeyCode } from '../../../common/key-codes';
 import KeyMapper from '../../../common/key-mapper';
-import { formatShortcutForDisplay } from '../../../common/shortcut';
+import {
+  formatKeyCodesForDisplay,
+  formatShortcutForDisplay,
+  getDisplayedCursorPosition,
+  parseDisplayedKeyCodes,
+} from '../../../common/shortcut';
 import { Button, SettingsRow } from '.';
 
 import * as classes from './ShortcutPicker.module.scss';
@@ -187,6 +192,7 @@ export default function ShortcutPicker(props: Props) {
           }}
           onChange={(event) => {
             if (!recording) {
+              const input = event.target.value;
               const start = event.target.selectionStart;
               const end = event.target.selectionEnd;
 
@@ -197,7 +203,11 @@ export default function ShortcutPicker(props: Props) {
 
               // We restore the cursor position.
               setTimeout(() => {
-                event.target.setSelectionRange(start, end);
+                const displayed = event.target.value;
+                event.target.setSelectionRange(
+                  getDisplayedCursorPosition(input, displayed, start, cIsMac),
+                  getDisplayedCursorPosition(input, displayed, end, cIsMac)
+                );
               }, 0);
             }
           }}
@@ -463,7 +473,9 @@ class KeyCodeImpl {
       return false;
     }
 
-    const parts = event.currentTarget.value.split('+').filter((part) => part !== '');
+    const parts = this.normalizeInput(event.currentTarget.value)
+      .split('+')
+      .filter((part) => part !== '');
 
     // Only add the key code if it is not in the list already.
     if (parts.includes(event.code)) {
@@ -477,20 +489,20 @@ class KeyCodeImpl {
       parts.push(event.code);
     }
 
-    event.currentTarget.value = parts.join('+');
+    event.currentTarget.value = this.formatInput(parts.join('+'));
 
     return this.isValidKey(event.code);
   }
 
   /**
-   * Key codes describe physical keys, so they should be displayed without
-   * platform-specific substitutions.
+   * This method formats a shortcut for display. On macOS, the Alt and Meta modifiers are
+   * shown as Option and Command while the stored key codes remain unchanged.
    *
-   * @param shortcut The shortcut to format.
-   * @returns The unchanged shortcut.
+   * @param shortcut The normalized shortcut to format.
+   * @returns The shortcut as it should be displayed in the input field.
    */
   public formatInput(shortcut: string): string {
-    return shortcut;
+    return formatKeyCodesForDisplay(shortcut, cIsMac);
   }
 
   /**
@@ -504,6 +516,11 @@ class KeyCodeImpl {
   public normalizeInput(shortcut: string): string {
     // We first remove any whitespace and transform the shortcut to lowercase.
     shortcut = shortcut.replace(/\s/g, '').toLowerCase();
+
+    // Accept the macOS modifier names used by formatInput().
+    if (cIsMac) {
+      shortcut = parseDisplayedKeyCodes(shortcut);
+    }
 
     // We then split the shortcut into its parts and normalize each part.
     let parts = shortcut.split('+');

@@ -10,7 +10,12 @@
 
 import { expect } from 'chai';
 
-import { formatShortcutForDisplay } from '../../src/common';
+import {
+  formatKeyCodesForDisplay,
+  formatShortcutForDisplay,
+  getDisplayedCursorPosition,
+  parseDisplayedKeyCodes,
+} from '../../src/common/shortcut';
 
 describe('formatShortcutForDisplay', () => {
   it('should use native symbols for macOS modifiers', () => {
@@ -26,5 +31,60 @@ describe('formatShortcutForDisplay', () => {
 
   it('should leave shortcuts unchanged on other platforms', () => {
     expect(formatShortcutForDisplay('Control+Alt+A', false)).to.equal('Control+Alt+A');
+  });
+});
+
+describe('formatKeyCodesForDisplay', () => {
+  it('should use the macOS names for the Alt and Meta keys', () => {
+    expect(formatKeyCodesForDisplay('ControlLeft+AltLeft+MetaRight+KeyC', true)).to.equal(
+      'ControlLeft+OptionLeft+CommandRight+KeyC'
+    );
+  });
+
+  it('should leave shortcuts unchanged on other platforms', () => {
+    expect(formatKeyCodesForDisplay('AltLeft+MetaLeft+KeyC', false)).to.equal(
+      'AltLeft+MetaLeft+KeyC'
+    );
+  });
+});
+
+describe('parseDisplayedKeyCodes', () => {
+  it('should restore the original key codes', () => {
+    const shortcut = 'ShiftLeft+AltLeft+AltRight+MetaLeft+MetaRight+KeyC';
+    expect(parseDisplayedKeyCodes(formatKeyCodesForDisplay(shortcut, true))).to.equal(
+      shortcut
+    );
+  });
+
+  it('should ignore the case and keep incomplete names', () => {
+    expect(parseDisplayedKeyCodes('commandleft+OPTIONRIGHT+KeyC')).to.equal(
+      'Metaleft+AltRIGHT+KeyC'
+    );
+    expect(parseDisplayedKeyCodes('Option+KeyC')).to.equal('Option+KeyC');
+  });
+});
+
+describe('getDisplayedCursorPosition', () => {
+  it('should move the cursor if a name before it was replaced', () => {
+    const position = getDisplayedCursorPosition(
+      'AltLeft+KeyC',
+      'OptionLeft+KeyC',
+      'AltLeft'.length,
+      true
+    );
+    expect(position).to.equal('OptionLeft'.length);
+  });
+
+  it('should not move the cursor if a name after it was replaced', () => {
+    expect(
+      getDisplayedCursorPosition('KeyC+MetaLeft', 'KeyC+CommandLeft', 2, true)
+    ).to.equal(2);
+  });
+
+  it('should not move the cursor if no name was replaced', () => {
+    // This happens if a space is deleted which is then added again by the formatting.
+    expect(getDisplayedCursorPosition("'KeyC', }", "'KeyC', }, ", 9, true)).to.equal(9);
+    expect(getDisplayedCursorPosition('AltLeft', 'AltLeft', 7, true)).to.equal(7);
+    expect(getDisplayedCursorPosition('AltLeft ', 'AltLeft', 7, false)).to.equal(7);
   });
 });
