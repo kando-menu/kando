@@ -14,6 +14,7 @@ import {
   formatKeyCodesForDisplay,
   formatShortcutForDisplay,
   getDisplayedCursorPosition,
+  normalizeShortcut,
   parseDisplayedKeyCodes,
 } from '../../src/common/shortcut';
 
@@ -86,5 +87,38 @@ describe('getDisplayedCursorPosition', () => {
     expect(getDisplayedCursorPosition("'KeyC', }", "'KeyC', }, ", 9, true)).to.equal(9);
     expect(getDisplayedCursorPosition('AltLeft', 'AltLeft', 7, true)).to.equal(7);
     expect(getDisplayedCursorPosition('AltLeft ', 'AltLeft', 7, false)).to.equal(7);
+  });
+});
+
+describe('normalizeShortcut', () => {
+  it('should treat all names of the macOS modifiers as equal', () => {
+    const expected = 'Control+Alt+Shift+Meta+Q';
+    expect(normalizeShortcut('Shift+Control+Alt+Meta+Q', true)).to.equal(expected);
+    expect(normalizeShortcut('Shift+Control+Option+Command+Q', true)).to.equal(expected);
+    expect(normalizeShortcut('Ctrl+Shift+Option+Cmd+Q', true)).to.equal(expected);
+  });
+
+  it('should ignore the order of the modifiers on all platforms', () => {
+    expect(normalizeShortcut('Shift+Control+A', false)).to.equal('Control+Shift+A');
+    expect(normalizeShortcut('Control+Shift+A', false)).to.equal('Control+Shift+A');
+  });
+
+  it('should not change the macOS names on other platforms', () => {
+    expect(normalizeShortcut('Command+A', false)).to.equal('Command+A');
+    expect(normalizeShortcut('Option+A', false)).to.equal('Option+A');
+  });
+
+  it('should keep different shortcuts different', () => {
+    expect(normalizeShortcut('Alt+A', true)).to.not.equal(
+      normalizeShortcut('Meta+A', true)
+    );
+    expect(normalizeShortcut('Alt+A', true)).to.not.equal(
+      normalizeShortcut('Alt+B', true)
+    );
+  });
+
+  it('should keep shortcuts without modifiers and empty shortcuts', () => {
+    expect(normalizeShortcut('F5', true)).to.equal('F5');
+    expect(normalizeShortcut('', true)).to.equal('');
   });
 });
