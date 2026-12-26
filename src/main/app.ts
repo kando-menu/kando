@@ -40,6 +40,7 @@ import {
   VersionInfo,
   RootMenuItem,
   formatShortcutForDisplay,
+  normalizeShortcut,
 } from '../common';
 import {
   DeepReadonly,
@@ -1540,13 +1541,7 @@ export class KandoApp {
     this.bindingShortcuts = true;
 
     // First, we collect all shortcuts / shortcut IDs of all menus.
-    let shortcuts = this.menuSettings.get('menus').map((menu) => {
-      const shortcut = this.backend.getBackendInfo().supportsShortcuts
-        ? menu.shortcut
-        : menu.shortcutID;
-
-      return shortcut;
-    });
+    let shortcuts = this.menuSettings.get('menus').map((menu) => this.getTrigger(menu));
 
     // The shortcut for toggling all shortcuts is bound as well. It must not be affected
     // when all shortcuts are inhibited, else it could not be used to re-enable them.
@@ -1582,8 +1577,35 @@ export class KandoApp {
    */
   private getToggleShortcutsShortcut() {
     return this.backend.getBackendInfo().supportsShortcuts
-      ? this.generalSettings.get('toggleShortcutsShortcut')
+      ? this.normalizeTrigger(this.generalSettings.get('toggleShortcutsShortcut'))
       : '';
+  }
+
+  /**
+   * Returns the string which is used to bind the given menu: Either its normalized
+   * shortcut or its shortcut ID, depending on what the backend supports.
+   *
+   * @param menu The menu to get the trigger for.
+   * @returns The trigger. Empty if the menu is not bound.
+   */
+  public getTrigger(menu: DeepReadonly<MenuType>) {
+    return this.backend.getBackendInfo().supportsShortcuts
+      ? this.normalizeTrigger(menu.shortcut)
+      : menu.shortcutID;
+  }
+
+  /**
+   * On backends which bind shortcuts directly, triggers are key combinations which can be
+   * written in different ways. They have to be normalized before they can be compared.
+   * Shortcut IDs are returned unchanged.
+   *
+   * @param trigger The shortcut or shortcut ID.
+   * @returns The normalized shortcut or the unchanged shortcut ID.
+   */
+  public normalizeTrigger(trigger: string) {
+    return this.backend.getBackendInfo().supportsShortcuts
+      ? normalizeShortcut(trigger || '', process.platform === 'darwin')
+      : trigger;
   }
 
   /**

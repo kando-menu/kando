@@ -115,3 +115,40 @@ export function getDisplayedCursorPosition(
 
   return cursor + offset;
 }
+
+/** Some modifiers have several names. This maps them to a single one. */
+const MODIFIER_ALIASES = new Map([
+  ['Ctrl', 'Control'],
+  ['Super', 'Meta'],
+]);
+
+/**
+ * These names are only equivalent on macOS. On GNOME, for instance, Command is bound as
+ * Control.
+ */
+const MAC_MODIFIER_ALIASES = new Map([
+  ...MODIFIER_ALIASES,
+  ['Option', 'Alt'],
+  ['Cmd', 'Meta'],
+  ['Command', 'Meta'],
+]);
+
+const MODIFIER_ORDER = ['Control', 'Alt', 'AltGr', 'Shift', 'Meta'];
+
+/**
+ * The same shortcut can be written in different ways: "Shift+Alt+A" and "Option+Shift+A"
+ * describe the same keys on macOS. This method returns the same string for all of them,
+ * so that shortcuts can be compared. The result is a valid accelerator as well.
+ *
+ * @param shortcut The accelerator string to normalize.
+ * @param isMac Whether the macOS names for the modifiers should be considered.
+ * @returns The accelerator with unique modifier names in a fixed order.
+ */
+export function normalizeShortcut(shortcut: string, isMac: boolean): string {
+  const aliases = isMac ? MAC_MODIFIER_ALIASES : MODIFIER_ALIASES;
+  const parts = shortcut.split('+').map((part) => aliases.get(part) || part);
+  const modifiers = MODIFIER_ORDER.filter((modifier) => parts.includes(modifier));
+  const others = parts.filter((part) => !MODIFIER_ORDER.includes(part));
+
+  return [...modifiers, ...others].join('+');
+}
