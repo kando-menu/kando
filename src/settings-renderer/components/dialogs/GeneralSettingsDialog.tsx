@@ -179,6 +179,20 @@ export default function GeneralSettingsDialog() {
             label={i18next.t('settings.general-settings-dialog.lazy-initialization')}
             settingsKey="lazyInitialization"
           />
+          <SettingsCheckbox
+            info={i18next.t('settings.general-settings-dialog.enable-achievements-info')}
+            label={i18next.t('settings.general-settings-dialog.enable-achievements')}
+            settingsKey="enableAchievements"
+          />
+          <SettingsCheckbox
+            info={i18next.t(
+              'settings.general-settings-dialog.enable-achievement-notifications-info'
+            )}
+            label={i18next.t(
+              'settings.general-settings-dialog.enable-achievement-notifications'
+            )}
+            settingsKey="enableAchievementNotifications"
+          />
           {
             // The shortcut for toggling all shortcuts is only available on backends which
             // can bind shortcuts directly.
@@ -201,6 +215,50 @@ export default function GeneralSettingsDialog() {
           <h1>
             {i18next.t('settings.general-settings-dialog.settings-dialog-and-tray-icon')}
           </h1>
+          <SettingsCheckbox
+            info={i18next.t(
+              'settings.general-settings-dialog.settings-window-native-titlebar-info'
+            )}
+            label={i18next.t(
+              'settings.general-settings-dialog.settings-window-native-titlebar'
+            )}
+            settingsKey="settingsWindowNativeTitlebar"
+          />
+          <SettingsCheckbox
+            info={i18next.t(
+              'settings.general-settings-dialog.invisible-settings-button-info'
+            )}
+            label={i18next.t(
+              'settings.general-settings-dialog.invisible-settings-button'
+            )}
+            settingsKey="hideSettingsButton"
+          />
+          <SettingsDropdown
+            info={i18next.t(
+              'settings.general-settings-dialog.settings-button-position-info'
+            )}
+            label={i18next.t('settings.general-settings-dialog.settings-button-position')}
+            maxWidth={200}
+            options={[
+              {
+                value: 'top-left',
+                label: i18next.t('settings.general-settings-dialog.top-left'),
+              },
+              {
+                value: 'top-right',
+                label: i18next.t('settings.general-settings-dialog.top-right'),
+              },
+              {
+                value: 'bottom-left',
+                label: i18next.t('settings.general-settings-dialog.bottom-left'),
+              },
+              {
+                value: 'bottom-right',
+                label: i18next.t('settings.general-settings-dialog.bottom-right'),
+              },
+            ]}
+            settingsKey="settingsButtonPosition"
+          />
           <SettingsDropdown
             info={i18next.t(
               'settings.general-settings-dialog.settings-window-color-scheme-info'
@@ -259,15 +317,6 @@ export default function GeneralSettingsDialog() {
             ]}
             settingsKey="settingsWindowFlavor"
           />
-          <SettingsCheckbox
-            info={i18next.t(
-              'settings.general-settings-dialog.settings-window-native-titlebar-info'
-            )}
-            label={i18next.t(
-              'settings.general-settings-dialog.settings-window-native-titlebar'
-            )}
-            settingsKey="settingsWindowNativeTitlebar"
-          />
           <SettingsDropdown
             info={i18next.t('settings.general-settings-dialog.tray-icon-flavor-info')}
             label={i18next.t('settings.general-settings-dialog.tray-icon-flavor')}
@@ -300,56 +349,6 @@ export default function GeneralSettingsDialog() {
             ]}
             settingsKey="trayIconFlavor"
           />
-          <SettingsDropdown
-            info={i18next.t(
-              'settings.general-settings-dialog.settings-button-position-info'
-            )}
-            label={i18next.t('settings.general-settings-dialog.settings-button-position')}
-            maxWidth={200}
-            options={[
-              {
-                value: 'top-left',
-                label: i18next.t('settings.general-settings-dialog.top-left'),
-              },
-              {
-                value: 'top-right',
-                label: i18next.t('settings.general-settings-dialog.top-right'),
-              },
-              {
-                value: 'bottom-left',
-                label: i18next.t('settings.general-settings-dialog.bottom-left'),
-              },
-              {
-                value: 'bottom-right',
-                label: i18next.t('settings.general-settings-dialog.bottom-right'),
-              },
-            ]}
-            settingsKey="settingsButtonPosition"
-          />
-          <SettingsCheckbox
-            info={i18next.t(
-              'settings.general-settings-dialog.invisible-settings-button-info'
-            )}
-            label={i18next.t(
-              'settings.general-settings-dialog.invisible-settings-button'
-            )}
-            settingsKey="hideSettingsButton"
-          />
-          <h1>{i18next.t('settings.general-settings-dialog.achievements')}</h1>
-          <SettingsCheckbox
-            info={i18next.t('settings.general-settings-dialog.enable-achievements-info')}
-            label={i18next.t('settings.general-settings-dialog.enable-achievements')}
-            settingsKey="enableAchievements"
-          />
-          <SettingsCheckbox
-            info={i18next.t(
-              'settings.general-settings-dialog.enable-achievement-notifications-info'
-            )}
-            label={i18next.t(
-              'settings.general-settings-dialog.enable-achievement-notifications'
-            )}
-            settingsKey="enableAchievementNotifications"
-          />
         </>
       ),
     },
@@ -357,6 +356,27 @@ export default function GeneralSettingsDialog() {
       label: i18next.t('settings.general-settings-dialog.menu-behavior'),
       content: (
         <>
+          <SettingsCheckbox
+            warning={
+              keepInputFocus
+                ? i18next.t('settings.general-settings-dialog.keep-input-focus-warning')
+                : undefined
+            }
+            info={i18next.t('settings.general-settings-dialog.keep-input-focus-info')}
+            label={i18next.t('settings.general-settings-dialog.keep-input-focus')}
+            settingsKey="keepInputFocus"
+          />
+          <SettingsCheckbox
+            warning={
+              keepInputFocus
+                ? i18next.t('settings.general-settings-dialog.enable-turbo-mode-warning')
+                : undefined
+            }
+            info={i18next.t('settings.general-settings-dialog.hide-on-focus-out-info')}
+            isDisabled={keepInputFocus}
+            label={i18next.t('settings.general-settings-dialog.hide-on-focus-out')}
+            settingsKey="hideOnFocusOut"
+          />
           <SettingsCheckbox
             info={i18next.t(
               'settings.general-settings-dialog.move-pointer-to-menu-center-info'
@@ -459,35 +479,6 @@ export default function GeneralSettingsDialog() {
             ]}
             settingsKey="sameShortcutBehavior"
           />
-          <h1>{i18next.t('settings.general-settings-dialog.input-options')}</h1>
-          <SettingsCheckbox
-            warning={
-              keepInputFocus
-                ? i18next.t('settings.general-settings-dialog.keep-input-focus-warning')
-                : undefined
-            }
-            info={i18next.t('settings.general-settings-dialog.keep-input-focus-info')}
-            label={i18next.t('settings.general-settings-dialog.keep-input-focus')}
-            settingsKey="keepInputFocus"
-          />
-          <SettingsCheckbox
-            warning={
-              keepInputFocus
-                ? i18next.t('settings.general-settings-dialog.enable-turbo-mode-warning')
-                : undefined
-            }
-            info={i18next.t('settings.general-settings-dialog.hide-on-focus-out-info')}
-            isDisabled={keepInputFocus}
-            label={i18next.t('settings.general-settings-dialog.hide-on-focus-out')}
-            settingsKey="hideOnFocusOut"
-          />
-          <SettingsCheckbox
-            info={i18next.t(
-              'settings.general-settings-dialog.enable-gamepad-support-info'
-            )}
-            label={i18next.t('settings.general-settings-dialog.enable-gamepad-support')}
-            settingsKey="enableGamepad"
-          />
           {backend.name === 'Windows' && (
             <SettingsCheckbox
               info={i18next.t(
@@ -541,6 +532,13 @@ export default function GeneralSettingsDialog() {
               'settings.general-settings-dialog.trigger-center-click-on-key-release'
             )}
             settingsKey="triggerCenterClickOnKeyRelease"
+          />
+          <SettingsCheckbox
+            info={i18next.t(
+              'settings.general-settings-dialog.enable-gamepad-support-info'
+            )}
+            label={i18next.t('settings.general-settings-dialog.enable-gamepad-support')}
+            settingsKey="enableGamepad"
           />
 
           <Note isCentered useMarkdown marginTop={20}>
