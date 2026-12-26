@@ -10,12 +10,11 @@
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TbTrash } from 'react-icons/tb';
 
 import * as classes from './CollectionList.module.scss';
-const cx = classNames.bind(classes);
 
 import { useAppState, useMenuSettings, useMappedCollectionProperties } from '../../state';
 import { Scrollbox, ThemedIcon } from '../common';
@@ -89,15 +88,14 @@ export default function CollectionList() {
   }
 
   return (
-    <div
-      className={cx({
-        collectionsList: true,
-        safeAreaTop: cIsMac,
-      })}>
+    <div className={classNames(classes.collectionsList, cIsMac && classes.safeAreaTop)}>
       <Scrollbox hideScrollbar>
         <div ref={animatedList}>
           <button
-            className={cx({ collection: true, selected: selectedCollection === -1 })}
+            className={classNames(
+              classes.collection,
+              selectedCollection === -1 && classes.selected
+            )}
             data-tooltip-content={
               selectedCollection === -1 ? undefined : i18next.t('settings.all-menus')
             }
@@ -110,11 +108,11 @@ export default function CollectionList() {
             <button
               key={collection.key}
               draggable
-              className={cx({
-                collection: true,
-                selected: collection.index === selectedCollection,
-                dragging: dragIndex === collection.index,
-              })}
+              className={classNames(
+                classes.collection,
+                collection.index === selectedCollection && classes.selected,
+                dragIndex === collection.index && classes.dragging
+              )}
               data-tooltip-content={
                 collection.index === selectedCollection
                   ? undefined

@@ -3,6 +3,7 @@
 
 import { expect, test } from './fixtures';
 import { interactionSeed, BASE64_ICON } from './interaction-menus';
+import { simpleMenus, simpleSeed } from './simple-menus';
 
 test.use({ seed: interactionSeed });
 
@@ -24,6 +25,28 @@ test('emoji, Material Symbols, Simple Icons, file, and base64 icons render', asy
   await expect(icon('File icon').locator('svg')).toHaveCount(1);
   await expect(icon('Base64 icon').locator('img')).toHaveAttribute('src', BASE64_ICON);
   expect(kando.errors).toEqual([]);
+});
+
+test.describe('SF Symbols', () => {
+  test.skip(process.platform !== 'darwin', 'SF Symbols are only available on macOS.');
+
+  const root = simpleMenus[0].root;
+  const child = { ...root.children[0], icon: 'star.fill', iconTheme: 'sf-symbols' };
+  test.use({
+    seed: { ...simpleSeed, menus: [{ root: { ...root, children: [child] } }] },
+  });
+
+  test('are drawn in the text color', async ({ kando }) => {
+    await kando.openMenu('E2E Menu');
+    const icon = kando.menuWindow.locator('.type-button .icon-container > div');
+    await expect(icon).toHaveCSS('mask-image', /^url\("data:image\/png;base64,/);
+    const [background, color] = await icon.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.color];
+    });
+    expect(background).toBe(color);
+    expect(kando.errors).toEqual([]);
+  });
 });
 
 test('each bundled menu theme renders without errors', async ({ kando }) => {

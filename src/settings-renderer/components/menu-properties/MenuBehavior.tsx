@@ -10,10 +10,9 @@
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import * as classes from './MenuBehavior.module.scss';
-const cx = classNames.bind(classes);
 
 import { useAppState, useMenuSettings } from '../../state';
 import { Button, Checkbox, Note } from '../common';
@@ -63,7 +62,7 @@ export default function MenuBehavior() {
       />
       <div
         ref={menuPositionBehaviorRef}
-        className={cx(classes.behaviorInput, classes.fixedPositionCondition)}>
+        className={classNames(classes.behaviorInput, classes.fixedPositionCondition)}>
         {fixedPositionInputVisible ? (
           <>
             {[

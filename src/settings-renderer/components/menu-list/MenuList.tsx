@@ -13,12 +13,11 @@ declare const window: WindowWithAPIs;
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TbPlus, TbDownload, TbUpload, TbCopy, TbTrash } from 'react-icons/tb';
 
 import * as classes from './MenuList.module.scss';
-const cx = classNames.bind(classes);
 
 import { useAppState, useMenuSettings, useMappedMenuProperties } from '../../state';
 
@@ -180,11 +179,11 @@ export default function MenuList() {
                 <div
                   key={menu.key}
                   draggable
-                  className={cx({
-                    menu: true,
-                    selected: menu.index === selectedMenu,
-                    dragging: dragIndex === menu.index,
-                  })}
+                  className={classNames(
+                    classes.menu,
+                    menu.index === selectedMenu && classes.selected,
+                    dragIndex === menu.index && classes.dragging
+                  )}
                   tabIndex={0}
                   onClick={() => selectMenu(menu.index)}
                   onDragEnd={() => {

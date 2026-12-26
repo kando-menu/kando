@@ -13,10 +13,9 @@ declare const window: WindowWithAPIs;
 
 import React from 'react';
 import i18next from 'i18next';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import * as classes from './AchievementsDialog.module.scss';
-const cx = classNames.bind(classes);
 
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TbTrophyFilled, TbRestore } from 'react-icons/tb';
@@ -131,7 +130,11 @@ export default function AchievementsDialog() {
         />
       </div>
       <div className={classes.achievementContainer}>
-        <div className={cx({ achievementSlider: true, showCompleted })}>
+        <div
+          className={classNames(
+            classes.achievementSlider,
+            showCompleted && classes.showCompleted
+          )}>
           <div className={classes.achievementListWrapper}>
             <Scrollbox maxHeight="min(40vh, 500px)" paddingRight={8}>
               {levelProgress.activeAchievements.length === 0 && (
@@ -177,16 +180,14 @@ export default function AchievementsDialog() {
                   {i18next.t('settings.achievements-dialog.no-completed-achievements')}
                 </div>
               )}
-              <div
-                ref={animatedCompletedList}
-                className={cx({ achievementList: true, completed: true })}>
+              <div ref={animatedCompletedList} className={classes.achievementList}>
                 {levelProgress.completedAchievements.map((achievement, index) => (
                   <div
                     key={achievement.id}
-                    className={cx({
-                      achievement: true,
-                      new: index < levelProgress.newAchievementsCount,
-                    })}>
+                    className={classNames(
+                      classes.achievement,
+                      index < levelProgress.newAchievementsCount && classes.new
+                    )}>
                     <div className={classes.achievementBadge}>
                       <img src={ACHIEVEMENT_BADGES[achievement.badge]} />
                       <img src={ACHIEVEMENT_ICONS[achievement.icon]} />

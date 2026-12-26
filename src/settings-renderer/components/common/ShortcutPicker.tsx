@@ -11,7 +11,7 @@
 import React from 'react';
 import i18next from 'i18next';
 import { TbPlayerRecordFilled, TbPlayerStopFilled } from 'react-icons/tb';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 
 import { fixKeyCodeCase, isKnownKeyCode } from '../../../common/key-codes';
 import KeyMapper from '../../../common/key-mapper';
@@ -19,7 +19,6 @@ import { formatShortcutForDisplay } from '../../../common/shortcut';
 import { Button, SettingsRow } from '.';
 
 import * as classes from './ShortcutPicker.module.scss';
-const cx = classNames.bind(classes);
 
 const MAC_MODIFIER_NAMES = new Map([
   ['⌘', 'Command'],
@@ -150,7 +149,10 @@ export default function ShortcutPicker(props: Props) {
       <div className={classes.shortcutPicker}>
         <input
           ref={inputRef}
-          className={cx({ recording, invalid: !isValid(shortcut) })}
+          className={classNames(
+            recording && classes.recording,
+            !isValid(shortcut) && classes.invalid
+          )}
           placeholder={
             recording
               ? props.recordingPlaceholder

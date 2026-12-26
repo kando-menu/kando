@@ -11,13 +11,12 @@
 import React from 'react';
 import i18next from 'i18next';
 import MouseTrap from 'mousetrap';
-import classNames from 'classnames/bind';
+import classNames from 'classnames';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TbCheck, TbSearch, TbSearchOff, TbBackspaceFilled } from 'react-icons/tb';
 import { RiPencilFill } from 'react-icons/ri';
 
 import * as classes from './CollectionDetails.module.scss';
-const cx = classNames.bind(classes);
 
 import { useAppState, useMenuSettings } from '../../state';
 import { Button, IconChooserButton, TagInput } from '../common';
@@ -102,10 +101,10 @@ export default function CollectionDetails(props: Props) {
   return (
     <div
       ref={animatedRef}
-      className={cx({
-        editingCollection,
-        showingCollection,
-      })}>
+      className={classNames(
+        editingCollection && classes.editingCollection,
+        showingCollection && classes.showingCollection
+      )}>
       <div className={classes.collectionHeader}>
         {showingCollection ? (
           <IconChooserButton
