@@ -124,6 +124,8 @@ export type KandoApp = {
   readFileOpenRequests: () => Promise<string[]>;
   /** Supplies the next native open/save dialog response. */
   stubFileDialog: (kind: 'open' | 'save', filePath: string | null) => Promise<void>;
+  /** Returns the default path passed to the most recent stubbed open/save dialog. */
+  readFileDialogDefaultPath: () => Promise<string | undefined>;
   /** Restarts the app while preserving its temporary configuration directory. */
   restart: () => Promise<void>;
   /** Restarts the app after replacing one or more settings files with the given contents. */
@@ -555,25 +557,47 @@ export const test = base.extend<{ kando: KandoApp }, { seed: SeedData | undefine
       stubFileDialog: async (kind, filePath) => {
         await current.app.evaluate(
           ({ dialog }, response) => {
+            const state = globalThis as typeof globalThis & {
+              kandoE2EFileDialogDefaultPath?: string;
+            };
+            // Kando always passes the parent window first and the dialog options second.
+            const recordDefaultPath = (dialogArguments: unknown[]) => {
+              const options = dialogArguments[1] as { defaultPath?: string };
+              state.kandoE2EFileDialogDefaultPath = options.defaultPath;
+            };
             if (response.kind === 'open') {
-              dialog.showOpenDialog = async () => ({
-                canceled: response.filePath === null,
-                filePaths: response.filePath === null ? [] : [response.filePath],
-              });
+              dialog.showOpenDialog = async (...dialogArguments: unknown[]) => {
+                recordDefaultPath(dialogArguments);
+                return {
+                  canceled: response.filePath === null,
+                  filePaths: response.filePath === null ? [] : [response.filePath],
+                };
+              };
+              // The second button confirms the warning shown before restoring a backup.
               dialog.showMessageBox = async () => ({
-                response: 0,
+                response: 1,
                 checkboxChecked: false,
               });
             } else {
-              dialog.showSaveDialog = async () => ({
-                canceled: response.filePath === null,
-                filePath: response.filePath ?? '',
-              });
+              dialog.showSaveDialog = async (...dialogArguments: unknown[]) => {
+                recordDefaultPath(dialogArguments);
+                return {
+                  canceled: response.filePath === null,
+                  filePath: response.filePath ?? '',
+                };
+              };
             }
           },
           { kind, filePath }
         );
       },
+      readFileDialogDefaultPath: async () =>
+        current.app.evaluate(() => {
+          const state = globalThis as typeof globalThis & {
+            kandoE2EFileDialogDefaultPath?: string;
+          };
+          return state.kandoE2EFileDialogDefaultPath;
+        }),
       // Restarting reuses the same temporary configuration, allowing persistence tests.
       restart: async () => {
         await current.app.close();

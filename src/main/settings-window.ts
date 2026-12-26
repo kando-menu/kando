@@ -8,6 +8,7 @@
 // SPDX-FileCopyrightText: Simon Schneegans <code@simonschneegans.de>
 // SPDX-License-Identifier: MIT
 
+import fs from 'node:fs';
 import os from 'node:os';
 import { BrowserWindow, shell, ipcMain, screen } from 'electron';
 
@@ -27,7 +28,7 @@ declare const SETTINGS_WINDOW_WEBPACK_ENTRY: string;
 
 /** This is window which contains the settings of Kando. */
 export class SettingsWindow extends BrowserWindow {
-  /** Stores window geometry and sidebar widths independently of user settings. */
+  /** Stores machine-local state such as window geometry independently of user settings. */
   private readonly stateStore: SettingsWindowStateStore;
 
   /** The current machine-local state of this settings window. */
@@ -180,6 +181,23 @@ export class SettingsWindow extends BrowserWindow {
       },
     };
 
+    this.saveState();
+  }
+
+  /**
+   * Returns the directory which was last used for a backup. If there is none or if it is
+   * not available anymore, the config directory is returned.
+   */
+  public getBackupDirectory(): string {
+    const { backupDirectory } = this.state;
+    return backupDirectory && fs.existsSync(backupDirectory)
+      ? backupDirectory
+      : getConfigDirectory();
+  }
+
+  /** Persists the directory which was last used for a backup. */
+  public setBackupDirectory(backupDirectory: string) {
+    this.state = { ...this.state, backupDirectory };
     this.saveState();
   }
 }

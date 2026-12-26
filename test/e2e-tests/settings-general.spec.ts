@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: Simon Schneegans <code@simonschneegans.de>
 // SPDX-License-Identifier: MIT
 
-import { expect, test } from './fixtures';
+import fs from 'fs';
+import path from 'path';
+import { expect, KandoApp, test } from './fixtures';
 
 test('general settings dialog can be opened and closed with the mouse', async ({
   kando,
@@ -123,3 +125,65 @@ test('settings window can use the native title bar after a restart', async ({
   await expect.poll(usesOwnTitlebar).toBe(false);
   expect(kando.errors).toEqual([]);
 });
+
+const openBackupPage = async (kando: KandoApp) => {
+  const page = kando.settingsWindow;
+  // The introduction dialog is shown on every start.
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.locator('button[data-tooltip-content="General Settings"]').click();
+  await page
+    .locator('div[class^="category"]')
+    .filter({ hasText: 'Backup & Restore' })
+    .click();
+};
+
+for (const { file, prefix } of [
+  { file: 'menus.json', prefix: 'menu-settings-backup' },
+  { file: 'config.json', prefix: 'general-settings-backup' },
+]) {
+  test(`backups of ${file} have a timestamped name and remember their directory`, async ({
+    kando,
+  }) => {
+    const backupDirectory = path.join(path.dirname(kando.configDirectory), 'backups');
+    const backupPath = path.join(backupDirectory, 'backup.json');
+    fs.mkdirSync(backupDirectory);
+
+    const expectDefaultPath = async (button: string, directory: string, name: RegExp) => {
+      await kando.settingsWindow
+        .getByRole('button', { name: `${button} ${file}` })
+        .click();
+      await expect
+        .poll(async () => {
+          const defaultPath = (await kando.readFileDialogDefaultPath()) ?? '';
+          return (
+            path.dirname(defaultPath) === directory &&
+            name.test(path.basename(defaultPath))
+          );
+        })
+        .toBe(true);
+    };
+    const timestampedName = new RegExp(
+      `^${prefix}-\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}\\.json$`
+    );
+
+    await openBackupPage(kando);
+
+    await kando.stubFileDialog('save', backupPath);
+    await expectDefaultPath('Backup', kando.configDirectory, timestampedName);
+    await expect.poll(() => fs.existsSync(backupPath)).toBe(true);
+
+    // The directory is used for all backup and restore dialogs, also after a restart.
+    await kando.restart();
+    await openBackupPage(kando);
+    await kando.stubFileDialog('save', null);
+    await expectDefaultPath('Backup', backupDirectory, timestampedName);
+    await kando.stubFileDialog('open', null);
+    await expectDefaultPath('Restore', path.dirname(backupDirectory), /^backups$/);
+
+    // If the directory is gone, the config directory is used again.
+    fs.rmSync(backupDirectory, { recursive: true });
+    await kando.stubFileDialog('save', null);
+    await expectDefaultPath('Backup', kando.configDirectory, timestampedName);
+    expect(kando.errors).toEqual([]);
+  });
+}
