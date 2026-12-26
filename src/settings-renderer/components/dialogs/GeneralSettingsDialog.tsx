@@ -27,8 +27,10 @@ import {
   Button,
   SettingsCheckbox,
   SettingsDropdown,
+  SettingsRow,
   SettingsSpinbutton,
   ShortcutPicker,
+  TextInput,
   Modal,
   Note,
   Swirl,
@@ -77,6 +79,7 @@ export default function GeneralSettingsDialog() {
   const [toggleShortcutsShortcut, setToggleShortcutsShortcut] = useGeneralSetting(
     'toggleShortcutsShortcut'
   );
+  const [commandPrefix, setCommandPrefix] = useGeneralSetting('commandPrefix');
   const [activeCategory, setActiveCategory] = React.useState(0);
   const [transitionDirection, setTransitionDirection] =
     React.useState<TransitionDirection>('down');
@@ -675,6 +678,20 @@ export default function GeneralSettingsDialog() {
             step={10}
             width={spinbuttonWidth}
           />
+          <SettingsRow
+            isGrowing
+            isLabelClickable
+            info={i18next.t('settings.general-settings-dialog.command-prefix-info')}
+            label={i18next.t('settings.general-settings-dialog.command-prefix')}
+            maxWidth={200}>
+            <TextInput
+              initialValue={commandPrefix}
+              placeholder={i18next.t(
+                'settings.general-settings-dialog.command-prefix-placeholder'
+              )}
+              onChange={setCommandPrefix}
+            />
+          </SettingsRow>
           {backend.name === 'Niri' && (
             <>
               <h1>
