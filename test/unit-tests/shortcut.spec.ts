@@ -13,6 +13,7 @@ import { expect } from 'chai';
 import {
   formatKeyCodesForDisplay,
   formatShortcutForDisplay,
+  getDisplayedCursorPosition,
   parseDisplayedKeyCodes,
 } from '../../src/common/shortcut';
 
@@ -60,5 +61,30 @@ describe('parseDisplayedKeyCodes', () => {
       'Metaleft+AltRIGHT+KeyC'
     );
     expect(parseDisplayedKeyCodes('Option+KeyC')).to.equal('Option+KeyC');
+  });
+});
+
+describe('getDisplayedCursorPosition', () => {
+  it('should move the cursor if a name before it was replaced', () => {
+    const position = getDisplayedCursorPosition(
+      'AltLeft+KeyC',
+      'OptionLeft+KeyC',
+      'AltLeft'.length,
+      true
+    );
+    expect(position).to.equal('OptionLeft'.length);
+  });
+
+  it('should not move the cursor if a name after it was replaced', () => {
+    expect(
+      getDisplayedCursorPosition('KeyC+MetaLeft', 'KeyC+CommandLeft', 2, true)
+    ).to.equal(2);
+  });
+
+  it('should not move the cursor if no name was replaced', () => {
+    // This happens if a space is deleted which is then added again by the formatting.
+    expect(getDisplayedCursorPosition("'KeyC', }", "'KeyC', }, ", 9, true)).to.equal(9);
+    expect(getDisplayedCursorPosition('AltLeft', 'AltLeft', 7, true)).to.equal(7);
+    expect(getDisplayedCursorPosition('AltLeft ', 'AltLeft', 7, false)).to.equal(7);
   });
 });

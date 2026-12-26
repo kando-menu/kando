@@ -17,6 +17,7 @@ import { MacroEvent } from '../../../common/';
 import { fixKeyCodeCase, isKnownKeyCode } from '../../../common/key-codes';
 import {
   formatKeyCodesForDisplay,
+  getDisplayedCursorPosition,
   parseDisplayedKeyCodes,
 } from '../../../common/shortcut';
 import {
@@ -98,20 +99,18 @@ export default function MacroPicker(props: Props) {
         }}
         onChange={(event) => {
           if (!recording) {
-            // Formatting the macro may change its length, so we store the cursor position
-            // relative to the end of the text.
-            const length = event.target.value.length;
-            const start = length - event.target.selectionStart;
-            const end = length - event.target.selectionEnd;
+            const input = event.target.value;
+            const start = event.target.selectionStart;
+            const end = event.target.selectionEnd;
 
             setTextValue(normalizeInput(event.target.value));
 
             // We restore the cursor position.
             setTimeout(() => {
-              const newLength = event.target.value.length;
+              const displayed = event.target.value;
               event.target.setSelectionRange(
-                Math.max(0, newLength - start),
-                Math.max(0, newLength - end)
+                getDisplayedCursorPosition(input, displayed, start, cIsMac),
+                getDisplayedCursorPosition(input, displayed, end, cIsMac)
               );
             }, 0);
           }

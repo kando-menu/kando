@@ -83,3 +83,35 @@ export function parseDisplayedKeyCodes(shortcut: string): string {
     )
     .join('+');
 }
+
+/**
+ * If the user types a key code like "AltLeft" on macOS, it is replaced by the longer
+ * "OptionLeft". This method computes where the text cursor has to be placed afterwards.
+ * If no name was replaced, the cursor position is not changed.
+ *
+ * @param input The text as typed by the user.
+ * @param displayed The text which is displayed instead.
+ * @param cursor The cursor position in the typed text.
+ * @param useMacNames Whether the macOS names of the modifier keys are used.
+ * @returns The cursor position in the displayed text.
+ */
+export function getDisplayedCursorPosition(
+  input: string,
+  displayed: string,
+  cursor: number,
+  useMacNames: boolean
+): number {
+  if (!useMacNames || input === displayed) {
+    return cursor;
+  }
+
+  let offset = 0;
+  for (const match of input.matchAll(/\b(Alt|Meta)(?:Left|Right)\b/gi)) {
+    if (match.index + match[1].length <= cursor) {
+      const macName = match[1].toLowerCase() === 'alt' ? 'Option' : 'Command';
+      offset += macName.length - match[1].length;
+    }
+  }
+
+  return cursor + offset;
+}

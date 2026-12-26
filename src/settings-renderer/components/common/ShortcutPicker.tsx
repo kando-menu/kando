@@ -18,6 +18,7 @@ import KeyMapper from '../../../common/key-mapper';
 import {
   formatKeyCodesForDisplay,
   formatShortcutForDisplay,
+  getDisplayedCursorPosition,
   parseDisplayedKeyCodes,
 } from '../../../common/shortcut';
 import { Button, SettingsRow } from '.';
@@ -191,11 +192,9 @@ export default function ShortcutPicker(props: Props) {
           }}
           onChange={(event) => {
             if (!recording) {
-              // Formatting the shortcut may change its length, so we store the cursor
-              // position relative to the end of the text.
-              const length = event.target.value.length;
-              const start = length - event.target.selectionStart;
-              const end = length - event.target.selectionEnd;
+              const input = event.target.value;
+              const start = event.target.selectionStart;
+              const end = event.target.selectionEnd;
 
               const normalizedValue = impl.normalizeInput(event.target.value);
               setShortcut(
@@ -204,10 +203,10 @@ export default function ShortcutPicker(props: Props) {
 
               // We restore the cursor position.
               setTimeout(() => {
-                const newLength = event.target.value.length;
+                const displayed = event.target.value;
                 event.target.setSelectionRange(
-                  Math.max(0, newLength - start),
-                  Math.max(0, newLength - end)
+                  getDisplayedCursorPosition(input, displayed, start, cIsMac),
+                  getDisplayedCursorPosition(input, displayed, end, cIsMac)
                 );
               }, 0);
             }
