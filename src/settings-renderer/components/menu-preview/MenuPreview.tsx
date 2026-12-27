@@ -52,6 +52,7 @@ type RenderedMenuItem = {
 
   /** The theme from which the above icon should be used. */
   iconTheme?: string;
+  iconStyle?: ChildMenuItem['iconStyle'];
 
   /** The fixed angle of the item. This is only set if the item is locked. */
   angle?: number;
@@ -196,6 +197,7 @@ export default function MenuPreview() {
         index: index,
         icon: child.icon,
         iconTheme: child.iconTheme,
+        iconStyle: child.iconStyle,
         angle: child.angle,
       };
       return item;
@@ -632,7 +634,12 @@ export default function MenuPreview() {
           }
         }}>
         {child.iconTheme && child.icon ? (
-          <ThemedIcon name={child.icon} size="100%" theme={child.iconTheme} />
+          <ThemedIcon
+            iconStyle={child.iconStyle}
+            name={child.icon}
+            size="100%"
+            theme={child.iconTheme}
+          />
         ) : null}
         {renderGrandchildren(child, renderedChildAngles[index])}
         {renderChildButtons(child, renderedChildAngles[index])}
@@ -942,6 +949,7 @@ export default function MenuPreview() {
                   }
                 }}>
                 <ThemedIcon
+                  iconStyle={centerItem.iconStyle}
                   name={centerItem.icon}
                   size="100%"
                   theme={centerItem.iconTheme}

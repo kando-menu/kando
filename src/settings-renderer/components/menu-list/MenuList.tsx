@@ -24,6 +24,7 @@ import { useAppState, useMenuSettings, useMappedMenuProperties } from '../../sta
 import { Scrollbox, ThemedIcon, Swirl, Note, Button } from '../common';
 import CollectionDetails from './CollectionDetails';
 import { ensureUniqueKeys } from '../../utils';
+import type { IconStyle } from '../../../common';
 import { formatShortcutForDisplay } from '../../../common/shortcut';
 
 /** For rendering the menus, a list of these objects is created. */
@@ -45,6 +46,7 @@ type RenderedMenu = {
 
   /** The theme from which the above icon should be used. */
   iconTheme: string;
+  iconStyle?: IconStyle;
 };
 
 /**
@@ -61,6 +63,7 @@ export default function MenuList() {
     name: menu.root.name,
     icon: menu.root.icon,
     iconTheme: menu.root.iconTheme,
+    iconStyle: menu.root.iconStyle,
     shortcut: menu.shortcut,
     shortcutID: menu.shortcutID,
     tags: menu.tags,
@@ -101,6 +104,7 @@ export default function MenuList() {
       shortcut,
       icon: menu.icon,
       iconTheme: menu.iconTheme,
+      iconStyle: menu.iconStyle,
     };
 
     return renderedMenu;
@@ -293,7 +297,11 @@ export default function MenuList() {
                   <div
                     style={{ display: 'flex', justifyContent: 'space-between', flex: 1 }}>
                     <div style={{ flexShrink: 0, width: 32, marginRight: 10 }}>
-                      <ThemedIcon name={menu.icon} theme={menu.iconTheme} />
+                      <ThemedIcon
+                        iconStyle={menu.iconStyle}
+                        name={menu.icon}
+                        theme={menu.iconTheme}
+                      />
                     </div>
                     <div style={{ minWidth: 0, flexGrow: 1 }}>
                       <div className={classes.menuTitle}>{menu.name}</div>

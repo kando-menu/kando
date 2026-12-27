@@ -14,7 +14,7 @@ import { WindowWithAPIs } from '../common-window-api';
 declare const window: WindowWithAPIs;
 
 import { SimpleIconsTheme } from './simple-icons-theme';
-import { SimpleIconsColoredTheme } from './simple-icons-colored-theme';
+import type { IconStyle } from '../settings-schemata';
 import { MaterialSymbolsTheme } from './material-symbols-theme';
 import { EmojiTheme } from './emoji-theme';
 import { FileIconTheme } from './file-icon-theme';
@@ -52,6 +52,9 @@ export interface IconTheme {
      */
     type: 'list' | 'base64' | 'none';
 
+    /** Whether the artwork can be tinted with the current text color. */
+    usesTextColor?: boolean;
+
     /** This will be shown below the icon picker. */
     hint?: string;
 
@@ -65,6 +68,14 @@ export interface IconTheme {
      */
     listIcons?: (searchTerm: string) => Array<string>;
   };
+}
+
+/** Older menus used a separate theme name for brand-colored Simple Icons. */
+export function resolveIconTheme(theme: string, style?: IconStyle) {
+  if (theme === 'simple-icons-colored') {
+    return { theme: 'simple-icons', style: { color: 'brand', ...style } };
+  }
+  return { theme, style };
 }
 
 /**
@@ -116,7 +127,6 @@ export class IconThemeRegistry extends EventEmitter {
 
     // Add the built-in icon themes.
     this.iconThemes.set('simple-icons', new SimpleIconsTheme());
-    this.iconThemes.set('simple-icons-colored', new SimpleIconsColoredTheme());
     this.iconThemes.set('material-symbols-rounded', new MaterialSymbolsTheme());
     this.iconThemes.set('emoji', new EmojiTheme());
     this.iconThemes.set('base64', new Base64Theme());
@@ -174,17 +184,43 @@ export class IconThemeRegistry extends EventEmitter {
    *
    * @param theme The icon theme to use.
    * @param icon The name of the icon.
+   * @param iconStyle Optional per-item adjustments.
    * @returns A div element that contains the icon.
    */
-  public createIcon(theme: string, icon: string): HTMLElement {
-    const div = this.getTheme(theme).createIcon(icon, this.reloadIteration);
+  public createIcon(theme: string, icon: string, iconStyle?: IconStyle): HTMLElement {
+    const resolved = resolveIconTheme(theme, iconStyle);
+    const { style } = resolved;
+    const iconTheme = this.getTheme(resolved.theme);
+    const div = iconTheme.createIcon(icon, this.reloadIteration);
 
     if (!div) {
       console.warn(`Icon "${icon}" not found in theme "${theme}". Using fallback.`);
       return this.fallbackTheme.createIcon('', this.reloadIteration);
     }
 
+    if (style) {
+      this.applyIconStyle(div, resolved.theme, style);
+    }
     return div;
+  }
+
+  /** Update an existing icon without reloading images or restarting animations. */
+  public applyIconStyle(div: HTMLElement, theme: string, style?: IconStyle) {
+    const iconTheme = this.getTheme(theme);
+    const adjusted = Boolean(style?.scale || style?.offsetX || style?.offsetY);
+    div.classList.toggle('adjusted-icon', adjusted);
+    if (adjusted) {
+      div.style.setProperty('--icon-artwork-scale', String((style.scale ?? 100) / 100));
+      div.style.setProperty('--icon-artwork-x', `${style.offsetX ?? 0}cqi`);
+      div.style.setProperty('--icon-artwork-y', `${style.offsetY ?? 0}cqb`);
+    }
+
+    if (iconTheme instanceof SimpleIconsTheme) {
+      div.firstElementChild.classList.toggle('si--color', style?.color === 'brand');
+    }
+    if (iconTheme.iconPickerInfo.usesTextColor) {
+      div.style.color = style?.color && style.color !== 'brand' ? style.color : '';
+    }
   }
 
   /**

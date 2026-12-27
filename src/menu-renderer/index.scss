@@ -8,6 +8,8 @@
 // SPDX-FileCopyrightText: Simon Schneegans <code@simonschneegans.de>
 // SPDX-License-Identifier: MIT
 
+@use '../common/icon-themes/icon-style.scss';
+
 // For now, we support two different (hard-coded) font icon themes. The first one is the
 // Material Design Icons font, the second one is the Simple Icons font. Both are
 // available as npm packages.

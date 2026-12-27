@@ -12,7 +12,7 @@ import React from 'react';
 
 import { useMenuSettings } from '../../../state/menu-settings';
 import { Dropdown } from '../../common';
-import { OpenMenuAction } from '../../../../common';
+import { OpenMenuAction, IconStyle } from '../../../../common';
 
 type Props = {
   /** The action to configure. */
@@ -26,6 +26,7 @@ type Props = {
     name?: string;
     icon?: string;
     iconTheme?: string;
+    iconStyle?: IconStyle;
   }) => void;
 };
 
@@ -62,6 +63,7 @@ export function OpenMenuActionConfig(props: Props) {
           name: menu.root.name,
           icon: menu.root.icon,
           iconTheme: menu.root.iconTheme,
+          iconStyle: menu.root.iconStyle,
         });
       }}
     />

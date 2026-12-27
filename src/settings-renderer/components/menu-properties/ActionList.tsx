@@ -17,7 +17,7 @@ import * as classes from './ActionList.module.scss';
 
 import { ShortcutPicker, Button, Note, ThemedIcon, InfoItem } from '../common';
 import { TbPlus, TbTrash } from 'react-icons/tb';
-import { Workflow, WorkflowAction, ActionTypeRegistry } from '../../../common';
+import { IconStyle, Workflow, WorkflowAction, ActionTypeRegistry } from '../../../common';
 import ActionPicker from './ActionPicker';
 import { ensureUniqueKeys } from '../../utils';
 import { getConfigComponent } from './actions';
@@ -67,6 +67,7 @@ type Props = {
     name?: string;
     icon?: string;
     iconTheme?: string;
+    iconStyle?: IconStyle;
   }) => void;
 };
 

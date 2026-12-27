@@ -29,6 +29,7 @@ export type {
   DelayActionV2 as DelayAction,
   MenuConditionsV2 as MenuConditions,
   MacroEventV2 as MacroEvent,
+  IconStyleV2 as IconStyle,
   MenuItemV2 as MenuItem,
   MenuItemTypeV2 as MenuItemType,
   RootMenuItemV2 as RootMenuItem,

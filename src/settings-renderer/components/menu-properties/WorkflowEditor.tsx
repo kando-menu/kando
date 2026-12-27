@@ -295,6 +295,7 @@ export default function WorkflowEditor() {
               }
               if (info.icon) {
                 item.icon = info.icon;
+                item.iconStyle = info.iconStyle;
               }
               if (info.iconTheme) {
                 item.iconTheme = info.iconTheme;

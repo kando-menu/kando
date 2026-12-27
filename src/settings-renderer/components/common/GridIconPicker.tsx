@@ -33,7 +33,8 @@ type Props = {
    * Initially selected icon. If this is not in the given theme, nothing will be selected.
    * If it is in the theme, it will be selected and the grid will scroll to the icon.
    */
-  readonly selectedIcon: string;
+  readonly selectedIcon?: string;
+  readonly useBrandColors?: boolean;
 
   /** The icon theme. */
   readonly theme: string;
@@ -102,7 +103,12 @@ export default function GridIconPicker(props: Props) {
         type="button"
         onClick={() => props.onChange(icon)}
         onDoubleClick={props.onClose}>
-        <ThemedIcon name={icon} size="80%" theme={props.theme} />
+        <ThemedIcon
+          iconStyle={props.useBrandColors ? { color: 'brand' } : undefined}
+          name={icon}
+          size="80%"
+          theme={props.theme}
+        />
       </button>
     );
   };

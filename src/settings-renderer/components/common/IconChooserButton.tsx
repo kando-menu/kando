@@ -25,13 +25,19 @@ import {
   Dropdown,
 } from '.';
 
-import { IconThemeRegistry } from '../../../common/icon-themes/icon-theme-registry';
+import type { IconStyle } from '../../../common';
+import IconStyleEditor from './IconStyleEditor';
+import {
+  IconThemeRegistry,
+  resolveIconTheme,
+} from '../../../common/icon-themes/icon-theme-registry';
 
 import * as classes from './IconChooserButton.module.scss';
 
 type Props = {
-  /** Function to call when the color is changed. */
-  readonly onChange?: (icon: string, theme: string) => void;
+  /** Called when the icon or its appearance changes. */
+  readonly onChange: (icon: string, theme: string, iconStyle?: IconStyle) => void;
+  readonly iconStyle?: IconStyle;
 
   /** Name of the icon. */
   readonly icon: string;
@@ -52,34 +58,22 @@ type Props = {
   readonly variant?: 'primary' | 'secondary' | 'invisible' | 'tool' | 'pill';
 };
 
-/**
- * This stores the last icon theme selected by the user in the icon picker. It is used to
- * reopen the icon picker with the same theme when the user opens it again.
- */
-let lastSelectedTheme: string | null = null;
-let lastIconName: string | null = null;
+// Remember the theme being browsed when the picker is reopened for the same icon.
+let lastSelection: { icon: string; theme: string; browsing: string };
 
-/**
- * A customizable color button component.
- *
- * @param props - The properties for the color button component.
- * @returns A color button element.
- */
+/** A button for choosing and adjusting the icon of a menu item or collection. */
 export default function IconChooserButton(props: Props) {
   const [reloadCount, setReloadCount] = React.useState(0);
   const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
   const [filterTerm, setFilterTerm] = React.useState('');
-  const [theme, setTheme] = React.useState(
-    lastIconName === props.icon && lastSelectedTheme ? lastSelectedTheme : props.theme
-  );
+  const selected = resolveIconTheme(props.theme, props.iconStyle);
+  const [theme, setTheme] = React.useState(selected.theme);
 
   React.useEffect(() => {
-    if (lastIconName === props.icon && lastSelectedTheme) {
-      setTheme(lastSelectedTheme);
-    } else {
-      setTheme(props.theme);
-    }
-  }, [props.theme, props.icon]);
+    const resume =
+      lastSelection?.icon === props.icon && lastSelection.theme === selected.theme;
+    setTheme(resume ? lastSelection.browsing : selected.theme);
+  }, [selected.theme, props.icon]);
 
   // Reload the icon pickers when the icon themes are reloaded.
   React.useEffect(() => {
@@ -95,15 +89,29 @@ export default function IconChooserButton(props: Props) {
 
   const pickerInfo = IconThemeRegistry.getInstance().getIconPickerInfo(theme);
 
+  const selectIcon = (icon: string) => {
+    // Position adjustments belong to the current artwork. Keep compatible colors.
+    if (icon === props.icon && theme === selected.theme) {
+      return;
+    }
+    const color = selected.style?.color;
+    const keepColor =
+      pickerInfo.usesTextColor &&
+      color &&
+      (color !== 'brand' || theme === 'simple-icons');
+    props.onChange(icon, theme, keepColor ? { color } : undefined);
+  };
+
   const getPicker = () => {
     if (pickerInfo.type === 'list') {
       return (
         <GridIconPicker
           key={`${theme}-${reloadCount}`}
           filterTerm={filterTerm}
-          selectedIcon={props.icon}
+          selectedIcon={selected.theme === theme ? props.icon : undefined}
+          useBrandColors={selected.style?.color === 'brand' && theme === 'simple-icons'}
           theme={theme}
-          onChange={(value) => props.onChange(value, theme)}
+          onChange={selectIcon}
           onClose={() => setIsPopoverOpen(false)}
         />
       );
@@ -111,8 +119,8 @@ export default function IconChooserButton(props: Props) {
       return (
         <Base64IconPicker
           key={`${theme}-${reloadCount}`}
-          initialValue={props.icon}
-          onChange={(value) => props.onChange(value, theme)}
+          initialValue={selected.theme === theme ? props.icon : ''}
+          onChange={selectIcon}
         />
       );
     }
@@ -126,67 +134,82 @@ export default function IconChooserButton(props: Props) {
   return (
     <Popover
       content={
-        <div className={classes.container}>
-          <div className={classes.row}>
-            <div className={classes.iconThemeSelector}>
-              <Dropdown
-                initialValue={theme}
-                options={allThemes.map(([key, name]) => ({
-                  value: key,
-                  label: name.name,
-                }))}
-                onChange={(newTheme) => {
-                  lastSelectedTheme = newTheme;
-                  lastIconName = props.icon;
-                  setTheme(newTheme);
-                }}
-              />
-              <Button
-                isGrouped
-                icon={<TbReload />}
-                size="small"
-                tooltip={i18next.t('settings.icon-picker-dialog.reload-button-tooltip')}
-                onClick={() => {
-                  window.settingsAPI.reloadIconThemes();
-                }}
-              />
-            </div>
-            {pickerInfo.type === 'list' && (
-              <div className={classes.searchInput}>
-                <input
-                  placeholder={i18next.t(
-                    'settings.icon-picker-dialog.search-placeholder'
-                  )}
-                  type="text"
-                  value={filterTerm}
-                  onChange={(event) => {
-                    setFilterTerm(event.target.value);
+        <div className={classes.panel}>
+          <div className={classes.container}>
+            <div className={classes.row}>
+              <div className={classes.iconThemeSelector}>
+                <Dropdown
+                  initialValue={theme}
+                  options={allThemes.map(([key, name]) => ({
+                    value: key,
+                    label: name.name,
+                  }))}
+                  onChange={(browsing) => {
+                    lastSelection = { icon: props.icon, theme: selected.theme, browsing };
+                    setTheme(browsing);
                   }}
                 />
                 <Button
                   isGrouped
-                  icon={<TbBackspaceFilled />}
+                  icon={<TbReload />}
+                  size="small"
+                  tooltip={i18next.t('settings.icon-picker-dialog.reload-button-tooltip')}
                   onClick={() => {
-                    setFilterTerm('');
+                    window.settingsAPI.reloadIconThemes();
                   }}
                 />
               </div>
-            )}
+              {pickerInfo.type === 'list' && (
+                <div className={classes.searchInput}>
+                  <input
+                    placeholder={i18next.t(
+                      'settings.icon-picker-dialog.search-placeholder'
+                    )}
+                    type="text"
+                    value={filterTerm}
+                    onChange={(event) => {
+                      setFilterTerm(event.target.value);
+                    }}
+                  />
+                  <Button
+                    isGrouped
+                    icon={<TbBackspaceFilled />}
+                    onClick={() => {
+                      setFilterTerm('');
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+            {getPicker()}
+            <Note useMarkdown marginTop={10}>
+              {pickerInfo.hint ||
+                i18next.t('settings.icon-picker-dialog.hint', {
+                  link: 'https://kando.menu/icon-themes/',
+                })}
+            </Note>
           </div>
-          {getPicker()}
-          <Note useMarkdown marginTop={10}>
-            {pickerInfo.hint ||
-              i18next.t('settings.icon-picker-dialog.hint', {
-                link: 'https://kando.menu/icon-themes/',
-              })}
-          </Note>
+          <IconStyleEditor
+            icon={props.icon}
+            iconStyle={selected.style}
+            theme={selected.theme}
+            onChange={(style) => props.onChange(props.icon, selected.theme, style)}
+          />
         </div>
       }
       isVisible={isPopoverOpen}
       position="bottom"
       onClose={() => setIsPopoverOpen(false)}>
       <Button
-        icon={<ThemedIcon name={props.icon} size={props.iconSize} theme={props.theme} />}
+        ariaLabel={i18next.t('settings.icon-picker-dialog.choose-icon')}
+        icon={
+          <ThemedIcon
+            iconStyle={props.iconStyle}
+            name={props.icon}
+            size={props.iconSize}
+            theme={props.theme}
+          />
+        }
         isGrouped={props.isGrouped}
         size={props.buttonSize}
         variant={props.variant}

@@ -114,12 +114,14 @@ export default function Properties() {
             buttonSize="large"
             icon={selectedItem.icon}
             iconSize="4em"
+            iconStyle={selectedItem.iconStyle}
             theme={selectedItem.iconTheme}
             variant="invisible"
-            onChange={(icon, theme) => {
+            onChange={(icon, theme, iconStyle) => {
               editMenuItem(selectedMenu, selectedChildPath, (item) => {
                 item.icon = icon;
                 item.iconTheme = theme;
+                item.iconStyle = iconStyle;
                 return item;
               });
             }}

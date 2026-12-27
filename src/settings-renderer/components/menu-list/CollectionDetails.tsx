@@ -111,11 +111,13 @@ export default function CollectionDetails(props: Props) {
             isGrouped
             icon={menuCollections[selectedCollection]?.icon}
             iconSize="1.5em"
+            iconStyle={menuCollections[selectedCollection]?.iconStyle}
             theme={menuCollections[selectedCollection]?.iconTheme}
-            onChange={(icon, theme) => {
+            onChange={(icon, theme, iconStyle) => {
               editCollection(selectedCollection, (collection) => {
                 collection.icon = icon;
                 collection.iconTheme = theme;
+                collection.iconStyle = iconStyle;
                 return collection;
               });
             }}

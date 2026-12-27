@@ -40,3 +40,84 @@
     }
   }
 }
+
+.panel {
+  display: flex;
+  gap: 14px;
+}
+
+.editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 200px;
+  border-left: $area-border;
+  padding: 0 4px 0 14px;
+  color: $text-normal;
+
+  .preview {
+    width: 96px;
+    aspect-ratio: 1;
+    align-self: center;
+    background-color: $widget-normal;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    > * {
+      pointer-events: none;
+    }
+  }
+
+  .reset {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  .slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    font-size: 0.9em;
+
+    span {
+      font-variant-numeric: tabular-nums;
+      color: $text-muted;
+    }
+
+    input {
+      grid-column: 1 / -1;
+      margin: 0;
+      accent-color: $text-link;
+    }
+  }
+
+  .colors {
+    :global(.react-colorful) {
+      width: 100%;
+      height: 88px;
+    }
+
+    :global(.react-colorful__hue) {
+      height: 16px;
+    }
+
+    :global(.react-colorful__pointer) {
+      width: 14px;
+      height: 14px;
+    }
+
+    input {
+      @include text-input;
+      width: 100%;
+      text-align: center;
+      border-radius: 0 0 4px 4px;
+    }
+  }
+}
