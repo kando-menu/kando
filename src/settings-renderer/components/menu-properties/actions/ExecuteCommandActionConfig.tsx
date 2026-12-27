@@ -12,7 +12,7 @@ import React from 'react';
 import i18next from 'i18next';
 import { TbApps } from 'react-icons/tb';
 
-import { useAppState } from '../../../state';
+import { useAppState, useGeneralSetting } from '../../../state';
 import { TextInput, Checkbox, Button } from '../../common';
 import { ExecuteCommandAction } from '../../../../common';
 import AppPicker from '../AppPicker';
@@ -40,6 +40,7 @@ export function ExecuteCommandActionConfig(props: Props) {
   const supportsIsolatedProcesses = useAppState(
     (state) => state.systemInfo.supportsIsolatedProcesses
   );
+  const [commandPrefix] = useGeneralSetting('commandPrefix');
 
   const [appPickerVisible, setAppPickerVisible] = React.useState(false);
 
@@ -92,6 +93,22 @@ export function ExecuteCommandActionConfig(props: Props) {
           });
         }}
       />
+      {
+        // There is nothing to ignore if no prefix is configured in the general settings.
+        commandPrefix.trim() ? (
+          <Checkbox
+            info={i18next.t('menu-actions.execute-command.ignore-prefix-info')}
+            initialValue={props.action.ignorePrefix}
+            label={i18next.t('menu-actions.execute-command.ignore-prefix')}
+            onChange={(value) => {
+              props.onUpdateAction({
+                ...props.action,
+                ignorePrefix: value,
+              });
+            }}
+          />
+        ) : null
+      }
 
       <AppPicker
         isVisible={appPickerVisible}

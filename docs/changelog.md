@@ -32,9 +32,13 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - The parent branches of the Neon Lights theme are now faded out, making it easier to distinguish the active path from older branches.
 - Added an option to use the **native title bar** for the settings window. This is useful on desktop environments where Kando's own window buttons do not match the configured button layout. The option can be enabled in the General Settings. Thanks to [@chiradeep-varma](https://github.com/chiradeep-varma) for this contribution!
 - Added a `--list-menus` command-line option which lists all available menus as a JSON array. Thanks to [@LitoMore](https://github.com/LitoMore) for this contribution!
+- Added a **command prefix** to the Advanced Menu Options in the General Settings. It is put in front of all commands which are executed by menu items. This can be used, for instance, to launch all apps with `uwsm app --`. Individual commands can ignore the prefix. Thanks to [@jssrom](https://github.com/jssrom) for this contribution!
+- Added an **SF Symbols icon theme on macOS**. It contains all symbols which are available on your macOS version and draws them in the text color of the menu theme. Thanks to [@tncraft2011-webdeveloper](https://github.com/tncraft2011-webdeveloper) for this contribution!
 
 ### :wrench: Changed
 
+- On macOS, the Simulate Hotkey and the Execute Macro actions now show `OptionLeft` and `CommandLeft` instead of `AltLeft` and `MetaLeft`. The stored key codes are unchanged. Thanks to [@skanpaul](https://github.com/skanpaul) for this contribution!
+- The default file names of backups created in the General Settings now **contain the current date and time**. Also, the backup and restore dialogs now open in the directory which was used for the last backup. Thanks to [@tiepviet](https://github.com/tiepviet) for the contribution!
 - Recording a macro no longer clears the already recorded keys. New keys are now inserted at the cursor position, so a long macro can be recorded piece by piece. Thanks to [@emirmrkaljevic](https://github.com/emirmrkaljevic) for the contribution!
 - Updated many dependencies to their latest versions. Feel free to report any issues you encounter!
 - Many translation updates: **Thanks to all the contributors!**
@@ -46,6 +50,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 
 ### :bug: Fixed
 
+- Fixed an issue on macOS where opening a menu switched to a different desktop after a fullscreen application had been closed or had left fullscreen mode. Thanks to [@uhuwu](https://github.com/uhuwu) for this fix!
 - Made sure that older menu branches are always drawn below newer ones. Thanks to [@nruir](https://github.com/nruir) for this fix!
 - Settings now selects the last opened menu even when multiple menus share the same name. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for this fix!
 - Icons of apps installed while Kando is running now show up in the menu once the settings window has been opened, instead of only after a restart of Kando. Thanks to [@Roshan1299](https://github.com/Roshan1299) for the fix!
@@ -62,8 +67,10 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Fixed an issue where clicking outside the maximum selection radius executed the previously hovered item and left the menu open if the selection wedges were enabled. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
 - Fixed an issue where items which simulate a hotkey or a macro before the menu is closed could be executed twice in turbo mode and hover mode. Thanks to [@harshbhx](https://github.com/harshbhx) for the fix!
 - Fixed an issue which would launch Chromium's gamepad polling thread even if gamepad input is disabled in Kando.
+- Fixed an issue on macOS where a menu could not be opened anymore after its shortcut field had been clicked in the settings if another menu used the same shortcut. Shortcuts which contain the same keys are now treated as equal, no matter how they are written.
 - Fixed an issue where a shortcut which was changed while a menu was open did not work until Kando was restarted or the menus were changed again. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
 - Fixed an issue on Hyprland where the menu was not shown at the pointer position if a text scaling factor other than 1 was set. Thanks to [@Jvc0n](https://github.com/Jvc0n) for the fix!
+- Fixed an issue on macOS where some menu-bar apps such as BetterDisplay or OneDrive were missing from the list of installed applications. Thanks to [@skanpaul](https://github.com/skanpaul) for the fix!
 
 ## [Kando 3.0.1](https://github.com/kando-menu/kando/releases/tag/v3.0.1)
 

@@ -41,6 +41,7 @@ describe('SettingsWindowStateStore', () => {
       bounds: { x: -1200, y: 80, width: 1100, height: 760 },
       maximized: true,
       sidebarWidths: { left: 320, right: 410 },
+      backupDirectory: '/path/to/backups',
     };
 
     store.save(state);

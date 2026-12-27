@@ -139,6 +139,7 @@ export class ActionTypeRegistry {
           command: '',
           detached: true,
           isolated: false,
+          ignorePrefix: false,
         }),
       },
       ['execute-macro']: {

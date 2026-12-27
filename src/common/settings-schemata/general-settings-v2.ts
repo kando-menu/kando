@@ -51,6 +51,13 @@ export const GENERAL_SETTINGS_SCHEMA_V2 = GENERAL_SETTINGS_SCHEMA_V1.omit({
    * Kando's own one. This only takes effect when the settings window is reopened.
    */
   settingsWindowNativeTitlebar: z.boolean().default(false),
+
+  /**
+   * This is put in front of the command of all execute-command actions, unless the action
+   * has its ignorePrefix property set. An example would be 'uwsm app --'. An empty string
+   * means no prefix.
+   */
+  commandPrefix: z.string().default(''),
 });
 
 export type GeneralSettingsV2 = z.infer<typeof GENERAL_SETTINGS_SCHEMA_V2>;

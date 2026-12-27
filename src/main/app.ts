@@ -40,6 +40,7 @@ import {
   VersionInfo,
   RootMenuItem,
   formatShortcutForDisplay,
+  normalizeShortcut,
 } from '../common';
 import {
   DeepReadonly,
@@ -50,6 +51,7 @@ import {
   loadExportedMenu,
 } from './settings';
 import { IPCServer, IPCCallback } from '../common/ipc';
+import { getBackupFileName } from './utils/backup-file-name';
 import { resolveDocumentPortalPath } from './utils/document-portal-path';
 import { Notification } from './utils/notification';
 import {
@@ -935,26 +937,38 @@ export class KandoApp {
     // Allow creating backups of the general settings.
     ipcMain.on('settings-window.backup-general-settings', async () => {
       const result = await dialog.showSaveDialog(this.settingsWindow, {
-        defaultPath: path.join(getConfigDirectory(), 'general-settings-backup.json'),
+        defaultPath: path.join(
+          this.settingsWindow.getBackupDirectory(),
+          getBackupFileName('general-settings-backup')
+        ),
         filters: [{ name: 'JSON', extensions: ['json'] }],
       });
 
       if (result.filePath != '') {
         fs.copyFileSync(this.generalSettings.filePath, result.filePath);
         this.achievementTracker.incrementStat('settingsBackedUp');
+
+        const hostPath = await resolveDocumentPortalPath(result.filePath);
+        this.settingsWindow?.setBackupDirectory(path.dirname(hostPath));
       }
     });
 
     // Allow creating backups of the menu settings.
     ipcMain.on('settings-window.backup-menu-settings', async () => {
       const result = await dialog.showSaveDialog(this.settingsWindow, {
-        defaultPath: path.join(getConfigDirectory(), 'menu-settings-backup.json'),
+        defaultPath: path.join(
+          this.settingsWindow.getBackupDirectory(),
+          getBackupFileName('menu-settings-backup')
+        ),
         filters: [{ name: 'JSON', extensions: ['json'] }],
       });
 
       if (result.filePath != '') {
         fs.copyFileSync(this.menuSettings.filePath, result.filePath);
         this.achievementTracker.incrementStat('settingsBackedUp');
+
+        const hostPath = await resolveDocumentPortalPath(result.filePath);
+        this.settingsWindow?.setBackupDirectory(path.dirname(hostPath));
       }
     });
 
@@ -973,7 +987,7 @@ export class KandoApp {
       }
 
       const result = await dialog.showOpenDialog(this.settingsWindow, {
-        defaultPath: path.join(getConfigDirectory(), 'general-settings-backup.json'),
+        defaultPath: this.settingsWindow.getBackupDirectory(),
         filters: [{ name: 'JSON', extensions: ['json'] }],
       });
 
@@ -1019,7 +1033,7 @@ export class KandoApp {
       }
 
       const result = await dialog.showOpenDialog(this.settingsWindow, {
-        defaultPath: path.join(getConfigDirectory(), 'menu-settings-backup.json'),
+        defaultPath: this.settingsWindow.getBackupDirectory(),
         filters: [{ name: 'JSON', extensions: ['json'] }],
       });
 
@@ -1374,6 +1388,13 @@ export class KandoApp {
       return this.backend.getSystemIcons();
     });
 
+    // Allow the renderer to list and load SF Symbols. The list is empty if we are not on
+    // macOS.
+    ipcMain.handle('common.get-sf-symbols', () => this.backend.getSFSymbols());
+    ipcMain.handle('common.get-sf-symbol', (event, name: string) =>
+      this.backend.getSFSymbol(name)
+    );
+
     // Allow the renderer to create a new menu item for a file that was dropped onto the
     // menu editor.
     ipcMain.handle(
@@ -1520,13 +1541,7 @@ export class KandoApp {
     this.bindingShortcuts = true;
 
     // First, we collect all shortcuts / shortcut IDs of all menus.
-    let shortcuts = this.menuSettings.get('menus').map((menu) => {
-      const shortcut = this.backend.getBackendInfo().supportsShortcuts
-        ? menu.shortcut
-        : menu.shortcutID;
-
-      return shortcut;
-    });
+    let shortcuts = this.menuSettings.get('menus').map((menu) => this.getTrigger(menu));
 
     // The shortcut for toggling all shortcuts is bound as well. It must not be affected
     // when all shortcuts are inhibited, else it could not be used to re-enable them.
@@ -1562,8 +1577,35 @@ export class KandoApp {
    */
   private getToggleShortcutsShortcut() {
     return this.backend.getBackendInfo().supportsShortcuts
-      ? this.generalSettings.get('toggleShortcutsShortcut')
+      ? this.normalizeTrigger(this.generalSettings.get('toggleShortcutsShortcut'))
       : '';
+  }
+
+  /**
+   * Returns the string which is used to bind the given menu: Either its normalized
+   * shortcut or its shortcut ID, depending on what the backend supports.
+   *
+   * @param menu The menu to get the trigger for.
+   * @returns The trigger. Empty if the menu is not bound.
+   */
+  public getTrigger(menu: DeepReadonly<MenuType>) {
+    return this.backend.getBackendInfo().supportsShortcuts
+      ? this.normalizeTrigger(menu.shortcut)
+      : menu.shortcutID;
+  }
+
+  /**
+   * On backends which bind shortcuts directly, triggers are key combinations which can be
+   * written in different ways. They have to be normalized before they can be compared.
+   * Shortcut IDs are returned unchanged.
+   *
+   * @param trigger The shortcut or shortcut ID.
+   * @returns The normalized shortcut or the unchanged shortcut ID.
+   */
+  public normalizeTrigger(trigger: string) {
+    return this.backend.getBackendInfo().supportsShortcuts
+      ? normalizeShortcut(trigger || '', process.platform === 'darwin')
+      : trigger;
   }
 
   /**

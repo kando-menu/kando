@@ -187,6 +187,7 @@ export class WindowsBackend extends Backend {
               command: '"' + path + '"',
               detached: true,
               isolated: true,
+              ignorePrefix: false,
             },
             {
               type: 'close-menu',
@@ -217,6 +218,7 @@ export class WindowsBackend extends Backend {
               command: app.command,
               detached: true,
               isolated: true,
+              ignorePrefix: false,
             },
             {
               type: 'close-menu',

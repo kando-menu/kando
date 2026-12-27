@@ -227,9 +227,9 @@ export class MenuWindow extends BrowserWindow {
         const lastMenuName = this.lastMenu.root.name;
         isSameMenu = request.name === lastMenuName;
       } else if (request.trigger != null) {
-        const useID = !this.kando.getBackend().getBackendInfo().supportsShortcuts;
-        const lastTrigger = useID ? this.lastMenu.shortcutID : this.lastMenu.shortcut;
-        isSameMenu = request.trigger === lastTrigger;
+        isSameMenu =
+          this.kando.normalizeTrigger(request.trigger) ===
+          this.kando.getTrigger(this.lastMenu);
       }
 
       if (isSameMenu) {
@@ -281,8 +281,7 @@ export class MenuWindow extends BrowserWindow {
     // If 'sameShortcutBehavior' is set to anything but 'nothing', we have to keep the
     // shortcut active so that we know when the user presses the shortcut again.
     if (sameShortcutBehavior === 'nothing') {
-      const useID = !this.kando.getBackend().getBackendInfo().supportsShortcuts;
-      const shortcut = useID ? menu.shortcutID : menu.shortcut;
+      const shortcut = this.kando.getTrigger(menu);
 
       // Push the current shortcuts to the stack and inhibit the menu's shortcut
       if (shortcut && shortcut.length > 0) {
@@ -519,6 +518,13 @@ export class MenuWindow extends BrowserWindow {
           this.minimize();
         } else if (process.platform === 'darwin') {
           super.hide();
+
+          // If a fullscreen Space is closed while the hidden menu window is set to be
+          // visible on all workspaces, macOS leaves the window on a single Space only.
+          // Showing the menu would then switch to that Space. Setting the flag again in
+          // show() only has an effect if it actually changes, so we reset it here.
+          this.setVisibleOnAllWorkspaces(false, { skipTransformProcessType: true });
+
           if (!this.kando.isSettingsDialogVisible()) {
             app.hide();
           }
@@ -571,11 +577,10 @@ export class MenuWindow extends BrowserWindow {
 
     // We check if the request has a trigger. If no menu with this trigger is found, we
     // throw an error.
-    if (request.trigger != null) {
-      const useID = !this.kando.getBackend().getBackendInfo().supportsShortcuts;
-      const menu = menus.find(
-        (m) => (useID ? m.shortcutID : m.shortcut) === request.trigger
-      );
+    const trigger =
+      request.trigger != null ? this.kando.normalizeTrigger(request.trigger) : null;
+    if (trigger != null) {
+      const menu = menus.find((m) => this.kando.getTrigger(m) === trigger);
       if (!menu) {
         throw new Error(`No menu with trigger "${request.trigger}" found.`);
       }
@@ -593,10 +598,8 @@ export class MenuWindow extends BrowserWindow {
       scores[index] = 0;
 
       // If the trigger or name matches, we set the score to 1. Else we skip this menu.
-      if (request.trigger) {
-        const useID = !this.kando.getBackend().getBackendInfo().supportsShortcuts;
-        const menuTrigger = useID ? menu.shortcutID : menu.shortcut;
-        if (request.trigger === menuTrigger) {
+      if (trigger) {
+        if (this.kando.getTrigger(menu) === trigger) {
           scores[index] += 1;
         } else {
           return;

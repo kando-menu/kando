@@ -209,6 +209,7 @@ export function migrateToMenuItemV2(oldItem: MenuItemV1): ChildMenuItemV2 {
           command: (oldItem.data as { command?: string }).command ?? '',
           detached: (oldItem.data as { detached?: boolean }).detached ?? true,
           isolated: (oldItem.data as { isolated?: boolean }).isolated ?? false,
+          ignorePrefix: false,
         },
       ],
     };

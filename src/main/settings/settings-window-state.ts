@@ -29,6 +29,7 @@ const SETTINGS_WINDOW_STATE_SCHEMA = z.object({
       right: z.number().int().positive().optional(),
     })
     .optional(),
+  backupDirectory: z.string().optional(),
 });
 
 /** The machine-local state of the settings window. */

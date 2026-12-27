@@ -155,6 +155,16 @@ export const COMMON_WINDOW_API = {
     return ipcRenderer.invoke('common.get-system-icons');
   },
 
+  /** This lists the names of all available SF Symbols. It is empty if not on macOS. */
+  getSFSymbols: (): Promise<string[]> => {
+    return ipcRenderer.invoke('common.get-sf-symbols');
+  },
+
+  /** This returns a data URL for the SF Symbol with the given name. */
+  getSFSymbol: (name: string): Promise<string> => {
+    return ipcRenderer.invoke('common.get-sf-symbol', name);
+  },
+
   /**
    * This method creates a new menu item for a given file. Depending on the file type,
    * different item types may be used. For example, if the file is a *.desktop file on

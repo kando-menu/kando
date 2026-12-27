@@ -20,6 +20,7 @@ import { EmojiTheme } from './emoji-theme';
 import { FileIconTheme } from './file-icon-theme';
 import { FallbackTheme } from './fallback-theme';
 import { Base64Theme } from './base64-theme';
+import { SFSymbolsTheme } from './sf-symbols-theme';
 import { SystemTheme } from './system-theme';
 
 /**
@@ -119,6 +120,12 @@ export class IconThemeRegistry extends EventEmitter {
     this.iconThemes.set('material-symbols-rounded', new MaterialSymbolsTheme());
     this.iconThemes.set('emoji', new EmojiTheme());
     this.iconThemes.set('base64', new Base64Theme());
+
+    // SF Symbols are only available on macOS.
+    const sfSymbols = await window.commonAPI.getSFSymbols();
+    if (sfSymbols.length > 0) {
+      this.iconThemes.set('sf-symbols', new SFSymbolsTheme(sfSymbols));
+    }
 
     // Add an icon theme for all icon themes in the user's icon theme directory.
     const info = await window.commonAPI.getIconThemes();

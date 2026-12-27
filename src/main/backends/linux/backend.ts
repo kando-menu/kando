@@ -208,6 +208,7 @@ export abstract class LinuxBackend extends Backend {
               command: data.command,
               detached: true,
               isolated: true,
+              ignorePrefix: false,
             },
             {
               type: 'close-menu',
@@ -233,6 +234,7 @@ export abstract class LinuxBackend extends Backend {
               command: '"' + path + '"',
               detached: true,
               isolated: true,
+              ignorePrefix: false,
             },
             {
               type: 'close-menu',
