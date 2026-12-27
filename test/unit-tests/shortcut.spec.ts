@@ -76,6 +76,16 @@ describe('getDisplayedCursorPosition', () => {
     expect(position).to.equal('OptionLeft'.length);
   });
 
+  it('should ignore names which were not replaced', () => {
+    // Invalid shortcuts are not normalized, so the lowercase name is displayed as typed.
+    const input = 'AltLeft+metaleft+foo';
+    const displayed = formatKeyCodesForDisplay(input, true);
+    expect(displayed).to.equal('OptionLeft+metaleft+foo');
+    expect(getDisplayedCursorPosition(input, displayed, input.length, true)).to.equal(
+      displayed.length
+    );
+  });
+
   it('should not move the cursor if a name after it was replaced', () => {
     expect(
       getDisplayedCursorPosition('KeyC+MetaLeft', 'KeyC+CommandLeft', 2, true)

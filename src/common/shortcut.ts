@@ -105,13 +105,16 @@ export function getDisplayedCursorPosition(
     return cursor;
   }
 
+  // The names appear in the same order in both texts, so we can compare them one by one.
+  const names = /\b(Alt|Option|Meta|Command)(?:Left|Right)\b/gi;
+  const displayedNames = Array.from(displayed.matchAll(names), (match) => match[0]);
+
   let offset = 0;
-  for (const match of input.matchAll(/\b(Alt|Meta)(?:Left|Right)\b/gi)) {
-    if (match.index + match[1].length <= cursor) {
-      const macName = match[1].toLowerCase() === 'alt' ? 'Option' : 'Command';
-      offset += macName.length - match[1].length;
+  Array.from(input.matchAll(names)).forEach((match, index) => {
+    if (match.index + match[1].length <= cursor && displayedNames[index]) {
+      offset += displayedNames[index].length - match[0].length;
     }
-  }
+  });
 
   return cursor + offset;
 }
