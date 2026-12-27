@@ -69,6 +69,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Fixed an issue which would launch Chromium's gamepad polling thread even if gamepad input is disabled in Kando.
 - Fixed an issue on macOS where a menu could not be opened anymore after its shortcut field had been clicked in the settings if another menu used the same shortcut. Shortcuts which contain the same keys are now treated as equal, no matter how they are written.
 - Fixed an issue where a shortcut which was changed while a menu was open did not work until Kando was restarted or the menus were changed again. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
+- Fixed an issue on Hyprland where the menu was not shown at the pointer position if a text scaling factor other than 1 was set. Thanks to [@Jvc0n](https://github.com/Jvc0n) for the fix!
 - Fixed an issue on macOS where some menu-bar apps such as BetterDisplay or OneDrive were missing from the list of installed applications. Thanks to [@skanpaul](https://github.com/skanpaul) for the fix!
 
 ## [Kando 3.0.1](https://github.com/kando-menu/kando/releases/tag/v3.0.1)

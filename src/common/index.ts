@@ -136,6 +136,13 @@ export type WMInfo = {
   readonly pointerX: number;
   readonly pointerY: number;
   readonly workArea: Electron.Rectangle;
+
+  /**
+   * Some backends have to report the text scaling factor of the system. On Wayland,
+   * Electron enlarges its windows by this factor, but neither the pointer position nor
+   * the work area include it.
+   */
+  readonly textScale?: number;
 };
 
 /**

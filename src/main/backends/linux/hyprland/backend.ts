@@ -14,7 +14,7 @@ import lodash from 'lodash';
 
 import { WLRBackend } from '../wlroots/backend';
 import { GlobalShortcuts } from '../portals/global-shortcuts';
-import { screen } from 'electron';
+import { app, screen } from 'electron';
 
 /**
  * This backend is used on Hyprland. It uses the generic wlroots backend and adds the
@@ -75,9 +75,10 @@ for more information.
    */
   public async getWMInfo() {
     try {
-      const [focusedWindow, cursorpos] = await Promise.all([
+      const [focusedWindow, cursorpos, textScale] = await Promise.all([
         this.getFocusedWindow(),
         this.hyprctl('cursorpos'),
+        this.getTextScale(),
       ]);
 
       return {
@@ -89,6 +90,7 @@ for more information.
           x: cursorpos['x'],
           y: cursorpos['y'],
         }).workArea,
+        textScale,
       };
     } catch (error) {
       console.error('Failed to get WM info from hyprctl:', error);
@@ -148,6 +150,32 @@ for more information.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     previouslyInhibited: string[]
   ) {}
+
+  /**
+   * Reads the text scaling factor which Electron applies to its windows. It only does
+   * this on Wayland, not if Kando runs via XWayland.
+   *
+   * @returns The text scaling factor or 1 if it is not applied or cannot be read.
+   */
+  private async getTextScale(): Promise<number> {
+    // Electron 43 sets this switch itself if it was not passed on the command line.
+    if (app.commandLine.getSwitchValue('ozone-platform') !== 'wayland') {
+      return 1;
+    }
+
+    let command = 'gsettings get org.gnome.desktop.interface text-scaling-factor';
+
+    // See hyprctl() below.
+    if (process.env.container && process.env.container === 'flatpak') {
+      command = 'flatpak-spawn --host ' + command;
+    }
+
+    return new Promise((resolve) => {
+      exec(command, (error, stdout) => {
+        resolve((!error && parseFloat(stdout)) || 1);
+      });
+    });
+  }
 
   /**
    * This uses the hyprctl command line tool to execute a command and parse its JSON
