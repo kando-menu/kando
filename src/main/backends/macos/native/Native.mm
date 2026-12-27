@@ -13,6 +13,7 @@
 #include <AppKit/AppKit.h>
 #include <ApplicationServices/ApplicationServices.h>
 #include <Carbon/Carbon.h>
+#include <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 #include <iostream>
 #include <sys/mman.h>
@@ -22,12 +23,48 @@
 
 namespace {
 
-Napi::Object processAppAtPath(const Napi::Env& env, NSString* appPath) {
+// Draws the given icon into a 64x64 bitmap and returns it as a base64-encoded PNG data
+// URL. Returns nil if this fails.
+NSString* iconToBase64(NSImage* icon) {
+  NSImage* resizedIcon =
+      [[[NSImage alloc] initWithSize:NSMakeSize(64, 64)] autorelease];
+  [resizedIcon lockFocus];
+  [icon drawInRect:NSMakeRect(0, 0, 64, 64)
+            fromRect:NSZeroRect
+           operation:NSCompositingOperationSourceOver
+            fraction:1.0
+      respectFlipped:YES
+               hints:@{
+                 NSImageHintInterpolation: @(NSImageInterpolationHigh)
+               }];
+  [resizedIcon unlockFocus];
+
+  NSData* tiffData = [resizedIcon TIFFRepresentation];
+  if (!tiffData) {
+    return nil;
+  }
+
+  NSBitmapImageRep* rep        = [NSBitmapImageRep imageRepWithData:tiffData];
+  NSData*           pngData    = [rep representationUsingType:NSBitmapImageFileTypePNG
+                                      properties:@{}];
+  NSString*         base64Icon = [pngData base64EncodedStringWithOptions:0];
+  if (!base64Icon) {
+    return nil;
+  }
+
+  return [NSString stringWithFormat:@"data:image/png;base64,%@", base64Icon];
+}
+
+// The genericIcon is the base64-encoded icon which macOS uses for apps without an icon.
+Napi::Object processAppAtPath(
+    const Napi::Env& env, NSString* appPath, NSString* genericIcon) {
 
   NSBundle* bundle = [NSBundle bundleWithPath:appPath];
   if (!bundle) {
     return Napi::Object();
   }
+
+  const bool isSystemApp = [appPath hasPrefix:@"/System/"];
 
   // Filter out bundles that are pure background processes with no UI at all. Note that
   // we deliberately do *not* filter out LSUIElement apps: that flag only means "no Dock
@@ -39,8 +76,7 @@ Napi::Object processAppAtPath(const Napi::Env& env, NSString* appPath) {
   NSDictionary* infoDict = [bundle infoDictionary];
   if (infoDict) {
     const bool isBackgroundOnly = [infoDict[@"LSBackgroundOnly"] boolValue];
-    const bool isMenuBarApp =
-        [infoDict[@"LSUIElement"] boolValue] && ![appPath hasPrefix:@"/System/"];
+    const bool isMenuBarApp = [infoDict[@"LSUIElement"] boolValue] && !isSystemApp;
     if (isBackgroundOnly && !isMenuBarApp) {
       return Napi::Object();
     }
@@ -68,41 +104,22 @@ Napi::Object processAppAtPath(const Napi::Env& env, NSString* appPath) {
     name = bundleFileName;
   }
 
-  // Create a 64x64 bitmap and draw the icon into it
-  NSImage* resizedIcon = [[NSImage alloc] initWithSize:NSMakeSize(64, 64)];
-  if (icon) {
-    [resizedIcon lockFocus];
-    [icon drawInRect:NSMakeRect(0, 0, 64, 64)
-              fromRect:NSZeroRect
-             operation:NSCompositingOperationSourceOver
-              fraction:1.0
-        respectFlipped:YES
-                 hints:@{
-                   NSImageHintInterpolation: @(NSImageInterpolationHigh)
-                 }];
-    [resizedIcon unlockFocus];
+  NSString* base64Icon = iconToBase64(icon);
+  if (!base64Icon) {
+    return Napi::Object();
   }
 
-  NSData* tiffData = [resizedIcon TIFFRepresentation];
-  if (tiffData) {
-    NSBitmapImageRep* rep        = [NSBitmapImageRep imageRepWithData:tiffData];
-    NSData*           pngData    = [rep representationUsingType:NSBitmapImageFileTypePNG
-                                        properties:@{}];
-    NSString*         base64Icon = [pngData base64EncodedStringWithOptions:0];
-
-    if (base64Icon) {
-      // Add data: prefix to the base64 string.
-      base64Icon = [NSString stringWithFormat:@"data:image/png;base64,%@", base64Icon];
-
-      Napi::Object appInfo = Napi::Object::New(env);
-      appInfo.Set("name", Napi::String::New(env, name.UTF8String));
-      appInfo.Set("id", Napi::String::New(env, bundleFileName.UTF8String));
-      appInfo.Set("base64Icon", Napi::String::New(env, base64Icon.UTF8String));
-      return appInfo;
-    }
+  // Many internal agents of macOS have no icon of their own, so they get the generic one.
+  // Third-party apps without an icon are kept, as users may want to launch them.
+  if (isSystemApp && [base64Icon isEqualToString:genericIcon]) {
+    return Napi::Object();
   }
 
-  return Napi::Object();
+  Napi::Object appInfo = Napi::Object::New(env);
+  appInfo.Set("name", Napi::String::New(env, name.UTF8String));
+  appInfo.Set("id", Napi::String::New(env, bundleFileName.UTF8String));
+  appInfo.Set("base64Icon", Napi::String::New(env, base64Icon.UTF8String));
+  return appInfo;
 }
 
 std::string getAppNameFromPID(pid_t pid) {
@@ -398,6 +415,9 @@ Napi::Value Native::listInstalledApplications(const Napi::CallbackInfo& info) {
     // directories above end up overlapping (e.g. one being a subdirectory of another).
     NSMutableSet<NSString*>* seenPaths = [NSMutableSet set];
 
+    NSString* genericIcon = iconToBase64(
+        [[NSWorkspace sharedWorkspace] iconForContentType:UTTypeApplicationBundle]);
+
     NSFileManager* fm = [NSFileManager defaultManager];
     for (NSString* dir in appDirs) {
       NSDirectoryEnumerator* enumerator = [fm enumeratorAtPath:dir];
@@ -407,7 +427,7 @@ Napi::Value Native::listInstalledApplications(const Napi::CallbackInfo& info) {
           NSString* fullPath = [dir stringByAppendingPathComponent:file];
           if (![seenPaths containsObject:fullPath]) {
             [seenPaths addObject:fullPath];
-            Napi::Object appInfo = processAppAtPath(env, fullPath);
+            Napi::Object appInfo = processAppAtPath(env, fullPath, genericIcon);
             if (!appInfo.IsEmpty()) {
               result.Set(result.Length(), appInfo);
             }
