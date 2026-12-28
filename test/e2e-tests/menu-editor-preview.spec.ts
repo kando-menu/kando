@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Simon Schneegans <code@simonschneegans.de>
 // SPDX-License-Identifier: MIT
 
-import { expect, test } from './fixtures';
+import { expect, test, TEST_FILE_ICON_THEME } from './fixtures';
 import { editorSeed, readMenus } from './editor-helpers';
 
 test.use({ seed: editorSeed });
@@ -56,5 +56,36 @@ test('preview edits menu items and workflows and persists them after restart', a
   expect(savedMenus[0].root.children[0]).toMatchObject({
     selectWorkflow: { actions: [{ type: 'delay', duration: 0.5 }] },
   });
+  expect(kando.errors).toEqual([]);
+});
+
+test('picks icons of different themes from the list of all icons', async ({ kando }) => {
+  const page = kando.settingsWindow;
+  const readIcon = async () => {
+    const { icon, iconTheme } = (await readMenus(kando))[0].root.children[0];
+    return { icon, iconTheme };
+  };
+
+  await page.locator('[class*="previewArea"] [class*="child-"]').first().focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'star', exact: true }).click();
+
+  const search = page.getByPlaceholder('Search icons…');
+  const themes = page.getByRole('combobox').filter({ hasText: 'All Icons' });
+  await themes.selectOption({ label: 'All Icons' });
+
+  await search.fill('discord');
+  await page.locator('[data-tooltip-content="Simple Icons: Discord"]').click();
+  await expect.poll(readIcon).toEqual({ icon: 'discord', iconTheme: 'simple-icons' });
+
+  // The picker keeps showing all themes, so the next icon can come from another one.
+  await expect(themes.locator('option:checked')).toHaveText('All Icons');
+  await search.fill('test-icon');
+  await page
+    .locator(`[data-tooltip-content="${TEST_FILE_ICON_THEME}: test-icon.svg"]`)
+    .click();
+  await expect
+    .poll(readIcon)
+    .toEqual({ icon: 'test-icon.svg', iconTheme: TEST_FILE_ICON_THEME });
   expect(kando.errors).toEqual([]);
 });

@@ -198,6 +198,26 @@ export class IconThemeRegistry extends EventEmitter {
   }
 
   /**
+   * Lists the icons of all themes. Themes which do not support listing icons are skipped.
+   * As each theme sorts its own icons by relevance, the best matches of all themes come
+   * first, followed by the second-best matches, and so on.
+   *
+   * @param searchTerm The search term to filter the icons.
+   * @returns The matching icons together with the keys of their themes.
+   */
+  public listAllIcons(searchTerm: string): Array<{ icon: string; theme: string }> {
+    return Array.from(this.iconThemes)
+      .flatMap(([theme, { iconPickerInfo }]) =>
+        (iconPickerInfo.listIcons?.(searchTerm) ?? []).map((icon, rank) => ({
+          icon,
+          theme,
+          rank,
+        }))
+      )
+      .sort((a, b) => a.rank - b.rank);
+  }
+
+  /**
    * Reloads the system icons. This is used to update the system icon theme if it has
    * changed. Opposed to init(), this method does not reload all icon themes, but only the
    * system icons.
