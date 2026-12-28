@@ -42,6 +42,9 @@ type Props = {
   /** Optional icon to display next to the title. */
   icon?: React.ReactNode;
 
+  /** Reserve space for content that extends beyond the top edge of the modal. */
+  marginTop?: number;
+
   /** Maximum width of the modal. */
   maxWidth?: number;
 
@@ -82,10 +85,8 @@ export default function Modal(props: Props) {
 
     // Hide on escape.
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (isVisible) {
-          onClose();
-        }
+      if (event.key === 'Escape' && FocusTrapManager.isTopMost(modalContentRef.current)) {
+        onClose();
       }
     };
 
@@ -167,7 +168,9 @@ export default function Modal(props: Props) {
           // Set the flag if the pointer down occurred on the background.
           pointerDownOnBackgroundRef.current = event.target === modalContentRef.current;
         }}>
-        <div className={classes.modal} style={{ maxWidth: props.maxWidth }}>
+        <div
+          className={classes.modal}
+          style={{ maxWidth: props.maxWidth, marginTop: props.marginTop }}>
           {props.title || props.icon ? (
             <Headerbar
               center={cIsMac ? title : null}

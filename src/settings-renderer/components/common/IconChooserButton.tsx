@@ -16,7 +16,7 @@ import i18next from 'i18next';
 import { TbBackspaceFilled, TbReload } from 'react-icons/tb';
 
 import {
-  Popover,
+  Modal,
   ThemedIcon,
   Button,
   Note,
@@ -64,7 +64,8 @@ let lastSelection: { icon: string; theme: string; browsing: string };
 /** A button for choosing and adjusting the icon of a menu item or collection. */
 export default function IconChooserButton(props: Props) {
   const [reloadCount, setReloadCount] = React.useState(0);
-  const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = React.useState(false);
+  const close = React.useCallback(() => setIsOpen(false), []);
   const [filterTerm, setFilterTerm] = React.useState('');
   const selected = resolveIconTheme(props.theme, props.iconStyle);
   const [theme, setTheme] = React.useState(selected.theme);
@@ -112,7 +113,7 @@ export default function IconChooserButton(props: Props) {
           useBrandColors={selected.style?.color === 'brand' && theme === 'simple-icons'}
           theme={theme}
           onChange={selectIcon}
-          onClose={() => setIsPopoverOpen(false)}
+          onClose={close}
         />
       );
     } else if (pickerInfo.type === 'base64') {
@@ -132,9 +133,42 @@ export default function IconChooserButton(props: Props) {
   ).sort((a, b) => a[1].name.localeCompare(b[1].name));
 
   return (
-    <Popover
-      content={
-        <div className={classes.panel}>
+    <div>
+      <Button
+        ariaLabel={i18next.t('settings.icon-picker-dialog.choose-icon')}
+        icon={
+          <ThemedIcon
+            iconStyle={props.iconStyle}
+            name={props.icon}
+            size={props.iconSize}
+            theme={props.theme}
+          />
+        }
+        isGrouped={props.isGrouped}
+        size={props.buttonSize}
+        variant={props.variant}
+        onClick={() => setIsOpen(true)}
+      />
+      <Modal
+        isVisible={isOpen}
+        marginTop={64}
+        maxWidth={680}
+        paddingBottom={12}
+        paddingLeft={24}
+        paddingRight={24}
+        onClose={close}>
+        <div
+          aria-label={i18next.t('settings.icon-picker-dialog.choose-icon')}
+          aria-modal="true"
+          className={classes.panel}
+          role="dialog">
+          <IconStyleEditor
+            icon={props.icon}
+            iconStyle={selected.style}
+            theme={selected.theme}
+            onChange={(style) => props.onChange(props.icon, selected.theme, style)}
+            onClose={close}
+          />
           <div className={classes.container}>
             <div className={classes.row}>
               <div className={classes.iconThemeSelector}>
@@ -182,39 +216,15 @@ export default function IconChooserButton(props: Props) {
               )}
             </div>
             {getPicker()}
-            <Note useMarkdown marginTop={10}>
+            <Note isCentered useMarkdown marginTop={10}>
               {pickerInfo.hint ||
                 i18next.t('settings.icon-picker-dialog.hint', {
                   link: 'https://kando.menu/icon-themes/',
                 })}
             </Note>
           </div>
-          <IconStyleEditor
-            icon={props.icon}
-            iconStyle={selected.style}
-            theme={selected.theme}
-            onChange={(style) => props.onChange(props.icon, selected.theme, style)}
-          />
         </div>
-      }
-      isVisible={isPopoverOpen}
-      position="bottom"
-      onClose={() => setIsPopoverOpen(false)}>
-      <Button
-        ariaLabel={i18next.t('settings.icon-picker-dialog.choose-icon')}
-        icon={
-          <ThemedIcon
-            iconStyle={props.iconStyle}
-            name={props.icon}
-            size={props.iconSize}
-            theme={props.theme}
-          />
-        }
-        isGrouped={props.isGrouped}
-        size={props.buttonSize}
-        variant={props.variant}
-        onClick={() => setIsPopoverOpen(!isPopoverOpen)}
-      />
-    </Popover>
+      </Modal>
+    </div>
   );
 }

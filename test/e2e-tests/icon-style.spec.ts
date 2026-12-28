@@ -14,6 +14,7 @@ test('adjusts a Material icon in the picker and renders the saved style after re
   await first.press('Enter');
   await page.getByRole('button', { name: 'Choose icon' }).click();
   const size = page.getByRole('slider', { name: 'Size' });
+  await size.hover();
   const slider = await size.boundingBox();
   await page.mouse.move(slider.x + slider.width / 2, slider.y + slider.height / 2);
   await page.mouse.down();
@@ -31,17 +32,20 @@ test('adjusts a Material icon in the picker and renders the saved style after re
   await page.mouse.up();
   await page.getByRole('slider', { name: 'Horizontal offset' }).press('ArrowRight');
   await page.getByRole('slider', { name: 'Vertical offset' }).press('ArrowRight');
-  await page
-    .locator('select')
-    .filter({ has: page.locator('option[value="custom"]') })
-    .last()
-    .selectOption('custom');
+  const dialog = page.getByRole('dialog', { name: 'Choose icon' });
+  await dialog.getByRole('button', { name: '#ffb55e' }).click();
+  await expect(first.locator('i')).toHaveCSS('color', 'rgb(255, 181, 94)');
+  await dialog.getByRole('button', { name: 'Custom color' }).click();
   const color = page.getByRole('textbox', { name: 'Custom color' });
   const initial = await color.inputValue();
   await page.locator('.react-colorful__saturation').click();
   await expect(color).not.toHaveValue(initial);
   await color.fill('#ff3366');
   await page.keyboard.press('Escape');
+  await expect(color).toBeHidden();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
   await expect(first.locator('i')).toHaveCSS('color', 'rgb(255, 51, 102)');
   await expect
     .poll(async () => (await readMenus(kando))[0].root.children[0].iconStyle)
@@ -76,14 +80,12 @@ test.describe('legacy Simple Icons', () => {
     await expect(choose.locator('.si-github.si--color')).toHaveCount(1);
     await choose.click();
     await expect(page.locator('option[value^="simple-icons"]')).toHaveCount(1);
-    const mode = page
-      .locator('select')
-      .filter({ has: page.locator('option[value="brand"]') });
-    await expect(mode).toHaveValue('brand');
+    const brand = page.getByRole('button', { name: 'Brand color' });
+    await expect(brand).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Reset icon adjustments' }).click();
-    await expect(mode).toHaveValue('theme');
+    await expect(brand).toHaveAttribute('aria-pressed', 'false');
     await expect(choose.locator('.si--color')).toHaveCount(0);
-    await mode.selectOption('brand');
+    await brand.click();
     await page.getByPlaceholder('Search icons…').fill('gitlab');
     await page.locator('button:has(.si-gitlab.si--color)').click();
     await page.keyboard.press('Escape');

@@ -63,7 +63,7 @@ export default function GridIconPicker(props: Props) {
     return { theme, icons: theme.iconPickerInfo.listIcons(props.filterTerm) };
   }, [props.theme, props.filterTerm]);
 
-  const columns = 8;
+  const columns = 10;
   const rows = Math.ceil(fetchedIcons.icons.length / columns);
   const selectedIndex = fetchedIcons.icons.findIndex(
     (icon) => icon === props.selectedIcon
@@ -124,7 +124,7 @@ export default function GridIconPicker(props: Props) {
   }, [selectedIndex, gridInstance]);
 
   return (
-    <div style={{ flexGrow: 1, minHeight: 0 }}>
+    <div className={classes.grid}>
       <AutoSizer>
         {({ width, height }: { readonly width: number; readonly height: number }) => (
           <Grid
