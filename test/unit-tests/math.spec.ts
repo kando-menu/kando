@@ -213,6 +213,20 @@ describe('computeItemAngles', () => {
     expect(angles).to.deep.equal([120, 210, 300, 30]);
   });
 
+  it('keeps a wrapped fixed item selectable next to the parent link', () => {
+    const items = [{ angle: 180 }, { angle: 30 }];
+    const parentAngle = 30;
+    fixFixedAngles(items);
+    expect(items[1].angle).to.equal(390);
+
+    const angles = computeItemAngles(items, parentAngle);
+    const { itemWedges, parentWedge } = computeItemWedges(angles, parentAngle);
+    const item = itemWedges[1];
+
+    expect(isAngleBetween(angles[1], item.start, item.end)).to.be.true;
+    expect(isAngleBetween(parentAngle, parentWedge.start, parentWedge.end)).to.be.true;
+  });
+
   it('should properly handle fixed angles and parent items', () => {
     const items = [{ angle: 120 }, {}, {}, {}];
     const parentAngle = 150;
