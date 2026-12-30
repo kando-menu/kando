@@ -701,9 +701,14 @@ Napi::Value Native::getPointerPositionAndWorkAreaSize(const Napi::CallbackInfo& 
 
   // We need to check the number of arguments and their types. If something is wrong, we
   // throw a JavaScript exception.
-  if (info.Length() != 2 || !info[0].IsNumber() || !info[1].IsNumber()) {
-    Napi::TypeError::New(env, "2 Numbers expected").ThrowAsJavaScriptException();
+  if (info.Length() < 2 || info.Length() > 3 || !info[0].IsNumber() ||
+      !info[1].IsNumber() || (info.Length() == 3 && !info[2].IsBoolean())) {
+    Napi::TypeError::New(env, "2 Numbers and an optional Boolean expected")
+        .ThrowAsJavaScriptException();
+    return env.Null();
   }
+
+  const bool nudgePointer = info.Length() == 3 && info[2].As<Napi::Boolean>().Value();
 
   // Ensure Wayland is initialized
   if (!mData.mDisplay) {
@@ -737,6 +742,20 @@ Napi::Value Native::getPointerPositionAndWorkAreaSize(const Napi::CallbackInfo& 
     zxdg_output_v1_add_listener(xdgOutput, &xdgOutputListener, &mData);
     wl_display_roundtrip(mData.mDisplay);
     zxdg_output_v1_destroy(xdgOutput);
+  }
+
+  // Some compositors (e.g. Sway) only send a pointer-enter event to a newly mapped
+  // surface once the pointer moves. A zero-length relative motion of our virtual pointer
+  // makes them re-evaluate the surface under the cursor without actually moving it. The
+  // surface is already mapped at this point and requests on one connection are processed
+  // in order, so the compositor sees the motion after the surface.
+  wl_display_dispatch_pending(mData.mDisplay);
+  if (nudgePointer && !mData.mPointerEventReceived && mData.mPointer &&
+      mData.mVirtualPointer) {
+    zwlr_virtual_pointer_v1_motion(
+        mData.mVirtualPointer, 0, wl_fixed_from_int(0), wl_fixed_from_int(0));
+    zwlr_virtual_pointer_v1_frame(mData.mVirtualPointer);
+    wl_display_flush(mData.mDisplay);
   }
 
   int fd = wl_display_get_fd(mData.mDisplay);
