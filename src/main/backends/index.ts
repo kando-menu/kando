@@ -70,6 +70,13 @@ export function getBackend(): Backend | null {
       return new NiriBackend();
     }
 
+    // Sway does not always set XDG_CURRENT_DESKTOP, but it always sets SWAYSOCK.
+    if (desktop.split(':').includes('sway') || (desktop === '' && process.env.SWAYSOCK)) {
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      const { SwayBackend } = require('./linux/sway/backend');
+      return new SwayBackend();
+    }
+
     if (desktop === 'umbriel') {
       // eslint-disable-next-line @typescript-eslint/naming-convention
       const { UmbrielBackend } = require('./linux/umbriel/backend');
