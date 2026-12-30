@@ -80,7 +80,9 @@ The Sway backend is experimental! Add this to your Sway config:
         throw new Error('There is no focused workspace.');
       }
 
-      const data = this.getPointerPositionAndWorkAreaSize();
+      // Sway only sends the pointer-enter event to the temporary surface once the
+      // pointer moves, so we nudge it. Else we would always run into the timeout.
+      const data = this.getPointerPositionAndWorkAreaSize(true);
       const gapX = (data.workAreaWidth - workArea.width) / 2;
       const gapY = (data.workAreaHeight - workArea.height) / 2;
 
