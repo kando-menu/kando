@@ -112,6 +112,9 @@ export default interface Resources {
           "niri": {
               "shortcut-info": "Niri does not yet support global shortcuts. But you can open this menu using 'kando --menu \"Menu Name\"' from the command line or from your niri config."
           },
+          "sway": {
+              "shortcut-info": "On Sway, Kando cannot bind global shortcuts itself. But you can open this menu using 'kando --menu \"Menu Name\"' from the command line or from your Sway config."
+          },
           "umbriel": {
               "shortcut-info": "Umbriel does not yet support the global-shortcuts portal. But you can open this menu using 'kando --menu \"Menu Name\"' from the command line or from your Umbriel keybinds.toml."
           }
@@ -357,7 +360,6 @@ export default interface Resources {
           "fixed-position-x-placeholder": "X",
           "fixed-position-y-placeholder": "Y",
           "general-settings-dialog": {
-              "achievements": "Achievements",
               "advanced-menu-options": "Advanced Menu Options",
               "advanced-menu-options-note": "Usually, you can leave these settings at their default values.",
               "app-settings": "Application Settings",
@@ -408,7 +410,6 @@ export default interface Resources {
               "hidden": "Hidden",
               "hide-on-focus-out": "Hide menu when focus is lost",
               "hide-on-focus-out-info": "The menu will be hidden when you switch focus to another application.",
-              "input-options": "Input Options",
               "interaction-modes": "Interaction Modes",
               "invisible-settings-button": "Invisible settings button",
               "invisible-settings-button-info": "You can still use the button, it will appear when you move the mouse over it.",
@@ -494,13 +495,16 @@ export default interface Resources {
               "white": "White",
               "windows-ink-workaround": "Windows-Ink workaround",
               "windows-ink-workaround-info": "This enables a workaround for the issue where getting the stylus position is not possible with Windows Ink enabled. This introduces a delay of 100ms before opening the menu, so if you don't use a stylus, you can disable it to make the menu open faster.",
+              "windows-vrr-workaround": "G-Sync / VRR workaround",
+              "windows-vrr-workaround-info": "Enable this if games in borderless-windowed mode stutter on G-Sync or other variable refresh rate (VRR) displays while Kando is running. The menu window is then fully hidden when not in use. However, Windows may slightly animate the menu when it is opened.",
               "wlroots-pointer-get-timeout-default-behavior": "Pointer fallback position",
               "wlroots-pointer-get-timeout-default-behavior-info": "Determines where the pointer should be assumed to be if no position could be obtained from the wlroots-based backends within the configured timeout.",
               "wlroots-pointer-get-timeout-mouse": "Get-pointer-position timeout",
               "wlroots-pointer-get-timeout-mouse-info": "The maximum time in milliseconds to wait for a mouse pointer position from wlroots-based backends. If the timeout is reached, a fallback position will be used. Default is 500ms.",
               "wlroots-pointer-get-timeout-touch": "Get-touch-position timeout",
               "wlroots-pointer-get-timeout-touch-info": "The maximum time in milliseconds to wait for a touch pointer position from wlroots-based backends. If the timeout is reached, a fallback position will be used. Default is 1500ms.",
-              "wlroots-specific-options": "Options for wlroots-based Backends"
+              "wlroots-specific-options": "Options for wlroots-based Backends",
+              "workarounds": "Workarounds"
           },
           "hover-mode": "Hover Mode",
           "hover-mode-info": "For power users only! Select items by hovering over them.",

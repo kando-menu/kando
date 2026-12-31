@@ -212,9 +212,36 @@ export default function GeneralSettingsDialog() {
               />
             )
           }
-          <h1>
-            {i18next.t('settings.general-settings-dialog.settings-dialog-and-tray-icon')}
-          </h1>
+          {backend.name === 'Windows' && (
+            <>
+              <h1>{i18next.t('settings.general-settings-dialog.workarounds')}</h1>
+              <SettingsCheckbox
+                info={i18next.t(
+                  'settings.general-settings-dialog.windows-ink-workaround-info'
+                )}
+                label={i18next.t(
+                  'settings.general-settings-dialog.windows-ink-workaround'
+                )}
+                settingsKey="windowsInkWorkaround"
+              />
+              <SettingsCheckbox
+                info={i18next.t(
+                  'settings.general-settings-dialog.windows-vrr-workaround-info'
+                )}
+                label={i18next.t(
+                  'settings.general-settings-dialog.windows-vrr-workaround'
+                )}
+                settingsKey="windowsVrrWorkaround"
+              />
+            </>
+          )}
+        </>
+      ),
+    },
+    {
+      label: i18next.t('settings.general-settings-dialog.settings-dialog-and-tray-icon'),
+      content: (
+        <>
           <SettingsCheckbox
             info={i18next.t(
               'settings.general-settings-dialog.settings-window-native-titlebar-info'
@@ -479,15 +506,6 @@ export default function GeneralSettingsDialog() {
             ]}
             settingsKey="sameShortcutBehavior"
           />
-          {backend.name === 'Windows' && (
-            <SettingsCheckbox
-              info={i18next.t(
-                'settings.general-settings-dialog.windows-ink-workaround-info'
-              )}
-              label={i18next.t('settings.general-settings-dialog.windows-ink-workaround')}
-              settingsKey="windowsInkWorkaround"
-            />
-          )}
           <h1>{i18next.t('settings.general-settings-dialog.interaction-modes')}</h1>
           <SettingsCheckbox
             info={i18next.t('settings.general-settings-dialog.enable-marking-mode-info')}
@@ -544,36 +562,6 @@ export default function GeneralSettingsDialog() {
           <Note isCentered useMarkdown marginTop={20}>
             {i18next.t('settings.general-settings-dialog.learn-interaction-mode', {
               link: 'https://kando.menu/usage/',
-            })}
-          </Note>
-        </>
-      ),
-    },
-    {
-      label: i18next.t('settings.general-settings-dialog.menu-sounds'),
-      content: (
-        <>
-          <SettingsDropdown
-            info={i18next.t('settings.general-settings-dialog.sound-theme-info')}
-            label={i18next.t('settings.general-settings-dialog.sound-theme')}
-            maxWidth={200}
-            options={soundThemeOptions}
-            settingsKey="soundTheme"
-            warning={soundThemeWarning}
-          />
-          <SettingsSpinbutton
-            info={i18next.t('settings.general-settings-dialog.volume-info')}
-            label={i18next.t('settings.general-settings-dialog.volume')}
-            max={1}
-            min={0}
-            settingsKey="soundVolume"
-            step={0.01}
-            width={spinbuttonWidth}
-          />
-          <Swirl marginBottom={20} marginTop={40} variant="2" width={350} />
-          <Note isCentered useMarkdown>
-            {i18next.t('settings.general-settings-dialog.learn-how-to-add-sound-themes', {
-              link: 'https://kando.menu/sound-themes/',
             })}
           </Note>
         </>
@@ -774,6 +762,36 @@ export default function GeneralSettingsDialog() {
       ),
     },
     {
+      label: i18next.t('settings.general-settings-dialog.menu-sounds'),
+      content: (
+        <>
+          <SettingsDropdown
+            info={i18next.t('settings.general-settings-dialog.sound-theme-info')}
+            label={i18next.t('settings.general-settings-dialog.sound-theme')}
+            maxWidth={200}
+            options={soundThemeOptions}
+            settingsKey="soundTheme"
+            warning={soundThemeWarning}
+          />
+          <SettingsSpinbutton
+            info={i18next.t('settings.general-settings-dialog.volume-info')}
+            label={i18next.t('settings.general-settings-dialog.volume')}
+            max={1}
+            min={0}
+            settingsKey="soundVolume"
+            step={0.01}
+            width={spinbuttonWidth}
+          />
+          <Swirl marginBottom={20} marginTop={40} variant="2" width={350} />
+          <Note isCentered useMarkdown>
+            {i18next.t('settings.general-settings-dialog.learn-how-to-add-sound-themes', {
+              link: 'https://kando.menu/sound-themes/',
+            })}
+          </Note>
+        </>
+      ),
+    },
+    {
       label: i18next.t('settings.general-settings-dialog.backup-and-restore'),
       content: (
         <>
@@ -907,7 +925,7 @@ export default function GeneralSettingsDialog() {
     <Modal
       icon={<TbSettingsFilled />}
       isVisible={settingsDialogVisible}
-      maxWidth={900}
+      maxWidth={1000}
       paddingBottom={0}
       paddingLeft={0}
       paddingRight={0}

@@ -90,16 +90,19 @@ test('list-menus works without starting Kando or rewriting saved menus', async (
   expect(fs.readFileSync(file, 'utf8')).toBe(legacy);
   expect(fs.readdirSync(directory)).toEqual(['menus.json']);
 
+  // On Windows, Electron itself writes a line break to stdout during startup.
+  const noOutput = expect.stringMatching(/^(\r\n)?$/);
+
   fs.writeFileSync(file, 'invalid JSON');
   await expect(list()).rejects.toMatchObject({
     code: 1,
-    stdout: '',
+    stdout: noOutput,
     stderr: expect.stringContaining('--list-menus'),
   });
   expect(fs.readFileSync(file, 'utf8')).toBe('invalid JSON');
   await expect(list('--settings')).rejects.toMatchObject({
     code: 1,
-    stdout: '',
+    stdout: noOutput,
     stderr: expect.stringContaining('--settings'),
   });
 });

@@ -147,6 +147,8 @@
             "menu-behavior": "Menu Behavior",
             "windows-ink-workaround-info": "This enables a workaround for the issue where getting the stylus position is not possible with Windows Ink enabled. This introduces a delay of 100ms before opening the menu, so if you don't use a stylus, you can disable it to make the menu open faster.",
             "windows-ink-workaround": "Windows-Ink workaround",
+            "windows-vrr-workaround-info": "Enable this if games in borderless-windowed mode stutter on G-Sync or other variable refresh rate (VRR) displays while Kando is running. The menu window is then fully hidden when not in use. However, Windows may slightly animate the menu when it is opened.",
+            "windows-vrr-workaround": "G-Sync / VRR workaround",
             "keep-input-focus-info": "If enabled, the menu will not receive keyboard input focus when opened. This will prevent the menu from stealing focus from the active application, yet it will disable some features such as Turbo Mode and the ability to use the keyboard to select items.",
             "keep-input-focus": "Keep active application focused",
             "keep-input-focus-warning": "This disables some features such as Turbo Mode and the ability to use the keyboard to select items. Activate this only if you know what you are doing!",
@@ -227,18 +229,17 @@
             "settings-window-dev-tools": "Inspect settings",
             "app-settings": "Application Settings",
             "interaction-modes": "Interaction Modes",
-            "input-options": "Input Options",
             "learn-interaction-mode": "Learn more about Kando's interaction modes [here]({{link}})!",
             "backup-menus-note": "This will backup or restore all your menus at once. This includes all your configured shortcuts, menu layouts, and your menu collections.",
             "backup-settings-note": "This will backup or restore Kando's settings, which include all your general settings and your menu-theme configuration.",
             "settings-dialog-and-tray-icon": "Settings Dialog & Tray Icon",
-            "achievements": "Achievements",
             "trigger-center-click-on-key-release-info": "This will trigger the center-click workflow when a key is released while hovering over the center of a menu.",
             "trigger-center-click-on-key-release": "Close menu on shortcut release over center",
             "trigger-center-click-on-key-release-warning": "Depending on your center-click workflow, this may instantly close the menu when you release the shortcut. Activate this only if you know what you are doing!",
             "sound-theme-load-failed-warning": "Failed to load the following sound theme(s), most likely due to a version mismatch: {{themes}}",
             "hide-on-focus-out-info": "The menu will be hidden when you switch focus to another application.",
-            "hide-on-focus-out": "Hide menu when focus is lost"
+            "hide-on-focus-out": "Hide menu when focus is lost",
+            "workarounds": "Workarounds"
         },
         "introduction-dialog": {
             "slide1-title": "Kando offers a unique and efficient way for interacting with your computer.",
@@ -599,6 +600,9 @@
         },
         "niri": {
             "shortcut-info": "Niri does not yet support global shortcuts. But you can open this menu using 'kando --menu \"Menu Name\"' from the command line or from your niri config."
+        },
+        "sway": {
+            "shortcut-info": "On Sway, Kando cannot bind global shortcuts itself. But you can open this menu using 'kando --menu \"Menu Name\"' from the command line or from your Sway config."
         },
         "umbriel": {
             "shortcut-info": "Umbriel does not yet support the global-shortcuts portal. But you can open this menu using 'kando --menu \"Menu Name\"' from the command line or from your Umbriel keybinds.toml."

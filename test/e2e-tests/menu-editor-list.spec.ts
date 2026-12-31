@@ -63,7 +63,7 @@ test('menu editor supports list management, collections, tags, search, and persi
   await expect(menuTitle(page, 'Personal Menu')).toHaveCount(0);
 
   await page.locator('[data-tooltip-content="All Menus"]').click();
-  await page.keyboard.press('Control+f');
+  await page.keyboard.press('ControlOrMeta+f');
   const search = page.getByPlaceholder('Search menus…');
   await expect(search).toBeVisible();
   await search.fill('Personal');
@@ -166,17 +166,18 @@ test('menu behavior, conditions, and shortcut edits are persisted', async ({ kan
     .poll(async () => (await readMenus(kando))[0].fixedMenuPosition)
     .toEqual({ x: 0.5, y: 0.5 });
 
+  const alt = process.platform === 'darwin' ? 'Option' : 'Alt';
   const shortcutInput = page.locator('[class*="shortcutPicker"] input').first();
   await shortcutInput.fill('Control+Alt+K');
   await shortcutInput.press('Enter');
   await expect
     .poll(async () => (await readMenus(kando))[0].shortcut)
-    .toBe('Control+Alt+K');
+    .toBe(`Control+${alt}+K`);
   await page.locator('[class*="shortcutPicker"] button').first().click();
   await page.keyboard.press('Control+Alt+L');
   await expect
     .poll(async () => (await readMenus(kando))[0].shortcut)
-    .toBe('Control+Alt+L');
+    .toBe(`Control+${alt}+L`);
   await shortcutInput.fill('');
   await shortcutInput.press('Enter');
   await expect.poll(async () => (await readMenus(kando))[0].shortcut).toBe('');

@@ -37,16 +37,18 @@ export default function AppPicker(props: Props) {
   const [value, setValue] = React.useState<AppDescription | null>(null);
   const [filterTerm, setFilterTerm] = React.useState('');
   const installedApps = useAppState((state) => state.installedApps);
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
 
   // Filter the installed apps based on the search term.
   const filteredApps = installedApps.filter(
     (app) => app.name && app.name.toLowerCase().includes(filterTerm.toLowerCase())
   );
 
-  // Clear the value when the modal is shown.
+  // Clear the value and focus the search field when the modal is shown.
   React.useEffect(() => {
     if (props.isVisible) {
       setValue(null);
+      searchInputRef.current?.focus();
     }
   }, [props.isVisible]);
 
@@ -64,6 +66,7 @@ export default function AppPicker(props: Props) {
         <Swirl marginBottom={10} variant="2" width={350} />
         <div className={classes.searchInput}>
           <input
+            ref={searchInputRef}
             placeholder={i18next.t('settings.app-picker.search-placeholder')}
             type="text"
             value={filterTerm}

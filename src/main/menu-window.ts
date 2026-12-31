@@ -26,6 +26,7 @@ import {
 import { IPCCallback } from '../common/ipc';
 import * as math from '../common/math';
 import { getMenuGeometry } from './utils/menu-geometry';
+import { testStringCondition } from './utils/string-condition';
 import { WorkflowExecutor } from './workflow-executor';
 import { KandoApp } from './app';
 
@@ -155,6 +156,14 @@ export class MenuWindow extends BrowserWindow {
     // When the general settings change, we need to apply the zoom factor to the window.
     this.kando.getGeneralSettings().onChange('zoomFactor', (newValue) => {
       this.webContents.setZoomFactor(newValue);
+    });
+
+    // If the VRR workaround gets enabled, we have to hide a previously minimized menu
+    // window right away. See the hideWindow() method for more information.
+    this.kando.getGeneralSettings().onChange('windowsVrrWorkaround', (newValue) => {
+      if (process.platform === 'win32' && newValue && !this.isVisible()) {
+        super.hide();
+      }
     });
 
     // We set the focusable property of the window depending on the 'keepInputFocus'
@@ -489,7 +498,10 @@ export class MenuWindow extends BrowserWindow {
    *
    * - On Windows, we have to minimize the window instead. This leads to another issue:
    *   https://github.com/kando-menu/kando/issues/375. To make this weird little window
-   *   really imperceptible, we make it ignore any mouse events.
+   *   really imperceptible, we make it ignore any mouse events. However, the minimized
+   *   window can break G-Sync / VRR in games
+   *   (https://github.com/kando-menu/kando/issues/1649). If the 'windowsVrrWorkaround'
+   *   setting is enabled, we additionally hide the window after minimizing it.
    * - On macOS, we have to "hide the app" in order to properly restore input focus. We
    *   cannot do this when the settings are visible because this would hide them as well.
    *   So we only do this if the settings are not visible. Kind of bad, but seems to be
@@ -516,6 +528,11 @@ export class MenuWindow extends BrowserWindow {
         if (process.platform === 'win32') {
           this.setIgnoreMouseEvents(true);
           this.minimize();
+
+          // Minimizing first is still required to restore the input focus.
+          if (this.kando.getGeneralSettings().get('windowsVrrWorkaround')) {
+            super.hide();
+          }
         } else if (process.platform === 'darwin') {
           super.hide();
 
@@ -616,20 +633,6 @@ export class MenuWindow extends BrowserWindow {
       if (!menu.conditions) {
         return;
       }
-
-      // If the conditions starts with / we treat it as regex, otherwise we treat it as
-      // string. We also ignore case for string conditions.
-      const testStringCondition = (condition: string, value: string) => {
-        // If condition starts with / we treat it as regex. For this we need to extract
-        // the flags from the end of the string and the pattern from the middle.
-        if (condition.startsWith('/')) {
-          const flags = condition.replace(/.*\/([gimy]*)$/, '$1');
-          const pattern = condition.replace(new RegExp('^/(.*?)/' + flags + '$'), '$1');
-          return new RegExp(pattern, flags).test(value);
-        }
-
-        return value.toLowerCase().includes(condition.toLowerCase());
-      };
 
       // And we start with appName condition check (we know conditions is not null).
       // If appName condition does not exists we skip it.

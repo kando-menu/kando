@@ -20,6 +20,12 @@ export const GENERAL_SETTINGS_SCHEMA_V2 = GENERAL_SETTINGS_SCHEMA_V1.omit({
   rmbSelectsParent: true,
 }).extend({
   /**
+   * If true, the menu window is hidden on Windows after it has been minimized. A window
+   * which is only minimized can break G-Sync / VRR in borderless-windowed games.
+   */
+  windowsVrrWorkaround: z.boolean().default(false),
+
+  /**
    * Determines what happens when the right mouse button is pressed while the menu is
    * open. 'select' behaves like a left click, 'select-parent' navigates up one level,
    * 'close' closes the menu, and 'nothing' ignores the click.

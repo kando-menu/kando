@@ -98,13 +98,18 @@ export abstract class WLRBackend extends LinuxBackend {
    * This is only supported on Wayland compositors implementing the wlr-layer-shell
    * protocol. Also, it requires that the compositor automatically sends a pointer-enter
    * event when the surface is created. It seems that for instance Niri does this, but
-   * Hyprland does not. Hence, on Hyprland, the method would block until the user moves
-   * the pointer.
+   * Hyprland and Sway do not. Hence, there the method would block until the user moves
+   * the pointer. Backends for such compositors can set `nudgePointer` to make the
+   * compositor send the event right away.
+   *
+   * @param nudgePointer If true, a zero-length virtual pointer motion is sent once the
+   *   temporary surface is mapped.
    */
-  protected getPointerPositionAndWorkAreaSize() {
+  protected getPointerPositionAndWorkAreaSize(nudgePointer = false) {
     const data = native.getPointerPositionAndWorkAreaSize(
       this.generalSettings.get('wlrootsPointerGetTimeoutMouse'),
-      this.generalSettings.get('wlrootsPointerGetTimeoutTouch')
+      this.generalSettings.get('wlrootsPointerGetTimeoutTouch'),
+      nudgePointer
     );
     if (data.pointerGetTimedOut) {
       console.error('Pointer get timed out');

@@ -28,10 +28,19 @@ export type Native = {
   /**
    * This gets the pointer's position and work area size by spawning a temporary
    * wlr_layer_shell overlay surface.
+   *
+   * @param mouseTimeout Milliseconds to wait for a pointer event if there is no touch
+   *   device.
+   * @param touchTimeout Milliseconds to wait for a pointer or touch event if there is a
+   *   touch device.
+   * @param nudgePointer If true, a zero-length motion is sent through a virtual pointer
+   *   after the surface is mapped. This is required on compositors which only send a
+   *   pointer-enter event once the pointer moves.
    */
   getPointerPositionAndWorkAreaSize(
     mouseTimeout: number,
-    touchTimeout: number
+    touchTimeout: number,
+    nudgePointer?: boolean
   ): {
     pointerX: number;
     pointerY: number;

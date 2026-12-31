@@ -316,7 +316,7 @@ export function computeItemAngles(
   // Maybe some global minimum angular spacing of items?
   if (parentAngle != undefined) {
     for (let index = 0; index < fixedAngles.length; index++) {
-      if (Math.abs(fixedAngles[index].angle - parentAngle) < 0.0001) {
+      if (getAngularDifference(fixedAngles[index].angle, parentAngle) < 0.0001) {
         fixedAngles[index].angle += 0.1;
       }
     }

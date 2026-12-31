@@ -28,6 +28,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Buttons, submenus, and the root item (its center) now have two new workflows: the scroll-up- and the scroll-down-workflow. They get executed when you scroll the mouse wheel while hovering over the item. This can be used, for instance, to change the volume or the brightness. Thanks to [Arslan-TR](https://github.com/Arslan-TR) for this contribution!
 - Added a new action type which can be used to **send messages to TCP servers**. This is useful for controlling applications which use Telnet or other simple line-based protocols. Thanks to [@TheNetherWatcher](https://github.com/TheNetherWatcher) for contributing this feature!
 - Added a backend for the [Umbriel](https://github.com/noctalia-dev/umbriel) Wayland compositor. Thanks to [@wl-chuang](https://github.com/wl-chuang) for the contribution!
+- Added a backend for the [Sway](https://swaywm.org) Wayland compositor. Shortcuts have to be bound in your Sway config, which also needs a window rule for the menu. Thanks to [@TimotheeDvt](https://github.com/TimotheeDvt) for the contribution!
 - Added a **global shortcut which temporarily disables all other shortcuts** of Kando or re-enables them. It does the same as the corresponding tray menu entry and can be configured in the General Settings right below "Lazy initialization". Thanks to [@steoty](https://github.com/steoty) for this contribution!
 - The parent branches of the Neon Lights theme are now faded out, making it easier to distinguish the active path from older branches.
 - Added an option to use the **native title bar** for the settings window. This is useful on desktop environments where Kando's own window buttons do not match the configured button layout. The option can be enabled in the General Settings. Thanks to [@chiradeep-varma](https://github.com/chiradeep-varma) for this contribution!
@@ -35,12 +36,14 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Added a **command prefix** to the Advanced Menu Options in the General Settings. It is put in front of all commands which are executed by menu items. This can be used, for instance, to launch all apps with `uwsm app --`. Individual commands can ignore the prefix. Thanks to [@jssrom](https://github.com/jssrom) for this contribution!
 - Added an **SF Symbols icon theme on macOS**. It contains all symbols which are available on your macOS version and draws them in the text color of the menu theme. Thanks to [@tncraft2011-webdeveloper](https://github.com/tncraft2011-webdeveloper) for this contribution!
 - Added an **All Icons** entry to the icon picker. It shows the icons of all themes at once, so you can search for an icon without switching between the themes. Thanks to [@joshsegatt](https://github.com/joshsegatt) for this contribution!
+- Added an option on Windows to **prevent stuttering in borderless-windowed games** on G-Sync or other variable refresh rate (VRR) displays. If enabled, the menu window is fully hidden when not in use. It is disabled by default and can be enabled in the General Settings.
 
 ### :wrench: Changed
 
 - On macOS, the Simulate Hotkey and the Execute Macro actions now show `OptionLeft` and `CommandLeft` instead of `AltLeft` and `MetaLeft`. The stored key codes are unchanged. Thanks to [@skanpaul](https://github.com/skanpaul) for this contribution!
 - The default file names of backups created in the General Settings now **contain the current date and time**. Also, the backup and restore dialogs now open in the directory which was used for the last backup. Thanks to [@tiepviet](https://github.com/tiepviet) for the contribution!
 - Recording a macro no longer clears the already recorded keys. New keys are now inserted at the cursor position, so a long macro can be recorded piece by piece. Thanks to [@emirmrkaljevic](https://github.com/emirmrkaljevic) for the contribution!
+- The search field of the app picker is now focused when the picker opens, so you can start typing right away.
 - Updated many dependencies to their latest versions. Feel free to report any issues you encounter!
 - Many translation updates: **Thanks to all the contributors!**
 
@@ -51,6 +54,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 
 ### :bug: Fixed
 
+- Fixed an issue where a menu item with a fixed angle could become impossible to select if it pointed in the same direction as the parent link. Thanks to [@MohitDesabathina](https://github.com/MohitDesabathina) for this fix!
 - Fixed an issue on macOS where opening a menu switched to a different desktop after a fullscreen application had been closed or had left fullscreen mode. Thanks to [@uhuwu](https://github.com/uhuwu) for this fix!
 - Made sure that older menu branches are always drawn below newer ones. Thanks to [@nruir](https://github.com/nruir) for this fix!
 - Settings now selects the last opened menu even when multiple menus share the same name. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for this fix!
@@ -72,6 +76,8 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Fixed an issue where a shortcut which was changed while a menu was open did not work until Kando was restarted or the menus were changed again. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
 - Fixed an issue on Hyprland where the menu was not shown at the pointer position if a text scaling factor other than 1 was set. Thanks to [@Jvc0n](https://github.com/Jvc0n) for the fix!
 - Fixed an issue on macOS where some menu-bar apps such as BetterDisplay or OneDrive were missing from the list of installed applications. Thanks to [@skanpaul](https://github.com/skanpaul) for the fix!
+- Fixed an issue where menu conditions and the Focus Window action failed if an app name or window name started with a slash but was not a valid regular expression, for instance `/home/zel/downloads`. Such conditions are now matched as plain text. Thanks to [@RubberDuck-OpenSourceTeam](https://github.com/RubberDuck-OpenSourceTeam) for the fix!
+- Fixed an issue on macOS where the settings window was sent behind the previous application when an automatically hidden menu bar was revealed. Kando now appears in the Dock while the settings window is open.
 
 ## [Kando 3.0.1](https://github.com/kando-menu/kando/releases/tag/v3.0.1)
 

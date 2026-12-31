@@ -121,6 +121,35 @@ describe('general settings migration to V2', () => {
     });
   });
 
+  describe('windowsVrrWorkaround', () => {
+    it('defaults to disabled for V1 and V2 settings', () => {
+      for (const version of ['3.0.1', '3.1.0']) {
+        expect(loadGeneralSettings({ version }).settings.windowsVrrWorkaround).to.equal(
+          false
+        );
+      }
+    });
+
+    it('preserves the enabled value in V2 settings', () => {
+      const { settings } = loadGeneralSettings({
+        version: '3.1.0',
+        windowsVrrWorkaround: true,
+      });
+      expect(
+        loadGeneralSettings(JSON.parse(JSON.stringify(settings))).settings
+          .windowsVrrWorkaround
+      ).to.equal(true);
+    });
+
+    it('ignores the V2-only property in V1 settings', () => {
+      const { settings } = loadGeneralSettings({
+        version: '3.0.1',
+        windowsVrrWorkaround: true,
+      });
+      expect(settings.windowsVrrWorkaround).to.equal(false);
+    });
+  });
+
   describe('toggleShortcutsShortcut', () => {
     const shortcut = 'Control+Shift+K';
 
