@@ -12,6 +12,7 @@ import i18next from 'i18next';
 import DBus from 'dbus-native';
 
 import { LinuxBackend } from '../../backend';
+import { ShortcutBindingError } from '../../../backend';
 import { KeySequence, WindowDescription } from '../../../../../common';
 import { mapKeys } from '../../../../../common/key-codes';
 import { screen } from 'electron';
@@ -226,16 +227,16 @@ export class GnomeBackend extends LinuxBackend {
     }
 
     // Bind the new shortcuts.
-    let success = true;
+    const failed: string[] = [];
     for (const shortcut of shortcutsToBind) {
       if (!(await this.interface!.BindShortcut(this.toGdkShortcut(shortcut)))) {
-        success = false;
+        failed.push(shortcut);
       }
     }
 
     // If any of the shortcuts could not be bound, we throw an error.
-    if (!success) {
-      throw new Error('Invalid shortcut or it is already in use.');
+    if (failed.length > 0) {
+      throw new ShortcutBindingError('Invalid shortcut or it is already in use.', failed);
     }
   }
 

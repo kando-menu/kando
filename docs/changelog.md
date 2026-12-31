@@ -36,6 +36,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Added a **command prefix** to the Advanced Menu Options in the General Settings. It is put in front of all commands which are executed by menu items. This can be used, for instance, to launch all apps with `uwsm app --`. Individual commands can ignore the prefix. Thanks to [@jssrom](https://github.com/jssrom) for this contribution!
 - Added an **SF Symbols icon theme on macOS**. It contains all symbols which are available on your macOS version and draws them in the text color of the menu theme. Thanks to [@tncraft2011-webdeveloper](https://github.com/tncraft2011-webdeveloper) for this contribution!
 - Added an option on Windows to **prevent stuttering in borderless-windowed games** on G-Sync or other variable refresh rate (VRR) displays. If enabled, the menu window is fully hidden when not in use. It is disabled by default and can be enabled in the General Settings.
+- On Windows, **shortcuts of conditional menus are now only bound while their menu could be opened**. In all other situations, the focused application receives them. For instance, a shortcut for a Photoshop menu is no longer swallowed in other applications. Note that for screen area conditions, pressing the shortcut right after the pointer has entered the area can still send it to the focused application.
 
 ### :wrench: Changed
 

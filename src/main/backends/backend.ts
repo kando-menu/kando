@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: MIT
 
 import { EventEmitter } from 'events';
-import { globalShortcut } from 'electron';
+import { globalShortcut, screen } from 'electron';
 import lodash from 'lodash';
 import mime from 'mime-types';
 
@@ -21,8 +21,26 @@ import {
   AppDescription,
   WindowDescription,
   GeneralSettings,
+  Vec2,
 } from '../../common';
 import { Settings } from '../settings';
+import { ScreenArea } from '../utils/menu-conditions';
+import { PointerAreaPoller } from '../utils/pointer-area-poller';
+
+/** This is thrown by backends if some shortcuts could not be bound. */
+export class ShortcutBindingError extends Error {
+  /**
+   * @param message A description of the error.
+   * @param shortcuts The shortcuts which could not be bound.
+   */
+  constructor(
+    message: string,
+    public readonly shortcuts: string[]
+  ) {
+    super(message);
+    this.name = 'ShortcutBindingError';
+  }
+}
 
 /**
  * This abstract class must be extended by all backends. A backend is responsible for
@@ -32,7 +50,8 @@ import { Settings } from '../settings';
  * to get information about the currently focused window.
  *
  * If a global shortcut is activated, it will emit the 'shortcutPressed' event with the
- * activated shortcut as the first argument.
+ * activated shortcut as the first argument. While windows are watched with
+ * watchWindows(), it emits the 'windowChanged' event without arguments.
  *
  * See index.ts for information about how the backend is selected.
  */
@@ -55,6 +74,12 @@ export abstract class Backend extends EventEmitter {
    * stay bound, else it would not be possible to re-enable the shortcuts with it.
    */
   private uninhibitableShortcuts: string[] = [];
+
+  /** Resolves once all queued calls of onShortcutsChanged() are done. */
+  private shortcutUpdates: Promise<void> = Promise.resolve();
+
+  /** This is used to watch screen areas. */
+  private pointerAreaPoller = new PointerAreaPoller(() => this.getPointerPosition());
 
   /**
    * Each backend must provide some basic information about the backend. See IBackendInfo
@@ -239,6 +264,65 @@ export abstract class Backend extends EventEmitter {
   }
 
   /**
+   * Returns whether this backend can report changes of the focused window. If it does,
+   * only those shortcuts are bound for which a menu could currently be opened. Else all
+   * shortcuts are bound all the time.
+   *
+   * @returns True if watchWindows() is implemented.
+   */
+  public supportsContextualShortcuts(): boolean {
+    return false;
+  }
+
+  /**
+   * Starts watching the focused window. A previous watch is replaced. The backend emits
+   * the 'windowChanged' event whenever another window is focused and, if requested,
+   * whenever the title of the focused window changes. The new values can then be read
+   * with getWMInfo().
+   *
+   * @param options Whether window titles have to be watched as well.
+   * @returns A promise which resolves to false if titles were requested but cannot be
+   *   watched. App changes are reported in this case nevertheless.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  public async watchWindows(options: { titles: boolean }): Promise<boolean> {
+    throw new Error('This backend cannot watch windows.');
+  }
+
+  /** Stops watching the focused window. */
+  public async unwatchWindows(): Promise<void> {}
+
+  /**
+   * Returns the current pointer position. It has to use the same coordinate system as
+   * pointerX and pointerY of getWMInfo().
+   *
+   * @returns A promise which resolves to the pointer position.
+   */
+  public async getPointerPosition(): Promise<Vec2> {
+    return screen.getCursorScreenPoint();
+  }
+
+  /**
+   * Starts watching whether the pointer is inside of the given screen areas. A previous
+   * watch is replaced.
+   *
+   * @param areas The screen areas to watch.
+   * @param onChange Called once the pointer state is known and then whenever it changes.
+   *   It receives for each area whether the pointer is inside of it.
+   */
+  public async watchPointerAreas(
+    areas: ScreenArea[],
+    onChange: (inside: boolean[]) => void
+  ): Promise<void> {
+    this.pointerAreaPoller.start(areas, onChange);
+  }
+
+  /** Stops watching screen areas. */
+  public async unwatchPointerAreas(): Promise<void> {
+    this.pointerAreaPoller.stop();
+  }
+
+  /**
    * This binds the given shortcuts globally. What the shortcut strings look like depends
    * on the backend:
    *
@@ -263,7 +347,7 @@ export abstract class Backend extends EventEmitter {
       this.boundShortcuts = shortcuts;
       const currentEffectiveShortcuts = this.getEffectiveShortcuts();
 
-      await this.onShortcutsChanged(
+      await this.queueShortcutUpdate(
         shortcuts,
         previousShortcuts,
         currentEffectiveShortcuts,
@@ -297,7 +381,7 @@ export abstract class Backend extends EventEmitter {
     this.inhibitedShortcuts.set(inhibitionID, shortcut);
     const currentEffectiveShortcuts = this.getEffectiveShortcuts();
 
-    await this.onShortcutsChanged(
+    await this.queueShortcutUpdate(
       this.boundShortcuts,
       this.boundShortcuts,
       currentEffectiveShortcuts,
@@ -338,7 +422,7 @@ export abstract class Backend extends EventEmitter {
 
     // This only changes something if all shortcuts are currently inhibited.
     if (!lodash.isEqual(previousEffectiveShortcuts, currentEffectiveShortcuts)) {
-      await this.onShortcutsChanged(
+      await this.queueShortcutUpdate(
         this.boundShortcuts,
         this.boundShortcuts,
         currentEffectiveShortcuts,
@@ -364,7 +448,7 @@ export abstract class Backend extends EventEmitter {
     this.inhibitedShortcuts.delete(inhibitionID);
     const currentEffectiveShortcuts = this.getEffectiveShortcuts();
 
-    await this.onShortcutsChanged(
+    await this.queueShortcutUpdate(
       this.boundShortcuts,
       this.boundShortcuts,
       currentEffectiveShortcuts,
@@ -442,6 +526,21 @@ export abstract class Backend extends EventEmitter {
    * @returns A promise which resolves when the key sequence has been simulated.
    */
   protected abstract simulateKeysImpl(keys: KeySequence): Promise<void>;
+
+  /**
+   * Calls onShortcutsChanged() once all previous calls of it are done, so that two calls
+   * never overlap. A failed call does not affect the following ones.
+   *
+   * @param arguments_ The arguments of onShortcutsChanged().
+   * @returns A promise which resolves or rejects like the call of onShortcutsChanged().
+   */
+  private queueShortcutUpdate(...arguments_: Parameters<Backend['onShortcutsChanged']>) {
+    const update = this.shortcutUpdates.then(() =>
+      this.onShortcutsChanged(...arguments_)
+    );
+    this.shortcutUpdates = update.catch(() => {});
+    return update;
+  }
 
   /**
    * A helper method which returns whether the given shortcut is currently inhibited.

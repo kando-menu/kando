@@ -14,13 +14,24 @@ import fsExtra from 'fs-extra';
 import mime from 'mime-types';
 import path from 'path';
 import json5 from 'json5';
-import { ipcMain, shell, Tray, Menu, app, nativeTheme, dialog } from 'electron';
+import {
+  ipcMain,
+  shell,
+  Tray,
+  Menu,
+  app,
+  nativeTheme,
+  dialog,
+  powerMonitor,
+} from 'electron';
 import i18next from 'i18next';
 import type { ParseKeys } from 'i18next';
 
 import { MenuWindow } from './menu-window';
 import { SettingsWindow } from './settings-window';
+import { ShortcutManager } from './shortcut-manager';
 import { Backend } from './backends';
+import { ShortcutBindingError } from './backends/backend';
 import {
   MenuItem,
   Menu as MenuType,
@@ -123,8 +134,14 @@ export class KandoApp {
   /** Set to a value > 0 if shortcuts are currently inhibited. */
   private inhibitAllShortcutsID = 0;
 
-  /** This flag is used to determine if the bindShortcuts() method is currently running. */
-  private bindingShortcuts = false;
+  /** This binds the shortcuts of the menus. It is created in init(). */
+  private shortcutManager?: ShortcutManager;
+
+  /**
+   * Shortcuts which could not be bound and for which a notification has been shown. It is
+   * cleared when the shortcut settings change.
+   */
+  private reportedShortcuts = new Set<string>();
 
   /**
    * Set when the settings window loaded the system icons. The backend may have found new
@@ -232,6 +249,25 @@ export class KandoApp {
 
   /** This is called when the app is started. It initializes the backend and the window. */
   public async init() {
+    // This has to be created first, as it is used when a menu is shown.
+    this.shortcutManager = new ShortcutManager(
+      this.backend,
+      () => ({
+        menus: this.menuSettings.get('menus').map((menu) => ({
+          trigger: this.getTrigger(menu),
+          conditions: menu.conditions,
+        })),
+        toggle: this.getToggleShortcutsShortcut(),
+      }),
+      (error) => this.onShortcutBindingError(error)
+    );
+
+    // Conditional shortcuts are not updated while the system cannot be used.
+    powerMonitor.on('suspend', () => this.shortcutManager.setPaused('suspend', true));
+    powerMonitor.on('resume', () => this.shortcutManager.setPaused('suspend', false));
+    powerMonitor.on('lock-screen', () => this.shortcutManager.setPaused('lock', true));
+    powerMonitor.on('unlock-screen', () => this.shortcutManager.setPaused('lock', false));
+
     this.backend.on('shortcutPressed', async (trigger) => {
       // The shortcut for toggling all shortcuts takes priority over the menu shortcuts.
       if (trigger === this.getToggleShortcutsShortcut()) {
@@ -258,6 +294,7 @@ export class KandoApp {
     // This is also safe while a menu is shown, as the backend keeps the currently
     // inhibited shortcuts unbound.
     this.menuSettings.onChange('menus', async () => {
+      this.reportedShortcuts.clear();
       await this.bindShortcuts();
       this.updateTrayMenu();
     });
@@ -265,6 +302,7 @@ export class KandoApp {
     // The shortcut for toggling all shortcuts is bound together with the menu shortcuts.
     // So we need to rebind the shortcuts if it changes.
     this.generalSettings.onChange('toggleShortcutsShortcut', async () => {
+      this.reportedShortcuts.clear();
       await this.bindShortcuts();
     });
 
@@ -357,6 +395,7 @@ export class KandoApp {
     this.settingsWindow?.destroy();
 
     if (this.backend != null) {
+      await this.shortcutManager?.dispose();
       await this.backend.deinit();
     }
 
@@ -455,6 +494,21 @@ export class KandoApp {
   /** @returns True if the settings dialog is currently visible. */
   public isSettingsDialogVisible() {
     return this.settingsWindow?.isVisible();
+  }
+
+  /**
+   * Has to be called when the menu window is shown or hidden. While it is visible,
+   * conditional shortcuts are not updated, as the focused window is Kando itself.
+   *
+   * @param visible Whether the menu window is visible.
+   */
+  public setMenuVisible(visible: boolean) {
+    this.shortcutManager?.setPaused('menu', visible);
+  }
+
+  /** Reads the focused window again and updates the conditional shortcuts. */
+  public refreshShortcuts() {
+    this.shortcutManager?.refresh();
   }
 
   /**
@@ -1540,43 +1594,33 @@ export class KandoApp {
   }
 
   /**
-   * This binds the shortcuts for all menus. It will unbind all shortcuts first. This
-   * method is called once initially and then whenever the settings change.
+   * This binds the shortcuts of the menus. It is called once initially and then whenever
+   * the settings change.
    */
-  private async bindShortcuts() {
-    // This async function should not be run twice at the same time.
-    if (this.bindingShortcuts) {
-      return;
+  private bindShortcuts() {
+    return this.shortcutManager.update();
+  }
+
+  /**
+   * Shows a notification if shortcuts could not be bound. Shortcuts which could not be
+   * bound before are only reported once.
+   *
+   * @param error The error which was thrown while binding the shortcuts.
+   */
+  private onShortcutBindingError(error: unknown) {
+    if (error instanceof ShortcutBindingError) {
+      if (error.shortcuts.every((s) => this.reportedShortcuts.has(s))) {
+        return;
+      }
+
+      error.shortcuts.forEach((s) => this.reportedShortcuts.add(s));
     }
 
-    this.bindingShortcuts = true;
-
-    // First, we collect all shortcuts / shortcut IDs of all menus.
-    let shortcuts = this.menuSettings.get('menus').map((menu) => this.getTrigger(menu));
-
-    // The shortcut for toggling all shortcuts is bound as well. It must not be affected
-    // when all shortcuts are inhibited, else it could not be used to re-enable them.
-    const toggleShortcut = this.getToggleShortcutsShortcut();
-    shortcuts.push(toggleShortcut);
-
-    // Make them unique.
-    shortcuts = Array.from(new Set(shortcuts)).filter((trigger) => trigger !== '');
-
-    // Finally, we bind the shortcuts.
-    try {
-      await this.backend.setUninhibitableShortcuts(
-        toggleShortcut ? [toggleShortcut] : []
-      );
-      await this.backend.bindShortcuts(shortcuts);
-    } catch (error) {
-      Notification.show({
-        title: 'Failed to bind shortcut',
-        message: error instanceof Error ? error.message : error,
-        type: 'error',
-      });
-    }
-
-    this.bindingShortcuts = false;
+    Notification.show({
+      title: 'Failed to bind shortcut',
+      message: error instanceof Error ? error.message : String(error),
+      type: 'error',
+    });
   }
 
   /**

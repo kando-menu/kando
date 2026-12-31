@@ -327,4 +327,45 @@ describe('Shortcut inhibition: toggle shortcut scenarios', () => {
       expect(backend.effectiveShortcuts).to.deep.equal(['Ctrl+Space']);
     });
   });
+
+  describe('overlapping updates', () => {
+    // Records when each update starts and ends. The first one can be made to fail.
+    class SlowBackend extends TestBackend {
+      public log: string[] = [];
+      public failNext = false;
+
+      protected override async onShortcutsChanged(currentShortcuts: string[]) {
+        const fail = this.failNext;
+        this.failNext = false;
+
+        this.log.push(`start ${currentShortcuts}`);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        this.log.push(`end ${currentShortcuts}`);
+
+        if (fail) {
+          throw new Error('Failed');
+        }
+      }
+    }
+
+    it('should run updates one after the other and in order', async () => {
+      const slow = new SlowBackend();
+      await Promise.all([slow.bindShortcuts(['A']), slow.bindShortcuts(['B'])]);
+
+      expect(slow.log).to.deep.equal(['start A', 'end A', 'start B', 'end B']);
+    });
+
+    it('should not block updates after a failed one', async () => {
+      const slow = new SlowBackend();
+      slow.failNext = true;
+      const [first, second] = await Promise.allSettled([
+        slow.bindShortcuts(['A']),
+        slow.bindShortcuts(['B']),
+      ]);
+
+      expect(first.status).to.equal('rejected');
+      expect(second.status).to.equal('fulfilled');
+      expect(slow.log).to.deep.equal(['start A', 'end A', 'start B', 'end B']);
+    });
+  });
 });

@@ -14,8 +14,8 @@
 #include <napi.h>
 
 /**
- * This class allows moving the mouse pointer, simulating key presses, and getting the
- * active window's name and app on Windows.
+ * This class allows moving the mouse pointer, simulating key presses, getting the active
+ * window's name and app, and watching for changes of the active window on Windows.
  */
 class Native : public Napi::Addon<Native> {
  public:
@@ -52,6 +52,26 @@ class Native : public Napi::Addon<Native> {
    *            no arguments.
    */
   Napi::Value getWMInfo(const Napi::CallbackInfo& info);
+
+  /**
+   * This function is called when the watchWindows function is called from JavaScript. It
+   * calls the given function whenever another window is focused and, if requested,
+   * whenever the title of the focused window changes. A previous watch is replaced. It
+   * throws a JavaScript exception if the foreground window cannot be watched.
+   *
+   * @param info The arguments passed to the watchWindows function. It should contain a
+   *             boolean which indicates whether titles should be watched and a function.
+   */
+  void watchWindows(const Napi::CallbackInfo& info);
+
+  /**
+   * This function is called when the unwatchWindows function is called from JavaScript.
+   * It stops watching windows. It is safe to call if windows are not watched.
+   *
+   * @param info The arguments passed to the unwatchWindows function. It should contain
+   *             no arguments.
+   */
+  void unwatchWindows(const Napi::CallbackInfo& info);
 
   /**
    * This function is called when the getOpenWindows function is called from JavaScript.

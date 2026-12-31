@@ -82,9 +82,31 @@ export class WindowsBackend extends Backend {
       });
   }
 
-  /** We only need to unbind all shortcuts when the backend is destroyed. */
+  /** We need to stop watching windows and unbind all shortcuts. */
   public override async deinit(): Promise<void> {
+    await this.unwatchWindows();
     await this.bindShortcuts([]);
+  }
+
+  /** Changes of the focused window can be watched on Windows. */
+  public override supportsContextualShortcuts() {
+    return true;
+  }
+
+  /**
+   * Uses WinEvent hooks via the native addon to watch the focused window.
+   *
+   * @param options Whether window titles have to be watched as well.
+   * @returns A promise which resolves to true, as titles can always be watched.
+   */
+  public override async watchWindows({ titles }: { titles: boolean }) {
+    native.watchWindows(titles, () => this.emit('windowChanged'));
+    return true;
+  }
+
+  /** Stops watching the focused window. */
+  public override async unwatchWindows() {
+    native.unwatchWindows();
   }
 
   /**

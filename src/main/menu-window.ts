@@ -25,8 +25,8 @@ import {
 } from '../common';
 import { IPCCallback } from '../common/ipc';
 import * as math from '../common/math';
+import { getConditionScore } from './utils/menu-conditions';
 import { getMenuGeometry } from './utils/menu-geometry';
-import { testStringCondition } from './utils/string-condition';
 import { WorkflowExecutor } from './workflow-executor';
 import { KandoApp } from './app';
 
@@ -280,6 +280,9 @@ export class MenuWindow extends BrowserWindow {
     // If no menu was found, we can stop here.
     if (!menu) {
       console.log('No menu was found for the current conditions: ', info);
+
+      // The shortcut should not have been bound in this context.
+      this.kando.refreshShortcuts();
       return;
     }
 
@@ -383,6 +386,9 @@ export class MenuWindow extends BrowserWindow {
 
   /** This shows the window. */
   public override show() {
+    // This has to happen first, as showing the window changes the focused window.
+    this.kando.setMenuVisible(true);
+
     // Cancel any ongoing window-hiding.
     if (this.hideTimeout) {
       clearTimeout(this.hideTimeout);
@@ -551,6 +557,9 @@ export class MenuWindow extends BrowserWindow {
 
         this.hideTimeout = null;
 
+        // Only now, the window is not visible anymore.
+        this.kando.setMenuVisible(false);
+
         resolve();
       }, this.kando.getGeneralSettings().get().fadeOutDuration);
     });
@@ -629,54 +638,8 @@ export class MenuWindow extends BrowserWindow {
         }
       }
 
-      // If no conditions are given, we can stop here. The menu is a solid candidate.
-      if (!menu.conditions) {
-        return;
-      }
-
-      // And we start with appName condition check (we know conditions is not null).
-      // If appName condition does not exists we skip it.
-      if (menu.conditions.appName) {
-        if (testStringCondition(menu.conditions.appName, info.appName)) {
-          scores[index] += 1;
-        } else {
-          scores[index] = 0;
-          return;
-        }
-      }
-
-      // We do the same for windowName condition.
-      if (menu.conditions.windowName) {
-        if (testStringCondition(menu.conditions.windowName, info.windowName)) {
-          scores[index] += 1;
-        } else {
-          scores[index] = 0;
-          return;
-        }
-      }
-
-      // And for screenArea condition.
-      if (
-        menu.conditions.screenArea?.xMin != null ||
-        menu.conditions.screenArea?.xMax != null ||
-        menu.conditions.screenArea?.yMin != null ||
-        menu.conditions.screenArea?.yMax != null
-      ) {
-        const condition = menu.conditions.screenArea;
-
-        // We check if cursor is in the specified range.
-        if (
-          (condition.xMin == null || info.pointerX >= condition.xMin) &&
-          (condition.xMax == null || info.pointerX <= condition.xMax) &&
-          (condition.yMin == null || info.pointerY >= condition.yMin) &&
-          (condition.yMax == null || info.pointerY <= condition.yMax)
-        ) {
-          scores[index] += 1;
-        } else {
-          scores[index] = 0;
-          return;
-        }
-      }
+      const score = getConditionScore(menu.conditions, info);
+      scores[index] = score === null ? 0 : scores[index] + score;
     });
 
     // Find the highest score.

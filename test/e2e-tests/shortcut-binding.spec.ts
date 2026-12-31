@@ -50,3 +50,31 @@ test('a shortcut changed while a menu is open gets bound', async ({ kando }) => 
   expect(await kando.isShortcutBound(OLD_SHORTCUT)).toBe(false);
   expect(kando.errors).toEqual([]);
 });
+
+test.describe('conditional shortcuts', () => {
+  test.skip(process.platform !== 'win32', 'Not implemented on this platform yet.');
+
+  test.use({
+    seed: {
+      ...simpleSeed,
+      menus: [
+        {
+          ...simpleMenus[0],
+          shortcut: OLD_SHORTCUT,
+          conditions: { appName: 'kando-e2e-no-such-app' },
+        },
+        {
+          root: { ...simpleMenus[0].root, name: 'E2E Menu 2' },
+          shortcut: NEW_SHORTCUT,
+        },
+      ],
+    },
+  });
+
+  test('a shortcut whose conditions cannot match is not bound', async ({ kando }) => {
+    // Both shortcuts are bound at once, so this one tells that the decision has been made.
+    await expect.poll(() => kando.isShortcutBound(NEW_SHORTCUT)).toBe(true);
+    expect(await kando.isShortcutBound(OLD_SHORTCUT)).toBe(false);
+    expect(kando.errors).toEqual([]);
+  });
+});

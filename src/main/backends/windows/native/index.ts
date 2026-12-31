@@ -16,6 +16,18 @@ export type Native = {
   getWMInfo(): { app: string; window: string; pointerX: number; pointerY: number };
 
   /**
+   * Starts watching the focused window. A previous watch is replaced. This throws an
+   * error if the focused window cannot be watched.
+   *
+   * @param titles If true, title changes of the focused window are reported as well.
+   * @param callback Called whenever the focused window or its title changes.
+   */
+  watchWindows(titles: boolean, callback: () => void): void;
+
+  /** Stops watching the focused window. */
+  unwatchWindows(): void;
+
+  /**
    * Returns an array of all currently open windows, each with an 'app' (executable name)
    * and a 'window' (window title) property.
    */

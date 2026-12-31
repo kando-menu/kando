@@ -19,6 +19,7 @@
 #include <shobjidl.h>
 #include <windows.h>
 
+#include <cstring>
 #include <sstream>
 #include <utility>
 #include <vector>
@@ -220,6 +221,92 @@ BOOL CALLBACK enumerateWindowsForFocus(HWND hwnd, LPARAM lParam) {
 
   return TRUE;
 }
+
+// Returns the foreground window which is reported to the conditions of menus.
+HWND getReportedForegroundWindow() {
+  HWND window = GetForegroundWindow();
+
+  // Dialogs and tool windows report the visible window they belong to, so that conditions
+  // for the main window still apply while they are focused. Hidden owners are not used.
+  HWND owner = GetWindow(window, GW_OWNER);
+  while (owner && IsWindowVisible(owner)) {
+    window = owner;
+    owner  = GetWindow(window, GW_OWNER);
+  }
+
+  return window;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////
+
+// The state of the window watcher. It has to be static, as hook callbacks do not receive
+// any user data. The hooks are delivered through the message loop of the thread which
+// installed them, which is Electron's main thread.
+static Napi::ThreadSafeFunction sWindowCallback;
+static bool                     sWatchTitles    = false;
+static HWINEVENTHOOK            sForegroundHook = nullptr;
+static HWINEVENTHOOK            sMinimizeHook   = nullptr;
+static HWINEVENTHOOK            sTitleHook      = nullptr;
+
+void unhook(HWINEVENTHOOK& hook) {
+  if (hook) {
+    UnhookWinEvent(hook);
+    hook = nullptr;
+  }
+}
+
+void CALLBACK onTitleEvent(
+    HWINEVENTHOOK, DWORD, HWND hwnd, LONG idObject, LONG idChild, DWORD, DWORD) {
+  // Name changes are also reported for controls and other windows of the process.
+  if (idObject == OBJID_WINDOW && idChild == CHILDID_SELF &&
+      hwnd == getReportedForegroundWindow()) {
+    sWindowCallback.NonBlockingCall();
+  }
+}
+
+// Watches title changes of the process which owns the foreground window. Watching all
+// processes would wake up Kando much more often.
+void updateTitleHook() {
+  unhook(sTitleHook);
+
+  HWND  window = getReportedForegroundWindow();
+  DWORD pid    = 0;
+  GetWindowThreadProcessId(window, &pid);
+
+  // Without a window there is nothing to watch. Note that a process ID of zero would
+  // watch all processes.
+  if (!sWatchTitles || pid == 0) {
+    return;
+  }
+
+  // Classic console windows report the process of the program which runs in them, but
+  // their events are sent by conhost.exe. Hence, we have to watch all processes while
+  // such a window is focused.
+  char className[32] = {};
+  GetClassNameA(window, className, sizeof(className));
+  if (strcmp(className, "ConsoleWindowClass") == 0) {
+    pid = 0;
+  }
+
+  sTitleHook = SetWinEventHook(EVENT_OBJECT_NAMECHANGE, EVENT_OBJECT_NAMECHANGE, nullptr,
+      onTitleEvent, pid, 0, WINEVENT_OUTOFCONTEXT);
+}
+
+void CALLBACK onForegroundEvent(HWINEVENTHOOK, DWORD, HWND, LONG, LONG, DWORD, DWORD) {
+  updateTitleHook();
+  sWindowCallback.NonBlockingCall();
+}
+
+void stopWatchingWindows() {
+  unhook(sForegroundHook);
+  unhook(sMinimizeHook);
+  unhook(sTitleHook);
+
+  if (sWindowCallback) {
+    sWindowCallback.Release();
+    sWindowCallback = Napi::ThreadSafeFunction();
+  }
+}
 } // namespace
 
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -230,6 +317,8 @@ Native::Native(Napi::Env env, Napi::Object exports) {
           InstanceMethod("movePointer", &Native::movePointer),
           InstanceMethod("simulateKey", &Native::simulateKey),
           InstanceMethod("getWMInfo", &Native::getWMInfo),
+          InstanceMethod("watchWindows", &Native::watchWindows),
+          InstanceMethod("unwatchWindows", &Native::unwatchWindows),
           InstanceMethod("getOpenWindows", &Native::getOpenWindows),
           InstanceMethod("focusWindow", &Native::focusWindow),
           InstanceMethod("fixAcrylicEffect", &Native::fixAcrylicEffect),
@@ -287,15 +376,7 @@ Napi::Value Native::getWMInfo(const Napi::CallbackInfo& info) {
   Napi::Env    env = info.Env();
   Napi::Object obj = Napi::Object::New(env);
 
-  HWND foreground_window = GetForegroundWindow();
-
-  // Dialogs and tool windows report the visible window they belong to, so that conditions
-  // for the main window still apply while they are focused. Hidden owners are not used.
-  HWND owner = GetWindow(foreground_window, GW_OWNER);
-  while (owner && IsWindowVisible(owner)) {
-    foreground_window = owner;
-    owner             = GetWindow(foreground_window, GW_OWNER);
-  }
+  HWND foreground_window = getReportedForegroundWindow();
 
   std::string appName;
   std::string windowName;
@@ -313,6 +394,46 @@ Napi::Value Native::getWMInfo(const Napi::CallbackInfo& info) {
   }
 
   return obj;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////
+
+void Native::watchWindows(const Napi::CallbackInfo& info) {
+  Napi::Env env = info.Env();
+  if (info.Length() < 2 || !info[0].IsBoolean() || !info[1].IsFunction()) {
+    Napi::TypeError::New(env, "Boolean and Function expected")
+        .ThrowAsJavaScriptException();
+    return;
+  }
+
+  stopWatchingWindows();
+
+  sWatchTitles    = info[0].As<Napi::Boolean>().Value();
+  sWindowCallback = Napi::ThreadSafeFunction::New(
+      env, info[1].As<Napi::Function>(), "KandoWindowWatcher", 0, 1);
+
+  // Our own windows are reported as well, as the settings window is treated like any
+  // other window.
+  sForegroundHook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND,
+      nullptr, onForegroundEvent, 0, 0, WINEVENT_OUTOFCONTEXT);
+
+  if (!sForegroundHook) {
+    stopWatchingWindows();
+    Napi::Error::New(env, "Failed to watch the foreground window!")
+        .ThrowAsJavaScriptException();
+    return;
+  }
+
+  sMinimizeHook = SetWinEventHook(EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZEEND,
+      nullptr, onForegroundEvent, 0, 0, WINEVENT_OUTOFCONTEXT);
+
+  updateTitleHook();
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////
+
+void Native::unwatchWindows(const Napi::CallbackInfo& info) {
+  stopWatchingWindows();
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
