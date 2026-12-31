@@ -41,6 +41,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - On macOS, the Simulate Hotkey and the Execute Macro actions now show `OptionLeft` and `CommandLeft` instead of `AltLeft` and `MetaLeft`. The stored key codes are unchanged. Thanks to [@skanpaul](https://github.com/skanpaul) for this contribution!
 - The default file names of backups created in the General Settings now **contain the current date and time**. Also, the backup and restore dialogs now open in the directory which was used for the last backup. Thanks to [@tiepviet](https://github.com/tiepviet) for the contribution!
 - Recording a macro no longer clears the already recorded keys. New keys are now inserted at the cursor position, so a long macro can be recorded piece by piece. Thanks to [@emirmrkaljevic](https://github.com/emirmrkaljevic) for the contribution!
+- The search field of the app picker is now focused when the picker opens, so you can start typing right away.
 - Updated many dependencies to their latest versions. Feel free to report any issues you encounter!
 - Many translation updates: **Thanks to all the contributors!**
 
