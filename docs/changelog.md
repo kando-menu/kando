@@ -75,6 +75,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Fixed an issue where a shortcut which was changed while a menu was open did not work until Kando was restarted or the menus were changed again. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
 - Fixed an issue on Hyprland where the menu was not shown at the pointer position if a text scaling factor other than 1 was set. Thanks to [@Jvc0n](https://github.com/Jvc0n) for the fix!
 - Fixed an issue on macOS where some menu-bar apps such as BetterDisplay or OneDrive were missing from the list of installed applications. Thanks to [@skanpaul](https://github.com/skanpaul) for the fix!
+- Fixed an issue where menu conditions and the Focus Window action failed if an app name or window name started with a slash but was not a valid regular expression, for instance `/home/zel/downloads`. Such conditions are now matched as plain text. Thanks to [@RubberDuck-OpenSourceTeam](https://github.com/RubberDuck-OpenSourceTeam) for the fix!
 - Fixed an issue on macOS where the settings window was sent behind the previous application when an automatically hidden menu bar was revealed. Kando now appears in the Dock while the settings window is open.
 
 ## [Kando 3.0.1](https://github.com/kando-menu/kando/releases/tag/v3.0.1)
