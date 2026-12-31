@@ -357,7 +357,6 @@ export default interface Resources {
           "fixed-position-x-placeholder": "X",
           "fixed-position-y-placeholder": "Y",
           "general-settings-dialog": {
-              "achievements": "Achievements",
               "advanced-menu-options": "Advanced Menu Options",
               "advanced-menu-options-note": "Usually, you can leave these settings at their default values.",
               "app-settings": "Application Settings",
@@ -408,7 +407,6 @@ export default interface Resources {
               "hidden": "Hidden",
               "hide-on-focus-out": "Hide menu when focus is lost",
               "hide-on-focus-out-info": "The menu will be hidden when you switch focus to another application.",
-              "input-options": "Input Options",
               "interaction-modes": "Interaction Modes",
               "invisible-settings-button": "Invisible settings button",
               "invisible-settings-button-info": "You can still use the button, it will appear when you move the mouse over it.",
@@ -502,7 +500,8 @@ export default interface Resources {
               "wlroots-pointer-get-timeout-mouse-info": "The maximum time in milliseconds to wait for a mouse pointer position from wlroots-based backends. If the timeout is reached, a fallback position will be used. Default is 500ms.",
               "wlroots-pointer-get-timeout-touch": "Get-touch-position timeout",
               "wlroots-pointer-get-timeout-touch-info": "The maximum time in milliseconds to wait for a touch pointer position from wlroots-based backends. If the timeout is reached, a fallback position will be used. Default is 1500ms.",
-              "wlroots-specific-options": "Options for wlroots-based Backends"
+              "wlroots-specific-options": "Options for wlroots-based Backends",
+              "workarounds": "Workarounds"
           },
           "hover-mode": "Hover Mode",
           "hover-mode-info": "For power users only! Select items by hovering over them.",
