@@ -519,11 +519,22 @@ export class KandoApp {
       return;
     }
 
+    // On macOS, revealing an auto-hidden menu bar activates the app which owns it. Accessory
+    // apps have no menu bar, so the settings window would be sent behind the previous app.
+    // Hence, we become a regular app as long as the settings window is open.
+    if (process.platform === 'darwin') {
+      app.setActivationPolicy('regular');
+    }
+
     this.settingsWindow = new SettingsWindow(this.backend, this.generalSettings);
 
     // Reset the member variable when the window is closed.
     this.settingsWindow.on('closed', () => {
       this.settingsWindow = undefined;
+
+      if (process.platform === 'darwin') {
+        app.setActivationPolicy('accessory');
+      }
     });
 
     this.achievementTracker.incrementStat('settingsOpened');
