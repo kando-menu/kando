@@ -110,6 +110,10 @@ test('settings window can use the native title bar after a restart', async ({
   const page = kando.settingsWindow;
   await page.getByRole('button', { name: 'Close' }).click();
   await page.locator('button[data-tooltip-content="General Settings"]').click();
+  await page
+    .locator('div[class^="category"]')
+    .filter({ hasText: 'Settings Dialog & Tray Icon' })
+    .click();
   await page.getByRole('checkbox', { name: 'Use native title bar' }).check();
 
   await expect
