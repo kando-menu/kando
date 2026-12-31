@@ -228,18 +228,17 @@
             "settings-window-dev-tools": "Inspect settings",
             "app-settings": "Application Settings",
             "interaction-modes": "Interaction Modes",
-            "input-options": "Input Options",
             "learn-interaction-mode": "Learn more about Kando's interaction modes [here]({{link}})!",
             "backup-menus-note": "This will backup or restore all your menus at once. This includes all your configured shortcuts, menu layouts, and your menu collections.",
             "backup-settings-note": "This will backup or restore Kando's settings, which include all your general settings and your menu-theme configuration.",
             "settings-dialog-and-tray-icon": "Settings Dialog & Tray Icon",
-            "achievements": "Achievements",
             "trigger-center-click-on-key-release-info": "This will trigger the center-click workflow when a key is released while hovering over the center of a menu.",
             "trigger-center-click-on-key-release": "Close menu on shortcut release over center",
             "trigger-center-click-on-key-release-warning": "Depending on your center-click workflow, this may instantly close the menu when you release the shortcut. Activate this only if you know what you are doing!",
             "sound-theme-load-failed-warning": "Failed to load the following sound theme(s), most likely due to a version mismatch: {{themes}}",
             "hide-on-focus-out-info": "The menu will be hidden when you switch focus to another application.",
-            "hide-on-focus-out": "Hide menu when focus is lost"
+            "hide-on-focus-out": "Hide menu when focus is lost",
+            "workarounds": "Workarounds"
         },
         "introduction-dialog": {
             "slide1-title": "Kando offers a unique and efficient way for interacting with your computer.",
