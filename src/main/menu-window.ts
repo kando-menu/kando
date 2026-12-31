@@ -157,6 +157,14 @@ export class MenuWindow extends BrowserWindow {
       this.webContents.setZoomFactor(newValue);
     });
 
+    // If the VRR workaround gets enabled, we have to hide a previously minimized menu
+    // window right away. See the hideWindow() method for more information.
+    this.kando.getGeneralSettings().onChange('windowsVrrWorkaround', (newValue) => {
+      if (process.platform === 'win32' && newValue && !this.isVisible()) {
+        super.hide();
+      }
+    });
+
     // We set the focusable property of the window depending on the 'keepInputFocus'
     // setting. If this setting is true, the window will not take input focus when it is
     // shown. This will disable Turbo Mode but make interaction with other applications
@@ -489,7 +497,10 @@ export class MenuWindow extends BrowserWindow {
    *
    * - On Windows, we have to minimize the window instead. This leads to another issue:
    *   https://github.com/kando-menu/kando/issues/375. To make this weird little window
-   *   really imperceptible, we make it ignore any mouse events.
+   *   really imperceptible, we make it ignore any mouse events. However, the minimized
+   *   window can break G-Sync / VRR in games
+   *   (https://github.com/kando-menu/kando/issues/1649). If the 'windowsVrrWorkaround'
+   *   setting is enabled, we additionally hide the window after minimizing it.
    * - On macOS, we have to "hide the app" in order to properly restore input focus. We
    *   cannot do this when the settings are visible because this would hide them as well.
    *   So we only do this if the settings are not visible. Kind of bad, but seems to be
@@ -516,6 +527,11 @@ export class MenuWindow extends BrowserWindow {
         if (process.platform === 'win32') {
           this.setIgnoreMouseEvents(true);
           this.minimize();
+
+          // Minimizing first is still required to restore the input focus.
+          if (this.kando.getGeneralSettings().get('windowsVrrWorkaround')) {
+            super.hide();
+          }
         } else if (process.platform === 'darwin') {
           super.hide();
 

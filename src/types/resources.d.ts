@@ -494,6 +494,8 @@ export default interface Resources {
               "white": "White",
               "windows-ink-workaround": "Windows-Ink workaround",
               "windows-ink-workaround-info": "This enables a workaround for the issue where getting the stylus position is not possible with Windows Ink enabled. This introduces a delay of 100ms before opening the menu, so if you don't use a stylus, you can disable it to make the menu open faster.",
+              "windows-vrr-workaround": "G-Sync / VRR workaround",
+              "windows-vrr-workaround-info": "Enable this if games in borderless-windowed mode stutter on G-Sync or other variable refresh rate (VRR) displays while Kando is running. The menu window is then fully hidden when not in use. However, Windows may slightly animate the menu when it is opened.",
               "wlroots-pointer-get-timeout-default-behavior": "Pointer fallback position",
               "wlroots-pointer-get-timeout-default-behavior-info": "Determines where the pointer should be assumed to be if no position could be obtained from the wlroots-based backends within the configured timeout.",
               "wlroots-pointer-get-timeout-mouse": "Get-pointer-position timeout",

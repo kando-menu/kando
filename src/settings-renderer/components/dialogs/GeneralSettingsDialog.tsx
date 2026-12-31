@@ -480,13 +480,26 @@ export default function GeneralSettingsDialog() {
             settingsKey="sameShortcutBehavior"
           />
           {backend.name === 'Windows' && (
-            <SettingsCheckbox
-              info={i18next.t(
-                'settings.general-settings-dialog.windows-ink-workaround-info'
-              )}
-              label={i18next.t('settings.general-settings-dialog.windows-ink-workaround')}
-              settingsKey="windowsInkWorkaround"
-            />
+            <>
+              <SettingsCheckbox
+                info={i18next.t(
+                  'settings.general-settings-dialog.windows-ink-workaround-info'
+                )}
+                label={i18next.t(
+                  'settings.general-settings-dialog.windows-ink-workaround'
+                )}
+                settingsKey="windowsInkWorkaround"
+              />
+              <SettingsCheckbox
+                info={i18next.t(
+                  'settings.general-settings-dialog.windows-vrr-workaround-info'
+                )}
+                label={i18next.t(
+                  'settings.general-settings-dialog.windows-vrr-workaround'
+                )}
+                settingsKey="windowsVrrWorkaround"
+              />
+            </>
           )}
           <h1>{i18next.t('settings.general-settings-dialog.interaction-modes')}</h1>
           <SettingsCheckbox
