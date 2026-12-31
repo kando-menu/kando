@@ -431,6 +431,7 @@ export class ActionTypeRegistry {
         name: menu.name,
         icon: menu.icon,
         iconTheme: menu.iconTheme,
+        iconStyle: menu.iconStyle,
         selectWorkflow: {
           actions: [
             {

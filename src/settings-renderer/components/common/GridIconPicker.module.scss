@@ -10,6 +10,17 @@
 
 @use '../../variables.scss' as *;
 
+.grid {
+  flex-grow: 1;
+  min-height: 0;
+  mask-image: linear-gradient(
+    transparent,
+    black 14px,
+    black calc(100% - 14px),
+    transparent
+  );
+}
+
 .pickerIcon {
   border-radius: 8px;
   border: none;

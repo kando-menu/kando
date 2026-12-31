@@ -1,6 +1,15 @@
 {
     "settings": {
         "icon-picker-dialog": {
+            "drag": "Drag to position the icon",
+            "choose-icon": "Choose icon",
+            "size": "Size",
+            "offset-x": "Horizontal offset",
+            "offset-y": "Vertical offset",
+            "theme-color": "Theme color",
+            "brand-color": "Brand color",
+            "custom-color": "Custom color",
+            "reset": "Reset icon adjustments",
             "base64-hint": "Base64 encoded icons provide an easy way to include any kind of icon into your menus. You can use a service like [www.base64-image.de]({{link}}) to convert any image into a base64 encoded string. This even works for animated gifs!",
             "base64-example": "Base64 example:",
             "file-example": "file: URI example:",

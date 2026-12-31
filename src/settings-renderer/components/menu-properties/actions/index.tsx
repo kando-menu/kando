@@ -21,7 +21,7 @@ import { SetClipboardActionConfig } from './SetClipboardActionConfig';
 import { SendWebSocketMessageActionConfig } from './SendWebSocketMessageActionConfig';
 import { SendTCPMessageActionConfig } from './SendTCPMessageActionConfig';
 import { SimulateHotkeyActionConfig } from './SimulateHotkeyActionConfig';
-import { WorkflowAction } from '../../../../common';
+import { WorkflowAction, IconStyle } from '../../../../common';
 
 /**
  * Returns a config component for the given action.
@@ -34,7 +34,12 @@ import { WorkflowAction } from '../../../../common';
 export function getConfigComponent(
   action: WorkflowAction,
   onUpdateAction: (action: WorkflowAction) => void,
-  onUpdateItem: (info: { name?: string; icon?: string; iconTheme?: string }) => void
+  onUpdateItem: (info: {
+    name?: string;
+    icon?: string;
+    iconTheme?: string;
+    iconStyle?: IconStyle;
+  }) => void
 ): React.ReactElement | null {
   if (action.type === 'delay') {
     return <DelayActionConfig action={action} onUpdateAction={onUpdateAction} />;

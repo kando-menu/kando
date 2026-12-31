@@ -1,0 +1,9 @@
+// SPDX-FileCopyrightText: Kando contributors
+// SPDX-License-Identifier: MIT
+
+// Keep the theme's clipping, decoration and hover transforms on the container.
+// Target the artwork via CSS so this also applies to asynchronously loaded SVGs.
+.icon-container.adjusted-icon > * {
+  translate: var(--icon-artwork-x) var(--icon-artwork-y);
+  scale: var(--icon-artwork-scale);
+}

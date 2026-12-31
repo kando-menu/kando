@@ -52,13 +52,21 @@ test('menu editor supports list management, collections, tags, search, and persi
   await expect(collectionName).toBeVisible();
   await collectionName.fill('Work Collection');
   await collectionName.press('Tab');
+  await page
+    .locator('[class*="collectionHeader"]')
+    .getByRole('button', { name: 'Choose icon' })
+    .click();
+  await page.getByRole('slider', { name: 'Size' }).press('ArrowLeft');
+  await page.keyboard.press('Escape');
   const collectionTags = page.getByPlaceholder('Add tags…');
   await collectionTags.fill('editor-tag');
   await collectionTags.press('Enter');
 
   await page.locator('[data-tooltip-content="All Menus"]').click();
 
-  await page.locator('[data-tooltip-content="Work Collection"]').click();
+  const collection = page.locator('[data-tooltip-content="Work Collection"]');
+  await expect(collection.locator('.icon-container i')).toHaveCSS('scale', '0.99');
+  await collection.click();
   await expect(menuTitle(page, 'Renamed Work Menu')).toHaveCount(2);
   await expect(menuTitle(page, 'Personal Menu')).toHaveCount(0);
 
@@ -81,6 +89,11 @@ test('menu editor supports list management, collections, tags, search, and persi
   await expect.poll(async () => (await readMenus(kando)).length).toBe(3);
 
   await kando.restart();
+  await expect(
+    kando.settingsWindow.locator(
+      '[data-tooltip-content="Work Collection"] .icon-container i'
+    )
+  ).toHaveCSS('scale', '0.99');
   expect((await readMenus(kando)).map((menu) => menu.root.name)).toEqual([
     'Personal Menu',
     'Renamed Work Menu',

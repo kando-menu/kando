@@ -203,6 +203,16 @@ export const WORKFLOW_SCHEMA_V2 = z.object({
 // #region                           Menu Items
 // ------------------------------------------------------------------------------------ //
 
+/** Adjust only the artwork inside the icon container. All dimensions are percentages. */
+const ICON_STYLE_SCHEMA_V2 = z.object({
+  scale: z.number().min(50).max(150).optional(),
+  offsetX: z.number().min(-25).max(25).optional(),
+  offsetY: z.number().min(-25).max(25).optional(),
+
+  /** Omit to inherit the theme color. Brand colors are available for Simple Icons. */
+  color: z.union([z.literal('brand'), z.string().regex(/^#[a-fA-F0-9]{6}$/)]).optional(),
+});
+
 /**
  * This type describes the basic properties of each menu item. It is extended by the
  * specific types for the root, button and submenu items further below.
@@ -216,6 +226,8 @@ const BASE_MENU_ITEM_SCHEMA_V2 = z.object({
 
   /** The theme from which the above icon should be used. */
   iconTheme: z.string(),
+
+  iconStyle: ICON_STYLE_SCHEMA_V2.optional(),
 });
 
 /**
@@ -431,6 +443,8 @@ export const MENU_COLLECTION_SCHEMA_V2 = z.object({
   /** The theme from which the above icon should be used. */
   iconTheme: z.string(),
 
+  iconStyle: ICON_STYLE_SCHEMA_V2.optional(),
+
   /** The tags which should be included in this collection. */
   tags: z.array(z.string()).default([]),
 });
@@ -468,6 +482,7 @@ export const MENU_SETTINGS_SCHEMA_V2 = z.object({
 // #region                        Type Exports
 // ------------------------------------------------------------------------------------ //
 
+export type IconStyleV2 = z.infer<typeof ICON_STYLE_SCHEMA_V2>;
 export type MenuV2 = z.infer<typeof MENU_SCHEMA_V2>;
 
 export type WorkflowV2 = z.infer<typeof WORKFLOW_SCHEMA_V2>;

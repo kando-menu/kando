@@ -45,6 +45,7 @@ export default function CollectionList() {
     name: collection.name,
     icon: collection.icon,
     iconTheme: collection.iconTheme,
+    iconStyle: collection.iconStyle,
   }));
   const editMenu = useMenuSettings((state) => state.editMenu);
   const deleteCollection = useMenuSettings((state) => state.deleteCollection);
@@ -207,6 +208,7 @@ export default function CollectionList() {
                 }
               }}>
               <ThemedIcon
+                iconStyle={collections[collection.index].iconStyle}
                 name={collections[collection.index].icon}
                 theme={collections[collection.index].iconTheme}
               />

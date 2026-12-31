@@ -11,31 +11,199 @@
 @use '../../variables.scss' as *;
 @use '../../mixins.scss' as *;
 
-.container {
-  width: 500px;
-  height: 400px;
+.panel {
   display: flex;
   flex-direction: column;
+  height: min(610px, 100vh - 138px);
+  color: $text-normal;
+}
+
+.editor {
+  position: relative;
+  padding: 72px 0 20px;
+  border-bottom: $area-border;
+}
+
+.preview {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 100px;
+  aspect-ratio: 1;
+  background: linear-gradient($widget-normal, $widget-normal), $window-background;
+  box-shadow: 0 0 0 8px $window-background;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  > * {
+    pointer-events: none;
+  }
+}
+
+.actions {
+  position: absolute;
+  top: 10px;
+  left: -12px;
+  right: -12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9em;
+
+  span {
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  input {
+    grid-column: 1 / -1;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
+    height: 18px;
+    background: transparent;
+
+    &::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 4px;
+      background: $widget-normal;
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: $text-link;
+    }
+
+    &:hover::-webkit-slider-thumb {
+      background: $text-link-hover;
+    }
+  }
+}
+
+.colors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.colorMode {
+  @include normal-button;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 0.9em;
+  padding: 7px 12px;
+
+  &[aria-expanded] {
+    min-width: 134px;
+    justify-content: center;
+  }
+
+  .sample {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.4);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-expanded='true'] {
+    outline: $border-selected;
+    outline-offset: -1px;
+  }
+}
+
+.swatches {
+  flex: 1;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+
+  button {
+    padding: 0;
+    width: 22px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: none;
+
+    &:hover {
+      transform: scale(1.1);
+    }
+
+    &[aria-pressed='true'] {
+      outline: 2px solid $text-normal;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.picker {
+  :global(.react-colorful) {
+    width: 230px;
+    height: 160px;
+  }
+
+  input {
+    @include text-input;
+    width: 100%;
+    text-align: center;
+    border-radius: 0 0 4px 4px;
+  }
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-top: 20px;
 }
 
 .row {
   display: flex;
-  flex-direction: row;
-  gap: 10px;
+  gap: 16px;
+  margin-bottom: 8px;
 
   .iconThemeSelector,
   .searchInput {
-    flex-grow: 1;
+    flex: 1;
+    min-width: 0;
     display: flex;
 
     select,
     input {
       @include text-input;
 
+      min-width: 0;
       width: 100%;
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
-
       font-size: 1rem;
     }
   }

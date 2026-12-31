@@ -209,7 +209,8 @@ export class MenuTheme {
       } else if (layer.content === 'icon') {
         const icon = IconThemeRegistry.getInstance().createIcon(
           item.iconTheme,
-          item.icon
+          item.icon,
+          item.iconStyle
         );
         layerDiv.appendChild(icon);
       } else if (layer.content === 'quick-select-key') {
