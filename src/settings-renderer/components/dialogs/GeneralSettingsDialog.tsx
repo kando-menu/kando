@@ -678,7 +678,7 @@ export default function GeneralSettingsDialog() {
               onChange={setCommandPrefix}
             />
           </SettingsRow>
-          {backend.name === 'Niri' && (
+          {['Niri', 'Sway', 'Umbriel'].includes(backend.name) && (
             <>
               <h1>
                 {i18next.t('settings.general-settings-dialog.wlroots-specific-options')}
