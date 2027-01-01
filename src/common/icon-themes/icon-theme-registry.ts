@@ -199,8 +199,9 @@ export class IconThemeRegistry extends EventEmitter {
 
   /**
    * Lists the icons of all themes. Themes which do not support listing icons are skipped.
-   * As each theme sorts its own icons by relevance, the best matches of all themes come
-   * first, followed by the second-best matches, and so on.
+   * Without a search term, the icons are sorted alphabetically. Otherwise, as each theme
+   * sorts its own icons by relevance, the best matches of all themes come first, followed
+   * by the second-best matches, and so on.
    *
    * @param searchTerm The search term to filter the icons.
    * @returns The matching icons together with the keys of their themes.
@@ -214,7 +215,7 @@ export class IconThemeRegistry extends EventEmitter {
           rank,
         }))
       )
-      .sort((a, b) => a.rank - b.rank);
+      .sort((a, b) => (searchTerm ? a.rank - b.rank : a.icon.localeCompare(b.icon)));
   }
 
   /**

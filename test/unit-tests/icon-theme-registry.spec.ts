@@ -32,9 +32,19 @@ describe('IconThemeRegistry.listAllIcons', () => {
   beforeEach(() => {
     registry = new IconThemeRegistry();
     registry['iconThemes'] = new Map([
-      ['first', listTheme('home', 'home-app', 'home-work')],
+      ['first', listTheme('home', 'home-work', 'add-home')],
       ['base64', { iconPickerInfo: { type: 'base64' } } as IconTheme],
       ['second', listTheme('home', 'star')],
+    ]);
+  });
+
+  it('sorts the icons of all themes alphabetically without a search term', () => {
+    expect(search('')).to.deep.equal([
+      'first/add-home',
+      'first/home',
+      'second/home',
+      'first/home-work',
+      'second/star',
     ]);
   });
 
@@ -42,8 +52,8 @@ describe('IconThemeRegistry.listAllIcons', () => {
     expect(search('home')).to.deep.equal([
       'first/home',
       'second/home',
-      'first/home-app',
       'first/home-work',
+      'first/add-home',
     ]);
   });
 
