@@ -169,10 +169,11 @@ export default function ShortcutPicker(props: Props) {
           type="text"
           value={impl.formatInput(shortcut)}
           onBlur={(event) => {
-            // If the user clicked the record button, the next focused element is the
-            // button. In this case, we ignore this event and handle stopping the
-            // recording in the button's onClick handler.
-            if (event.relatedTarget) {
+            // The stop button commits the recording in its click handler.
+            if (
+              recording &&
+              event.relatedTarget === event.currentTarget.nextElementSibling
+            ) {
               return;
             }
 
