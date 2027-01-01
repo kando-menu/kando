@@ -115,32 +115,26 @@ std::string WStringToString(const std::wstring& wstr) {
   return str;
 }
 
-// Retrieves the title and the executable name of the given window. If skipOwnedWindows is
-// true, windows with an owner (usually dialogs or tool windows) are ignored. This is used
-// when enumerating windows. For the foreground window, owned windows must not be skipped,
-// as some applications (e.g. older Delphi VCL applications) give their main window an
-// owner.
+// Enumeration requires a titled, unowned window for listing and focusing by title.
+// Foreground lookup also needs the executable name for untitled floating panels and for
+// applications that give their main window an owner.
 bool getWindowAppAndName(
-    HWND hwnd, std::string& appName, std::string& windowName, bool skipOwnedWindows) {
+    HWND hwnd, std::string& appName, std::string& windowName, bool forEnumeration) {
   if (!hwnd || !IsWindowVisible(hwnd)) {
     return false;
   }
 
-  if (skipOwnedWindows && GetWindow(hwnd, GW_OWNER) != nullptr) {
+  if (forEnumeration && GetWindow(hwnd, GW_OWNER) != nullptr) {
     return false;
   }
 
-  int titleLength = GetWindowTextLengthW(hwnd);
-  if (titleLength <= 0) {
-    return false;
-  }
-
-  std::wstring windowTitle(titleLength + 1, L'\0');
-  GetWindowTextW(hwnd, &windowTitle[0], titleLength + 1);
+  std::wstring windowTitle(GetWindowTextLengthW(hwnd) + 1, L'\0');
+  const int    titleLength =
+      GetWindowTextW(hwnd, windowTitle.data(), static_cast<int>(windowTitle.size()));
   windowTitle.resize(titleLength);
 
   windowName = WStringToString(windowTitle);
-  if (windowName.empty()) {
+  if (forEnumeration && windowName.empty()) {
     return false;
   }
 
