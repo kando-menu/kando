@@ -21,7 +21,7 @@ test('workflow editor configures all action forms and stores their JSON', async 
   await addAction(page, 'Execute Macro');
   const macro = page.getByPlaceholder('Hit the record button to start recording!');
   await macro.fill("{type: 'keyDown', key: 'KeyA'}");
-  await macro.evaluate((element) => element.blur());
+  await macro.press('Tab');
 
   await addAction(page, 'Focus Window');
   await page.getByPlaceholder('App name').fill('test-app');
@@ -68,7 +68,7 @@ test('workflow editor configures all action forms and stores their JSON', async 
     hasText: 'Simulate Hotkey',
   });
   await hotkey.locator('input').fill('ControlLeft+KeyA');
-  await hotkey.locator('input').press('Enter');
+  await hotkey.locator('input').press('Tab');
 
   await addAction(page, 'Delay');
   const delayCard = page.locator('[class*="actionItem"]').filter({ hasText: 'Delay' });
