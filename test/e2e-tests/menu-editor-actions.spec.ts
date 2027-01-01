@@ -6,6 +6,25 @@ import { editorSeed, readMenus, addAction } from './editor-helpers';
 
 test.use({ seed: editorSeed });
 
+test('leaving an unchanged file path keeps the custom item name', async ({ kando }) => {
+  const page = kando.settingsWindow;
+  const previewChildren = page.locator('[class*="previewArea"] [class*="child-"]');
+  await previewChildren.first().focus();
+  await page.keyboard.press('Enter');
+  await addAction(page, 'Open File');
+  const path = page.getByPlaceholder('Choose a file or folder…');
+  const name = page.locator('input[class*="invisible"]');
+  await path.fill('/tmp/report.pdf');
+  await path.press('Tab');
+  await expect(name).toHaveValue('report.pdf');
+
+  await name.fill('Annual report');
+  await name.press('Enter');
+  await path.focus();
+  await path.press('Tab');
+  await expect(name).toHaveValue('Annual report');
+});
+
 test('workflow editor configures all action forms and stores their JSON', async ({
   kando,
 }) => {

@@ -39,6 +39,10 @@ export function OpenFileActionConfig(props: Props) {
       initialValue={props.action.path}
       placeholder={i18next.t('menu-actions.open-file.placeholder')}
       onChange={(path) => {
+        if (path === props.action.path) {
+          return;
+        }
+
         const parts = path.split(/[/\\]/);
         const name = parts[parts.length - 1];
 
