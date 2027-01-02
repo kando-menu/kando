@@ -309,7 +309,7 @@ export class GnomeBackend extends LinuxBackend {
       ['Scrolllock', 'Scroll_lock'],
       ['Enter', 'Return'],
       ['PageUp', 'Page_Up'],
-      ['PageDown', 'PageDo_wn'],
+      ['PageDown', 'Page_Down'],
       ['Esc', 'Escape'],
       ['VolumeUp', 'AudioRaiseVolume'],
       ['VolumeDown', 'AudioLowerVolume'],

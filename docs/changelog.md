@@ -35,6 +35,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Added a `--list-menus` command-line option which lists all available menus as a JSON array. Thanks to [@LitoMore](https://github.com/LitoMore) for this contribution!
 - Added a **command prefix** to the Advanced Menu Options in the General Settings. It is put in front of all commands which are executed by menu items. This can be used, for instance, to launch all apps with `uwsm app --`. Individual commands can ignore the prefix. Thanks to [@jssrom](https://github.com/jssrom) for this contribution!
 - Added an **SF Symbols icon theme on macOS**. It contains all symbols which are available on your macOS version and draws them in the text color of the menu theme. Thanks to [@tncraft2011-webdeveloper](https://github.com/tncraft2011-webdeveloper) for this contribution!
+- Added an **All Icons** entry to the icon picker. It shows the icons of all themes at once, so you can search for an icon without switching between the themes. Thanks to [@joshsegatt](https://github.com/joshsegatt) for this contribution!
 - Added an option on Windows to **prevent stuttering in borderless-windowed games** on G-Sync or other variable refresh rate (VRR) displays. If enabled, the menu window is fully hidden when not in use. It is disabled by default and can be enabled in the General Settings.
 - On Windows, **shortcuts of conditional menus are now only bound while their menu could be opened**. In all other situations, the focused application receives them. For instance, a shortcut for a Photoshop menu is no longer swallowed in other applications. Note that for screen area conditions, pressing the shortcut right after the pointer has entered the area can still send it to the focused application.
 
@@ -62,6 +63,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - The Flatpak file picker now saves the original path for Open File actions when the document portal can resolve the selected file or folder. Thanks to [@zhhngln](https://github.com/zhhngln) for the fix!
 - Fixed migrated Paste Text items using Ctrl+V instead of Cmd+V on macOS. Thanks to [@pcbeingused33](https://github.com/pcbeingused33) for this fix!
 - Fixed an issue which caused the link to the config-file directory in the Backup & Restore page of the General-Settings Dialog to not work.
+- Open-File actions now only change the menu item's name if the user selects a different file path than before. This reduces the risk of accidentally overriding a custom item name. Thanks to [@HaseebUllahButt](https://github.com/HaseebUllahButt) for this fix!
 - Corrupted settings files with invalid JSON are now backed up before Kando restores and uses default settings.
 - Fixed an issue on Windows where app and window conditions never matched for applications whose main window has an owner window (e.g. older Delphi VCL applications). The window picker in the menu settings also stayed empty for these applications. Thanks to [@sap1110](https://github.com/sap1110) for the fix!
 - Fixed the Open File action on Linux so that file paths containing characters like `$`, `"`, `'`, or a backtick are opened correctly instead of being interpreted by the shell. Thanks to [@ChandraChaan](https://github.com/ChandraChaan) for the fix!
@@ -72,12 +74,14 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Fixed an issue where clicking outside the maximum selection radius executed the previously hovered item and left the menu open if the selection wedges were enabled. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
 - Fixed an issue where items which simulate a hotkey or a macro before the menu is closed could be executed twice in turbo mode and hover mode. Thanks to [@harshbhx](https://github.com/harshbhx) for the fix!
 - Fixed an issue which would launch Chromium's gamepad polling thread even if gamepad input is disabled in Kando.
+- Directly typed-in shortcuts and macros are now saved when the entry loses focus by pressing Tab or clicking another control. Thanks to [@HaseebUllahButt](https://github.com/HaseebUllahButt) for this fix!
 - Fixed an issue on macOS where a menu could not be opened anymore after its shortcut field had been clicked in the settings if another menu used the same shortcut. Shortcuts which contain the same keys are now treated as equal, no matter how they are written.
 - Fixed an issue where a shortcut which was changed while a menu was open did not work until Kando was restarted or the menus were changed again. Thanks to [@inj-src](https://github.com/inj-src) for the fix!
 - Fixed an issue on Hyprland where the menu was not shown at the pointer position if a text scaling factor other than 1 was set. Thanks to [@Jvc0n](https://github.com/Jvc0n) for the fix!
 - Fixed an issue on macOS where some menu-bar apps such as BetterDisplay or OneDrive were missing from the list of installed applications. Thanks to [@skanpaul](https://github.com/skanpaul) for the fix!
 - Fixed an issue where menu conditions and the Focus Window action failed if an app name or window name started with a slash but was not a valid regular expression, for instance `/home/zel/downloads`. Such conditions are now matched as plain text. Thanks to [@RubberDuck-OpenSourceTeam](https://github.com/RubberDuck-OpenSourceTeam) for the fix!
 - Fixed an issue on macOS where the settings window was sent behind the previous application when an automatically hidden menu bar was revealed. Kando now appears in the Dock while the settings window is open.
+- Shortcuts that use PageDown now work on GNOME Wayland.
 
 ## [Kando 3.0.1](https://github.com/kando-menu/kando/releases/tag/v3.0.1)
 

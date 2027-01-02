@@ -21,6 +21,12 @@ const MAC_MODIFIER_SYMBOLS = new Map([
   ['Shift', '⇧'],
 ]);
 
+/** On macOS, the Alt and Meta keys are called Option and Command. */
+export const MAC_KEY_NAMES = new Map([
+  ['Alt', 'Option'],
+  ['Meta', 'Command'],
+]);
+
 /**
  * Formats a shortcut for display without changing the accelerator used for binding it.
  *
@@ -58,9 +64,7 @@ export function formatKeyCodesForDisplay(shortcut: string, useMacNames: boolean)
   return shortcut
     .split('+')
     .map((part) =>
-      part
-        .replace(/^Alt(Left|Right)$/, 'Option$1')
-        .replace(/^Meta(Left|Right)$/, 'Command$1')
+      part.replace(/^(Alt|Meta)(?=(Left|Right)$)/, (name) => MAC_KEY_NAMES.get(name))
     )
     .join('+');
 }
@@ -92,26 +96,29 @@ export function parseDisplayedKeyCodes(shortcut: string): string {
  * @param input The text as typed by the user.
  * @param displayed The text which is displayed instead.
  * @param cursor The cursor position in the typed text.
- * @param useMacNames Whether the macOS names of the modifier keys are used.
  * @returns The cursor position in the displayed text.
  */
 export function getDisplayedCursorPosition(
   input: string,
   displayed: string,
-  cursor: number,
-  useMacNames: boolean
+  cursor: number
 ): number {
-  if (!useMacNames || input === displayed) {
+  const names = /\b(Alt|Option|Meta|Command)(?:Left|Right)\b/gi;
+  const inputNames = Array.from(input.matchAll(names));
+  const displayedNames = Array.from(displayed.matchAll(names));
+
+  // The names can only be compared one by one if both texts contain the same number of
+  // them. This is not the case if "Alt Left" was changed to "AltLeft", for example.
+  if (inputNames.length !== displayedNames.length) {
     return cursor;
   }
 
   let offset = 0;
-  for (const match of input.matchAll(/\b(Alt|Meta)(?:Left|Right)\b/gi)) {
+  inputNames.forEach((match, index) => {
     if (match.index + match[1].length <= cursor) {
-      const macName = match[1].toLowerCase() === 'alt' ? 'Option' : 'Command';
-      offset += macName.length - match[1].length;
+      offset += displayedNames[index][0].length - match[0].length;
     }
-  }
+  });
 
   return cursor + offset;
 }

@@ -17,9 +17,9 @@ import { MacroEvent } from '../../../common/';
 import { fixKeyCodeCase, isKnownKeyCode } from '../../../common/key-codes';
 import {
   formatKeyCodesForDisplay,
-  getDisplayedCursorPosition,
   parseDisplayedKeyCodes,
 } from '../../../common/shortcut';
+import { restoreCursorAfterUpdate } from '../../utils/cursor';
 import {
   convertMacroToString,
   getMacroEventIndexAt,
@@ -81,10 +81,11 @@ export default function MacroPicker(props: Props) {
         spellCheck="false"
         value={textValue}
         onBlur={(event) => {
-          // If the user clicked the record button, the next focused element is the
-          // button. In this case, we ignore this event and handle stopping the
-          // recording in the button's onClick handler.
-          if (event.relatedTarget) {
+          // The stop button commits the recording in its click handler.
+          if (
+            recording &&
+            event.relatedTarget === event.currentTarget.nextElementSibling
+          ) {
             return;
           }
 
@@ -99,20 +100,8 @@ export default function MacroPicker(props: Props) {
         }}
         onChange={(event) => {
           if (!recording) {
-            const input = event.target.value;
-            const start = event.target.selectionStart;
-            const end = event.target.selectionEnd;
-
+            restoreCursorAfterUpdate(event.target);
             setTextValue(normalizeInput(event.target.value));
-
-            // We restore the cursor position.
-            setTimeout(() => {
-              const displayed = event.target.value;
-              event.target.setSelectionRange(
-                getDisplayedCursorPosition(input, displayed, start, cIsMac),
-                getDisplayedCursorPosition(input, displayed, end, cIsMac)
-              );
-            }, 0);
           }
         }}
         onKeyDown={(event) => {

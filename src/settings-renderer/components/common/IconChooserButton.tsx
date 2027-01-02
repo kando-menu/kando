@@ -53,6 +53,12 @@ type Props = {
 };
 
 /**
+ * The dropdown value for showing the icons of all themes. Themes of the user are named
+ * after their directory, so the slash makes sure that it cannot clash with any of them.
+ */
+const ALL_THEMES = '/all';
+
+/**
  * This stores the last icon theme selected by the user in the icon picker. It is used to
  * reopen the icon picker with the same theme when the user opens it again.
  */
@@ -94,16 +100,26 @@ export default function IconChooserButton(props: Props) {
   }, []);
 
   const pickerInfo = IconThemeRegistry.getInstance().getIconPickerInfo(theme);
+  const showsAllThemes = theme === ALL_THEMES;
+  const showsGrid = showsAllThemes || pickerInfo.type === 'list';
 
   const getPicker = () => {
-    if (pickerInfo.type === 'list') {
+    if (showsGrid) {
       return (
         <GridIconPicker
           key={`${theme}-${reloadCount}`}
           filterTerm={filterTerm}
           selectedIcon={props.icon}
-          theme={theme}
-          onChange={(value) => props.onChange(value, theme)}
+          selectedTheme={props.theme}
+          theme={showsAllThemes ? undefined : theme}
+          onChange={(icon, iconTheme) => {
+            // Keep showing all themes instead of switching to the theme of the new icon.
+            if (showsAllThemes) {
+              lastSelectedTheme = ALL_THEMES;
+              lastIconName = icon;
+            }
+            props.onChange(icon, iconTheme);
+          }}
           onClose={() => setIsPopoverOpen(false)}
         />
       );
@@ -131,10 +147,16 @@ export default function IconChooserButton(props: Props) {
             <div className={classes.iconThemeSelector}>
               <Dropdown
                 initialValue={theme}
-                options={allThemes.map(([key, name]) => ({
-                  value: key,
-                  label: name.name,
-                }))}
+                options={[
+                  {
+                    value: ALL_THEMES,
+                    label: i18next.t('settings.icon-picker-dialog.all-icons'),
+                  },
+                  ...allThemes.map(([key, name]) => ({
+                    value: key,
+                    label: name.name,
+                  })),
+                ]}
                 onChange={(newTheme) => {
                   lastSelectedTheme = newTheme;
                   lastIconName = props.icon;
@@ -151,7 +173,7 @@ export default function IconChooserButton(props: Props) {
                 }}
               />
             </div>
-            {pickerInfo.type === 'list' && (
+            {showsGrid && (
               <div className={classes.searchInput}>
                 <input
                   placeholder={i18next.t(

@@ -11,6 +11,17 @@
 import { expect } from 'chai';
 
 import { Backend } from '../../src/main/backends/backend';
+import { GnomeBackend } from '../../src/main/backends/linux/gnome/wayland/backend';
+
+describe('GNOME Wayland shortcuts', () => {
+  it('maps both page keys to their GDK names', () => {
+    const backend: GnomeBackend = Object.create(GnomeBackend.prototype);
+    backend['shortcutMap'] = {};
+
+    expect(backend['toGdkShortcut']('Control+PageUp')).to.equal('<Ctrl>Page_Up');
+    expect(backend['toGdkShortcut']('Control+PageDown')).to.equal('<Ctrl>Page_Down');
+  });
+});
 
 /**
  * A minimal backend which does not bind anything. Instead, it records the effectively

@@ -18,9 +18,10 @@ import KeyMapper from '../../../common/key-mapper';
 import {
   formatKeyCodesForDisplay,
   formatShortcutForDisplay,
-  getDisplayedCursorPosition,
+  MAC_KEY_NAMES,
   parseDisplayedKeyCodes,
 } from '../../../common/shortcut';
+import { restoreCursorAfterUpdate } from '../../utils/cursor';
 import { Button, SettingsRow } from '.';
 
 import * as classes from './ShortcutPicker.module.scss';
@@ -168,10 +169,11 @@ export default function ShortcutPicker(props: Props) {
           type="text"
           value={impl.formatInput(shortcut)}
           onBlur={(event) => {
-            // If the user clicked the record button, the next focused element is the
-            // button. In this case, we ignore this event and handle stopping the
-            // recording in the button's onClick handler.
-            if (event.relatedTarget) {
+            // The stop button commits the recording in its click handler.
+            if (
+              recording &&
+              event.relatedTarget === event.currentTarget.nextElementSibling
+            ) {
               return;
             }
 
@@ -192,23 +194,12 @@ export default function ShortcutPicker(props: Props) {
           }}
           onChange={(event) => {
             if (!recording) {
-              const input = event.target.value;
-              const start = event.target.selectionStart;
-              const end = event.target.selectionEnd;
+              restoreCursorAfterUpdate(event.target);
 
               const normalizedValue = impl.normalizeInput(event.target.value);
               setShortcut(
                 isValid(normalizedValue) ? normalizedValue : event.target.value
               );
-
-              // We restore the cursor position.
-              setTimeout(() => {
-                const displayed = event.target.value;
-                event.target.setSelectionRange(
-                  getDisplayedCursorPosition(input, displayed, start, cIsMac),
-                  getDisplayedCursorPosition(input, displayed, end, cIsMac)
-                );
-              }, 0);
             }
           }}
           onKeyDown={(event) => {
@@ -409,12 +400,7 @@ class KeyNameImpl {
     // Use the native macOS modifier names in the settings UI. Electron accepts both
     // variants, but Option and Command are less confusing to macOS users.
     if (cIsMac) {
-      const macModifiers = new Map([
-        ['Alt', 'Option'],
-        ['Meta', 'Command'],
-      ]);
-
-      parts = parts.map((part) => macModifiers.get(part) || part);
+      parts = parts.map((part) => MAC_KEY_NAMES.get(part) || part);
     }
 
     return parts.join('+');

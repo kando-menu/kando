@@ -509,6 +509,7 @@ export default interface Resources {
           "hover-mode": "Hover Mode",
           "hover-mode-info": "For power users only! Select items by hovering over them.",
           "icon-picker-dialog": {
+              "all-icons": "All Icons",
               "base64-example": "Base64 example:",
               "base64-hint": "Base64 encoded icons provide an easy way to include any kind of icon into your menus. You can use a service like [www.base64-image.de]({{link}}) to convert any image into a base64 encoded string. This even works for animated gifs!",
               "file-example": "file: URI example:",

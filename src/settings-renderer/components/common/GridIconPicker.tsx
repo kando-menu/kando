@@ -21,7 +21,7 @@ import * as classes from './GridIconPicker.module.scss';
 
 type Props = {
   /** Function to call whenever a new icon is selected. */
-  readonly onChange?: (icon: string) => void;
+  readonly onChange?: (icon: string, theme: string) => void;
 
   /**
    * Function to call when the picker should be closed. This is emitted if the user
@@ -35,8 +35,11 @@ type Props = {
    */
   readonly selectedIcon: string;
 
-  /** The icon theme. */
-  readonly theme: string;
+  /** The theme of the selected icon. Only used if the icons of all themes are shown. */
+  readonly selectedTheme: string;
+
+  /** The icon theme. If omitted, the icons of all themes are shown. */
+  readonly theme?: string;
 
   /** The current filter term. Only icons matching this will be shown. */
   readonly filterTerm: string;
@@ -47,7 +50,8 @@ type Props = {
  * are scrolled into view. Overall, this allows for decent performance even with a large
  * number of icons.
  *
- * The icons are retrieved from the IconThemeRegistry using the given theme name.
+ * The icons are retrieved from the IconThemeRegistry, either from the given theme or from
+ * all themes.
  *
  * @param props - The properties for the icon picker component.
  * @returns A grid icon picker element.
@@ -57,15 +61,23 @@ export default function GridIconPicker(props: Props) {
 
   // Listing the icons is expensive, so we only do it when the theme or filter term
   // changes.
-  const fetchedIcons = React.useMemo(() => {
-    const theme = IconThemeRegistry.getInstance().getTheme(props.theme);
-    return { theme, icons: theme.iconPickerInfo.listIcons(props.filterTerm) };
+  const icons = React.useMemo(() => {
+    const registry = IconThemeRegistry.getInstance();
+    if (!props.theme) {
+      return registry.listAllIcons(props.filterTerm);
+    }
+
+    return registry
+      .getTheme(props.theme)
+      .iconPickerInfo.listIcons(props.filterTerm)
+      .map((icon) => ({ icon, theme: props.theme }));
   }, [props.theme, props.filterTerm]);
 
   const columns = 8;
-  const rows = Math.ceil(fetchedIcons.icons.length / columns);
-  const selectedIndex = fetchedIcons.icons.findIndex(
-    (icon) => icon === props.selectedIcon
+  const rows = Math.ceil(icons.length / columns);
+  const selectedIndex = icons.findIndex(
+    ({ icon, theme }) =>
+      icon === props.selectedIcon && (props.theme || theme === props.selectedTheme)
   );
 
   type CellProps = {
@@ -77,11 +89,16 @@ export default function GridIconPicker(props: Props) {
   const cell: React.FC<CellProps> = ({ style, columnIndex, rowIndex }) => {
     const index = rowIndex * columns + columnIndex;
 
-    if (index >= fetchedIcons.icons.length) {
+    if (index >= icons.length) {
       return null;
     }
 
-    const icon = fetchedIcons.icons[index];
+    const { icon, theme } = icons[index];
+    const iconTheme = IconThemeRegistry.getInstance().getTheme(theme);
+
+    // If the theme is a SimpleIconsTheme, we can use its getTitle method to get a more
+    // descriptive title for the icon. Otherwise, we just use the icon name.
+    const title = iconTheme instanceof SimpleIconsTheme ? iconTheme.getTitle(icon) : icon;
 
     return (
       <button
@@ -89,20 +106,13 @@ export default function GridIconPicker(props: Props) {
           classes.pickerIcon,
           index === selectedIndex && classes.selected
         )}
-        data-tooltip-content={
-          // If the theme is a SimpleIconsTheme, we can use its getTitle method to
-          // get a more descriptive title for the icon. Otherwise, we just use the
-          // icon name.
-          fetchedIcons.theme instanceof SimpleIconsTheme
-            ? fetchedIcons.theme.getTitle(icon)
-            : icon
-        }
+        data-tooltip-content={props.theme ? title : `${iconTheme.name}: ${title}`}
         data-tooltip-id="main-tooltip"
         style={style}
         type="button"
-        onClick={() => props.onChange(icon)}
+        onClick={() => props.onChange(icon, theme)}
         onDoubleClick={props.onClose}>
-        <ThemedIcon name={icon} size="80%" theme={props.theme} />
+        <ThemedIcon name={icon} size="80%" theme={theme} />
       </button>
     );
   };

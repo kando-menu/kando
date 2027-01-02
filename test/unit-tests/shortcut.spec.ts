@@ -70,23 +70,38 @@ describe('getDisplayedCursorPosition', () => {
     const position = getDisplayedCursorPosition(
       'AltLeft+KeyC',
       'OptionLeft+KeyC',
-      'AltLeft'.length,
-      true
+      'AltLeft'.length
     );
     expect(position).to.equal('OptionLeft'.length);
   });
 
-  it('should not move the cursor if a name after it was replaced', () => {
+  it('should ignore names which were not replaced', () => {
+    // Invalid shortcuts are not normalized, so the lowercase name is displayed as typed.
+    const input = 'AltLeft+metaleft+foo';
+    const displayed = formatKeyCodesForDisplay(input, true);
+    expect(displayed).to.equal('OptionLeft+metaleft+foo');
+    expect(getDisplayedCursorPosition(input, displayed, input.length)).to.equal(
+      displayed.length
+    );
+  });
+
+  it('should not move the cursor if the names cannot be compared', () => {
     expect(
-      getDisplayedCursorPosition('KeyC+MetaLeft', 'KeyC+CommandLeft', 2, true)
-    ).to.equal(2);
+      getDisplayedCursorPosition('Meta Left+AltLeft+KeyC', 'MetaLeft+AltLeft+KeyC', 17)
+    ).to.equal(17);
+  });
+
+  it('should not move the cursor if a name after it was replaced', () => {
+    expect(getDisplayedCursorPosition('KeyC+MetaLeft', 'KeyC+CommandLeft', 2)).to.equal(
+      2
+    );
   });
 
   it('should not move the cursor if no name was replaced', () => {
     // This happens if a space is deleted which is then added again by the formatting.
-    expect(getDisplayedCursorPosition("'KeyC', }", "'KeyC', }, ", 9, true)).to.equal(9);
-    expect(getDisplayedCursorPosition('AltLeft', 'AltLeft', 7, true)).to.equal(7);
-    expect(getDisplayedCursorPosition('AltLeft ', 'AltLeft', 7, false)).to.equal(7);
+    expect(getDisplayedCursorPosition("'KeyC', }", "'KeyC', }, ", 9)).to.equal(9);
+    expect(getDisplayedCursorPosition('AltLeft', 'AltLeft', 7)).to.equal(7);
+    expect(getDisplayedCursorPosition('AltLeft ', 'AltLeft', 7)).to.equal(7);
   });
 });
 
