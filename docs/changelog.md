@@ -35,6 +35,7 @@ The [Unreleased] section contains changes which are not released yet. If you wan
 - Added a `--list-menus` command-line option which lists all available menus as a JSON array. Thanks to [@LitoMore](https://github.com/LitoMore) for this contribution!
 - Added a **command prefix** to the Advanced Menu Options in the General Settings. It is put in front of all commands which are executed by menu items. This can be used, for instance, to launch all apps with `uwsm app --`. Individual commands can ignore the prefix. Thanks to [@jssrom](https://github.com/jssrom) for this contribution!
 - Added an **SF Symbols icon theme on macOS**. It contains all symbols which are available on your macOS version and draws them in the text color of the menu theme. Thanks to [@tncraft2011-webdeveloper](https://github.com/tncraft2011-webdeveloper) for this contribution!
+- Added an **All Icons** entry to the icon picker. It shows the icons of all themes at once, so you can search for an icon without switching between the themes. Thanks to [@joshsegatt](https://github.com/joshsegatt) for this contribution!
 - Added an option on Windows to **prevent stuttering in borderless-windowed games** on G-Sync or other variable refresh rate (VRR) displays. If enabled, the menu window is fully hidden when not in use. It is disabled by default and can be enabled in the General Settings.
 
 ### :wrench: Changed
